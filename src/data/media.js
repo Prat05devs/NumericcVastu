@@ -122,13 +122,23 @@ export const videos = {
   ],
 };
 
-/** Self-hosted videos in public/videos, supplied by the client in October 2026, in which students describe their results
- *  after the course, including their earnings. Posters are frames from each video.
- *  The students are not named on screen; add `name` to an entry once the client confirms it may be shown. */
+/** Self-hosted videos in public/videos in which students describe their results after the course, including their
+ *  earnings. Posters are frames from each video. The first seven were supplied in November 2026 with each student's
+ *  first name in the file name ("SAMINA STUDENT 1.mp4" … "PRIYA FEEDBACK 7.mp4"), in that order, and were re-encoded to
+ *  540×960 H.264 at about 1.2 Mbps. The October 2026 three are unnamed; add `name` once the client supplies it. */
+const feedback = (slug, minutes, name) => ({src: `/videos/student-feedback-${slug}.mp4`, poster: `/videos/posters/student-feedback-${slug}.webp`, minutes, name,
+  title: `${name || 'A student'} on their practice and results after Adarshh’s numerology course`});
 export const studentVideos = [
-  {src: '/videos/student-feedback-01.mp4', poster: '/videos/posters/student-feedback-01.webp', title: 'A student on their practice and results after Adarshh’s numerology course', minutes: '1:19'},
-  {src: '/videos/student-feedback-02.mp4', poster: '/videos/posters/student-feedback-02.webp', title: 'A student on their practice and results after Adarshh’s numerology course', minutes: '2:34'},
-  {src: '/videos/student-feedback-03.mp4', poster: '/videos/posters/student-feedback-03.webp', title: 'A student on their practice and results after Adarshh’s numerology course', minutes: '2:08'},
+  feedback('samina', '2:29', 'Samina'),
+  feedback('vishal-raj', '1:08', 'Vishal Raj'),
+  feedback('nalini', '2:54', 'Nalini'),
+  feedback('seema', '1:28', 'Seema'),
+  feedback('ratika', '1:39', 'Ratika'),
+  feedback('sanjeev', '1:40', 'Sanjeev'),
+  feedback('priya', '2:54', 'Priya'),
+  feedback('01', '1:19'),
+  feedback('02', '2:34'),
+  feedback('03', '2:08'),
 ];
 
 /** Adarshh walking through his book, Numerology: Numbers That Speak. */

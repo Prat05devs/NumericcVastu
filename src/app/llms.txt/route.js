@@ -5,7 +5,8 @@ import {contact} from '../../data/contact';
 import {book, social} from '../../data/media';
 import {getInstagramData} from '../../lib/instagram';
 import {highlights} from '../../data/achievements';
-import {faqs, posts} from '../../data/content';
+import {faqs} from '../../data/content';
+import {getAllPosts} from '../../lib/journal';
 import {person, brand, offerSeo} from '../../data/seo';
 import {store, shopCategories, wristwatches} from '../../data/shop';
 import {siteUrl} from '../../lib/site';
@@ -19,6 +20,7 @@ export const revalidate = 3600;
  * Google Search does not use this file; it exists for answer engines and agents that read it.
  */
 export async function GET() {
+  const posts = await getAllPosts();
   const {stats} = await getInstagramData();
   const url = (path) => `${siteUrl}${path}`;
   const stat = (label) => stats.find((s) => s.label === label)?.value;

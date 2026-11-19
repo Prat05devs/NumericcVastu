@@ -208,7 +208,8 @@ route(r, {method: 'post', path: '/products/:id/media/presign', access: 'STAFF:ca
   if (!(await prisma.product.findUnique({where: {id: productId}, select: {id: true}}))) throw notFound('Product');
   send(res, presignUpload(objectKeyFor(purpose === 'certificate' ? 'certificates' : 'products', productId, ulid(), contentType), contentType), 201);
 });
-route(r, {method: 'put', path: '/uploads/:token', access: 'STAFF:catalogue.write', tag: 'Admin catalogue', summary: 'Local-driver upload target (development only)'}, staff('catalogue.write'), express.raw({type: () => true, limit: '10mb'}), async (req, res) => {
+// Any signed-in staff member: the HMAC-signed token already proves a permitted presign (product photos or journal images).
+route(r, {method: 'put', path: '/uploads/:token', access: 'STAFF:any', tag: 'Admin catalogue', summary: 'Local-driver upload target (development only)'}, staff(null), express.raw({type: () => true, limit: '10mb'}), async (req, res) => {
   send(res, await acceptLocalUpload(param(req, 'token'), req.get('Content-Type'), req.body as Buffer), 201);
 });
 const MediaIn = z.object({objectKey: z.string().regex(/^products\/[A-Z0-9]{26}\/[A-Z0-9]{26}\.(jpg|png|webp|avif)$/), altText: z.string().trim().min(5).max(250), variantId: C.Id.nullable().optional(), width: z.number().int().positive().optional(), height: z.number().int().positive().optional(), authorized: z.literal(true, {message: 'Confirm the photo is your own original or licensed image'}), position: z.number().int().min(0).default(0)});

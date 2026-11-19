@@ -1,61 +1,47 @@
 /**
  * Achievements page content, from the client's profile PDF ("Drx . Adarshh Panndey.pdf", August 2026).
  * Titles and years are copied from its "Key Achievement" list; leave `year` empty where the PDF gives none.
- * Photo captions only name what is readable in the photograph itself; photos without one show no caption.
+ *
+ * The client asked (November 2026) that the page show no photographs of the certificates and trophies, which
+ * were casual snapshots. The awards are written out as text instead: `place`, `date` and `note` were read off
+ * those certificates (supplied October 2026), and quotes are the certificate's own wording.
  */
 
 const img = (slug) => `/images/achievements/${slug}.webp`;
 
-/** The four the page opens with. The hero shows the 40 Under 40 feature, so that card shows the trophy instead. */
+/** The four the page opens with, shown as text cards. */
 export const highlights = [
-  {title: '40 Under 40', year: '2026', by: 'The Popular Story', text: 'Named in The Popular Story’s 40 Under 40, with a feature on his work as a numerology career coach.', image: img('cert-40-under-40-trophy'), w: 900, h: 1600},
-  {title: 'Numerology Career Coach of the Year', year: '2026', by: 'Rashtriya Udyog Ratna Puraskar', text: 'Recognised as Numerology Career Coach of the Year at the Rashtriya Udyog Ratna Puraskar 2026.', image: img('cert-rashtriya-udyog-ratna-2026'), w: 1600, h: 900},
-  {title: 'Book of the Year', year: '2025', by: 'GuruCool', text: 'His book, Numerology: Numbers That Speak, won GuruCool’s Book of the Year award.', image: img('book-of-the-year-plaque'), w: 1280, h: 854},
+  {title: '40 Under 40', year: '2026', by: 'The Popular Story', text: 'Named in The Popular Story’s 40 Under 40 for 2026, for transforming lives through numerology, spiritual guidance and modern learning. Presented with a trophy, a certificate of recognition and a feature in the magazine.'},
+  {title: 'Numerology Career Coach of the Year', year: '2026', by: 'Rashtriya Udyog Ratna Puraskar', text: 'Certificate of Excellence for his “most promising and high benchmark role as Numerology Career Coach of the Year 2026”.', place: 'Holiday Inn, New Delhi', date: '21 June 2026'},
+  {title: 'Book of the Year', year: '2025', by: 'GuruCool', text: 'His book, Numerology: Numbers That Speak, won the GuruCool Book of the Year award for 2025, presented on stage at the ceremony.'},
   {title: 'Jyotish Vibhushan Samman', year: '2025', text: 'Awarded the Jyotish Vibhushan Samman in 2025.'},
 ];
 
-/**
- * Everything else on the PDF's list, grouped. Highlights are not repeated here.
- * `photo` is the client's photograph of that certificate or trophy (supplied October 2026); years and
- * organisers missing from the PDF were read off those certificates.
- */
+/** Everything else on the PDF's list, grouped. Highlights are not repeated here. */
 export const groups = [
   {key: 'awards', title: 'Awards and honours', items: [
-    {title: 'Baldev Raj Kalra Smriti Awards', year: '2025', photo: 'cert-baldev-raj-kalra-2025'},
-    {title: 'Vishisht Atithi Samman', year: '2025', by: 'Workshop on birth dates, Vastu and relationships, Brij Future Point, New Delhi', photo: 'cert-vishisht-atithi-samman'},
-    {title: 'Best Numerologist & Vastu Consultant', year: '2024', photo: 'cert-best-numerologist-vastu-2024'},
-    {title: 'Best Numerologist', year: '2024', by: 'India@2047 Conference & Bharat Ke Maharathi 3.0, NDMC Convention Centre', photo: 'cert-india-2047-best-numerologist'},
+    {title: 'Baldev Raj Kalra Smriti Awards', year: '2025', by: 'Honoured as a numerologist and Vastu consultant', note: 'To acknowledge his outstanding dedication to the betterment of society.', place: 'Hyatt Centric Janakpuri, New Delhi', date: '2 February 2025'},
+    {title: 'Vishisht Atithi Samman', year: '2025', by: 'Brij Future Point', note: 'Honoured as distinguished guest for taking part in, and advising at, the workshop on knowing Vastu and relationships from birth dates.', place: 'Hotel Metro View, Karol Bagh, New Delhi', date: '13 July 2025'},
+    {title: 'Best Numerologist & Vastu Consultant', year: '2024', by: 'Presented by PPR Marketing Group'},
+    {title: 'Best Numerologist', year: '2024', by: 'India@2047 Conference & Bharat Ke Maharathi 3.0', note: 'Honoured among the Adhyatm Ke Maharathi for his contribution to the Viksit Bharat 2047 initiative.', place: 'NDMC Convention Centre, Connaught Place, New Delhi', date: '21 December 2024'},
     {title: 'Numero Star Award'},
     {title: 'Anokha Achiever Award'},
   ]},
   {key: 'guest', title: 'Invited guest and speaker', items: [
-    {title: 'Creator Affiliate Conclave', year: '2026', by: 'YouTube Hustlers', photo: 'cert-creator-affiliate-conclave-2026'},
-    {title: 'VIP Guest', by: 'Sanatan Ka Darshan Learner’s Webinar, on business logos and mobile numbers', photo: 'cert-sanatan-ka-darshan-vip-guest'},
-    {title: 'Chief Guest', year: '2024', by: 'Bharat Occult Science 2nd Maha Sammelan, GuruJeegyan Trust, New Delhi', photo: 'cert-numerology-visharad'},
+    {title: 'Creator Affiliate Conclave', year: '2026', by: 'YouTube Hustlers', note: 'Organised by We Make Creators, Skyhut and Creatorsaathi.com.', place: 'India International Centre, New Delhi', date: '2 April 2026'},
+    {title: 'VIP Guest', year: '2026', by: 'Sanatan Ka Darshan Learner’s Webinar', note: 'Spoke on business logos and mobile numbers.', place: 'Sanatan Dharam Mandir, Pitampura, Delhi', date: '10 May 2026'},
+    {title: 'Chief Guest', year: '2024', by: 'Bharat Occult Science 2nd Maha Sammelan, GuruJeegyan Trust', note: 'Celebrating visionaries, scholars and educators advancing the traditional occult sciences.', place: 'ISKCON Temple, New Delhi', date: '2 June 2024'},
     {title: 'Anokha Trainer’s Growth Summit', year: '2023'},
   ]},
   {key: 'training', title: 'Training and certificates', items: [
-    {title: 'Numerology Visharad Certificate', year: '2024', by: 'GuruJeegyan Trust'},
-    {title: 'Aspire-25 Vastu Manthan', year: '2025', by: 'Pinnacle Vastu, certificate of completion', photo: 'cert-aspire-25-vastu-manthan'},
-    {title: 'Signature Analysis & Rudraksh Analysis Course', year: '2025', by: 'Bhartiya Prachya Vidya Sansthan', photo: 'cert-signature-rudraksh-analysis'},
-    {title: 'Deep Connections of Astrology & Numerology', year: '2024', by: 'Educational workshop, Jyotish Punj', photo: 'cert-deep-connections-workshop'},
-    {title: 'Swabhas Reiki Level 1', year: '2024', by: 'Healer training course, F.O.H Foundation', photo: 'cert-swabhas-reiki-level-1'},
-    {title: '10X Sales Bootcamp', year: '2026', by: 'Gaurav Bhagat Academy, certificate of completion', photo: 'cert-10x-sales-bootcamp'},
-    {title: 'Online Numerology Foundation Course', year: '2021', by: 'Destiny Science', photo: 'cert-destiny-science-foundation'},
+    {title: 'Numerology Visharad Certificate', year: '2024', by: 'GuruJeegyan Trust, an occult sciences academy', place: 'ISKCON Temple, New Delhi', date: '2 June 2024'},
+    {title: 'Aspire-25 Vastu Manthan', year: '2025', by: 'Pinnacle Vastu Student’s Summit, certificate of completion', place: 'Vrinda Anandam Resort, Vrindavan', date: '22 to 24 August 2025'},
+    {title: 'Signature Analysis & Rudraksh Analysis Course', year: '2025', by: 'Bhartiya Prachya Vidya Sansthan', place: 'Delhi', date: '8 June 2025'},
+    {title: 'Deep Connections of Astrology & Numerology', year: '2024', by: 'One-day educational workshop, Jyotish Punj', place: 'Hotel Metro View, Karol Bagh, New Delhi', date: '30 June 2024'},
+    {title: 'Swabhas Reiki Level 1', year: '2024', by: 'Healer training course, Friends of Happiness Foundation', place: 'Online', date: '20 and 21 April 2024'},
+    {title: '10X Sales Bootcamp', year: '2026', by: 'Gaurav Bhagat Academy, certificate of completion', place: 'Noida', date: '20 and 21 February 2026'},
+    {title: 'Online Numerology Foundation Course', year: '2021', by: 'Destiny Science, a numerology, Vastu and Feng Shui research institute', date: 'Completed 3 August 2021'},
   ]},
-];
-
-/** Certificates and trophies for the photo wall, built from the list above plus the GuruCool award. */
-const PHOTO_SIZES = {
-  'cert-baldev-raj-kalra-2025': [900, 1600], 'cert-vishisht-atithi-samman': [900, 1600], 'cert-best-numerologist-vastu-2024': [1600, 900],
-  'cert-india-2047-best-numerologist': [900, 1600], 'cert-creator-affiliate-conclave-2026': [900, 1600], 'cert-sanatan-ka-darshan-vip-guest': [900, 1600],
-  'cert-numerology-visharad': [1553, 1600], 'cert-aspire-25-vastu-manthan': [1600, 900], 'cert-signature-rudraksh-analysis': [1600, 900],
-  'cert-deep-connections-workshop': [900, 1600], 'cert-swabhas-reiki-level-1': [1600, 900], 'cert-10x-sales-bootcamp': [1600, 900],
-  'cert-destiny-science-foundation': [1600, 900],
-};
-export const certificates = [
-  {src: img('cert-gurucool-book-of-the-year'), w: 900, h: 1600, caption: 'GuruCool Book of the Year, 2025'},
-  ...groups.flatMap((g) => g.items.filter((i) => i.photo).map((i) => ({src: img(i.photo), w: PHOTO_SIZES[i.photo][0], h: PHOTO_SIZES[i.photo][1], caption: `${i.title}${i.year ? `, ${i.year}` : ''}`}))),
 ];
 
 export const press = [
@@ -73,6 +59,7 @@ export const bookLaunch = [
 ];
 
 export const moments = [
+  {src: img('book-of-the-year-plaque'), w: 1280, h: 854, caption: 'Receiving the GuruCool Book of the Year award, 2025'},
   {src: img('international-awards-spotlight'), w: 1280, h: 853, caption: 'International Awards Spotlight & Book Ceremony'},
   {src: img('aspire-25-certificate'), w: 1232, h: 821, caption: 'Receiving his certificate at Pinnacle Vastu’s Aspire-25'},
   {src: img('award-presentation-01'), w: 600, h: 800},

@@ -24,6 +24,8 @@ const Env = z.object({
   // Where new website bookings are announced, and where customers' replies go. Blank = no team alert.
   TEAM_EMAIL: z.string().email().optional(),
   SITE_URL: z.string().url().default('https://www.numericcvaastu.com'),
+  // Shared with the main website's /api/revalidate, so journal posts appear there as soon as they are published.
+  SITE_REVALIDATE_SECRET: z.string().min(32).optional(),
   // Payments: keys normally live encrypted in the back office; env values are a fallback for first setup.
   RAZORPAY_KEY_ID: z.string().optional(),
   RAZORPAY_KEY_SECRET: z.string().optional(),

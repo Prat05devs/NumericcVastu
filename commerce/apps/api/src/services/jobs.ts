@@ -132,6 +132,13 @@ const HANDLERS: Record<string, (payload: Record<string, unknown>) => Promise<voi
     const res = await fetch(`${site()}/api/revalidate`, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${secret}`}, body: JSON.stringify(p), signal: AbortSignal.timeout(5000)});
     if (!res.ok) throw new Error(`revalidate ${res.status}`);
   },
+  /** The main website (numericcvaastu.com) refreshes its journal pages. Without the secret the site picks changes up within a minute. */
+  'site.revalidate': async (p) => {
+    const secret = env().SITE_REVALIDATE_SECRET;
+    if (!secret) return;
+    const res = await fetch(`${env().SITE_URL}/api/revalidate`, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${secret}`}, body: JSON.stringify(p), signal: AbortSignal.timeout(10_000)});
+    if (!res.ok) throw new Error(`site revalidate ${res.status}`);
+  },
 };
 
 export async function runOutbox(now = new Date()) {

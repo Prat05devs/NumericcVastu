@@ -1,7 +1,7 @@
 import {courses, consultations, offerCatalog, priceLabels} from './offers';
 import {getCourseDetail} from './courseDetails';
 import {consultScenarios, consultShortNames} from './consultScenarios';
-import {faqs, posts, googleReviews} from './content';
+import {faqs, googleReviews} from './content';
 import {contact} from './contact';
 import {book, social, stats} from './media';
 import {highlights, achievementCount} from './achievements';
@@ -21,6 +21,14 @@ import {store, shopCategories, wristwatches} from './shop';
  * - `keys` are extra search words, including common Hindi words visitors type in English letters.
  * - `hidden` entries are reachable by typing but never offered as a quick reply.
  */
+
+/**
+ * Journal posts come as `sections` ([heading, text] pairs), rich `blocks` (data/posts/*.js), or, for back-office posts,
+ * as cards only (description and tags; the article body loads on the post's page).
+ */
+const plain = (text) => text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+const postIntro = (p) => p.sections ? p.sections[0][1] : p.blocks ? plain(p.blocks.find(([type]) => type === 'p')[1]) : null;
+const postHeadings = (p) => p.sections ? p.sections.map(([h]) => h) : p.blocks ? p.blocks.filter(([type]) => type === 'h2').map(([, h]) => plain(h)) : p.tags ?? [];
 
 export const guidePrices = () => Object.fromEntries([...consultations, ...courses].map((o) => [o.id, priceLabels(o)]));
 
@@ -80,7 +88,8 @@ function courseEntries(offer, index) {
   return [course, ...answers];
 }
 
-export function guideEntries() {
+/** `posts`: every journal post (lib/journal getAllPosts), passed in by the root layout. */
+export function guideEntries(posts) {
   const predicted = predictionStats();
   const entries = [
     {
@@ -251,10 +260,10 @@ export function guideEntries() {
     ...posts.map((p) => ({
       id: `post-${p.slug}`, label: p.cover.title,
       title: p.title,
-      text: [p.description, p.sections[0][1]],
+      text: [p.description, postIntro(p)].filter(Boolean),
       links: [['Read the article', `/blog/${p.slug}`]],
       next: ['journal', 'courses'],
-      keys: [p.category, p.sections.map(([h]) => h).join(' ')].join(' '),
+      keys: [p.category, postHeadings(p).join(' ')].join(' '),
     })),
     {
       id: 'policies', label: 'Policies & refunds',

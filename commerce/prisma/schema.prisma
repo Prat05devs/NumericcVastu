@@ -856,6 +856,32 @@ model Article {
   @@map("articles")
 }
 
+/// Journal (blog) posts for the main website, written in the back office. Shape: packages/contracts/src/journal.ts.
+model JournalPost {
+  id           String    @id @db.Char(26)
+  slug         String    @unique @db.VarChar(160)
+  title        String    @db.VarChar(200)
+  summary      String    @default("") @db.VarChar(200)
+  seoTitle     String    @default("") @map("seo_title") @db.VarChar(80)
+  focusKeyword String    @default("") @map("focus_keyword") @db.VarChar(80)
+  tagsJson     Json      @map("tags_json")
+  category     String    @db.VarChar(40)
+  coverJson    Json?     @map("cover_json")
+  blocksJson   Json      @map("blocks_json")
+  faqsJson     Json      @map("faqs_json")
+  author       String    @db.VarChar(120)
+  status       String    @default("DRAFT") @db.VarChar(20)
+  version      Int       @default(0)
+  createdBy    String?   @map("created_by") @db.Char(26)
+  updatedBy    String?   @map("updated_by") @db.Char(26)
+  publishedAt  DateTime? @map("published_at") @db.DateTime(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@index([status, publishedAt])
+  @@map("journal_posts")
+}
+
 model Review {
   id          String     @id @db.Char(26)
   productId   String     @map("product_id") @db.Char(26)

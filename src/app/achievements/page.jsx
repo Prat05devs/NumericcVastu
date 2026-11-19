@@ -3,11 +3,11 @@ import LocalizedContent from '../../i18n/LocalizedContent';
 import Breadcrumbs from '../../components/Breadcrumbs';
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowUpRight, Award, BookOpen, GraduationCap, Mic, Newspaper} from 'lucide-react';
+import {ArrowUpRight, Award, BookOpen, CalendarDays, GraduationCap, MapPin, Mic, Newspaper} from 'lucide-react';
 import {SiteFooter} from '../../components/SiteChrome';
 import WhatsAppIcon from '../../components/WhatsAppIcon';
 import FloatingNumbers from '../../components/FloatingNumbers';
-import {achievementCount, bookLaunch, certificates, groups, highlights, moments, press} from '../../data/achievements';
+import {achievementCount, bookLaunch, groups, highlights, moments, press} from '../../data/achievements';
 import {book, bookVideo} from '../../data/media';
 import LocalVideo from '../../components/LocalVideo';
 import {contact} from '../../data/contact';
@@ -17,6 +17,15 @@ const GROUP_ICONS = {awards: Award, guest: Mic, training: GraduationCap};
 const invite = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent('Namaste Adarshh ji 🙏\n\nWe would love to invite you to speak at our event.\n\n*Event:* \n*Organiser:* \n*City / online:* \n*Preferred dates:* \n\n— Sent from numericcvaastu.com')}`;
 
 export const metadata = pageMetadata('/achievements');
+
+/** Where and when, as read off the certificate. Renders nothing when neither is known. */
+function PlaceDate({place, date}) {
+  if (!place && !date) return null;
+  return <span className="ac-when">
+    {date && <span><CalendarDays size={14} aria-hidden="true"/>{date}</span>}
+    {place && <span><MapPin size={14} aria-hidden="true"/>{place}</span>}
+  </span>;
+}
 
 function Photo({src, w, h, caption, sizes}) {
   return <LocalizedContent><figure className="ac-photo">
@@ -52,13 +61,13 @@ export default function Page() {
       <section className="hv-section hv-wrap" aria-labelledby="ac-highlights">
         <div className="hv-head"><div><span className="hv-eyebrow">Highlights</span><h2 id="ac-highlights">Recognised <em>across India.</em></h2></div><div className="hv-head__aside"><p>Four honours from the last two years, from national awards to recognition for his book.</p></div></div>
         <ul className="ac-highlights">
-          {[lead, ...rest].map((h) => <li key={h.title} className={h.image ? 'has-image' : ''}>
-            {h.image && <div className="ac-highlights__img"><Image src={h.image} alt="" fill sizes="(max-width: 700px) 92vw, 300px"/></div>}
+          {[lead, ...rest].map((h) => <li key={h.title}>
             <div className="ac-highlights__body">
-              <span className="ac-year">{h.year}</span>
+              <span className="ac-highlights__top"><Award size={22} aria-hidden="true"/><span className="ac-year">{h.year}</span></span>
               <h3>{h.title}</h3>
               {h.by && <p className="ac-by">{h.by}</p>}
               <p>{h.text}</p>
+              <PlaceDate place={h.place} date={h.date}/>
             </div>
           </li>)}
         </ul>
@@ -66,25 +75,20 @@ export default function Page() {
 
       <section className="hv-section hv-tint" aria-labelledby="ac-all">
         <div className="hv-wrap">
-          <div className="hv-head"><div><span className="hv-eyebrow">The full list</span><h2 id="ac-all">Awards, invitations <em>and training.</em></h2></div><div className="hv-head__aside"><p>Every recognition and certificate, with the year where there is one.</p></div></div>
+          <div className="hv-head"><div><span className="hv-eyebrow">The full list</span><h2 id="ac-all">Awards, invitations <em>and training.</em></h2></div><div className="hv-head__aside"><p>Every recognition and certificate, with the organiser, date and venue where the certificate gives them.</p></div></div>
           <div className="ac-groups">
             {groups.map((g) => {
               const Icon = GROUP_ICONS[g.key];
               return <div key={g.key} className="ac-group">
                 <h3><Icon size={20} aria-hidden="true"/>{g.title}</h3>
                 <ul>{g.items.map((item) => <li key={item.title}>
-                  <span><b>{item.title}</b>{item.by && <small>{item.by}</small>}</span>
+                  <span><b>{item.title}</b>{item.by && <small>{item.by}</small>}{item.note && <small className="ac-note">{item.note}</small>}<PlaceDate place={item.place} date={item.date}/></span>
                   {item.year && <span className="ac-year">{item.year}</span>}
                 </li>)}</ul>
               </div>;
             })}
           </div>
         </div>
-      </section>
-
-      <section className="hv-section hv-wrap" aria-labelledby="ac-certs">
-        <div className="hv-head"><div><span className="hv-eyebrow">On the wall</span><h2 id="ac-certs">The certificates <em>and trophies.</em></h2></div><div className="hv-head__aside"><p>Photographs of the awards and certificates themselves.</p></div></div>
-        <div className="ac-moments ac-certs">{certificates.map((p) => <Photo key={p.src} {...p} sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 300px"/>)}</div>
       </section>
 
       <section className="hv-section hv-wrap" aria-labelledby="ac-book">

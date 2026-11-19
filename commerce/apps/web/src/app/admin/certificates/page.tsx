@@ -4,6 +4,7 @@ import {useResource, Loading, Table, Action} from '@/components/admin/kit';
 import {useCan} from '@/components/admin/Shell';
 import {post} from '@/lib/client';
 import {date, label} from '@/lib/format';
+import {uploadFile} from '@/lib/upload';
 
 type Cert = {id: string; issuer: string; reportNo: string; reportType: string; issuedOn: string | null; verifiedStatus: string; evidenceNote: string; objectKey: string | null; variant: {sku: string; product: {title: string}}};
 type P = {id: string; title: string; variants: {id: string; sku: string; title: string}[]};
@@ -19,13 +20,9 @@ export default function Certificates() {
     e.preventDefault(); setMsg('');
     let objectKey: string | undefined;
     if (file) {
-      const pre = await post<{url: string; headers: Record<string, string>; objectKey: string}>(`/admin/products/${f.productId}/media/presign`, {contentType: 'application/pdf', purpose: 'certificate'});
-      if (!pre.ok) return setMsg(pre.error.message);
-      const local = pre.data.url.includes('/api/v1/admin/uploads/');
-      const csrf = decodeURIComponent(document.cookie.split('; ').find((c) => c.startsWith('sc_csrf='))?.slice(8) ?? '');
-      const put = await fetch(local ? pre.data.url.slice(pre.data.url.indexOf('/api/v1/')) : pre.data.url, {method: 'PUT', body: file, headers: {...pre.data.headers, ...(local && {'X-CSRF-Token': csrf})}, credentials: local ? 'include' : 'omit'});
-      if (!put.ok) return setMsg('Upload failed.');
-      objectKey = pre.data.objectKey;
+      const up = await uploadFile(`/admin/products/${f.productId}/media/presign`, file, 'application/pdf', {purpose: 'certificate'});
+      if ('error' in up) return setMsg(up.error);
+      objectKey = up.objectKey;
     }
     const r = await post('/admin/certificates', {variantId: f.variantId, issuer: f.issuer, reportNo: f.reportNo, reportType: f.reportType, issuedOn: f.issuedOn, evidenceNote: f.evidenceNote, ...(objectKey && {objectKey})});
     setMsg(r.ok ? 'Registered as unverified. Verify it against the issuer before it is shown.' : r.error.message);

@@ -4,3 +4,4 @@ export * from './pricing.js';
 export * from './access.js';
 export * from './catalogue.js';
 export * from './schemas.js';
+export * from './journal.js';

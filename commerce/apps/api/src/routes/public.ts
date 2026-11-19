@@ -287,9 +287,13 @@ route(r, {method: 'post', path: '/newsletter', access: 'PUBLIC', tag: 'Content',
 route(r, {method: 'get', path: '/media/*key', access: 'PUBLIC', tag: 'Content', summary: 'Local-driver media (production uses object storage / CDN)'}, async (req, res) => {
   if (env().STORAGE_DRIVER !== 'local') throw notFound();
   const key = ([] as string[]).concat((req.params as Record<string, string | string[]>)['key'] ?? []).join('/');
-  if (!/^(products|certificates)\/[A-Za-z0-9/_.-]+$/.test(key) || key.includes('..') || key.startsWith('certificates/')) throw notFound();
-  const media = await prisma.productMedia.findFirst({where: {objectKey: key, visibility: 'PUBLIC'}, select: {id: true}});
-  if (!media) throw notFound();
+  // Journal images are public once uploaded, as they are on the CDN in production; product photos only when registered as public.
+  const journal = C.JournalMediaKey.safeParse(key).success;
+  if (!journal) {
+    if (!/^products\/[A-Za-z0-9/_.-]+$/.test(key) || key.includes('..')) throw notFound();
+    const media = await prisma.productMedia.findFirst({where: {objectKey: key, visibility: 'PUBLIC'}, select: {id: true}});
+    if (!media) throw notFound();
+  }
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   res.sendFile(key, {root: env().STORAGE_LOCAL_DIR, dotfiles: 'deny'});
 });

@@ -14,6 +14,7 @@ import {adminSettingsRouter} from './routes/admin-settings.js';
 import {partnerRouter} from './routes/partner.js';
 import {opsRouter} from './routes/ops.js';
 import {siteBookingsRouter} from './routes/site-bookings.js';
+import {journalRouter} from './routes/journal.js';
 
 export function createApp() {
   const app = express();
@@ -35,6 +36,7 @@ export function createApp() {
   v1.use('/admin', adminCatalogueRouter, adminOrdersRouter, adminMarketingRouter, adminSettingsRouter);
   v1.use(opsRouter);
   v1.use(siteBookingsRouter);
+  v1.use(journalRouter);
   app.use('/api/v1', v1);
   app.use(notFoundHandler);
   app.use(errorHandler);

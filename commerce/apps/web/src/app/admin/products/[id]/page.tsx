@@ -4,6 +4,7 @@ import {useResource, Loading, Action, Table} from '@/components/admin/kit';
 import {useCan} from '@/components/admin/Shell';
 import {call, post} from '@/lib/client';
 import {inr, label, paiseToRupees, rupeesToPaise} from '@/lib/format';
+import {uploadFile} from '@/lib/upload';
 
 type AttrDef = {id: string; code: string; label: string; type: string; unit: string | null; required: boolean; options: {value: string; label: string}[]};
 type Cat = {id: string; parentId: string | null; slug: string; title: string; kind: string; attributes: AttrDef[]};
@@ -126,15 +127,10 @@ function Photos({p, reload}: {p: P; reload: () => void}) {
   const [msg, setMsg] = useState('');
   async function upload(e: React.FormEvent) {
     e.preventDefault(); if (!file) return; setMsg('Uploading…');
-    const pre = await post<{url: string; headers: Record<string, string>; objectKey: string}>(`/admin/products/${p.id}/media/presign`, {contentType: file.type, purpose: 'product'});
-    if (!pre.ok) return setMsg(pre.error.message);
-    const csrf = decodeURIComponent(document.cookie.split('; ').find((c) => c.startsWith('sc_csrf='))?.slice(8) ?? '');
-    const sameOrigin = pre.data.url.includes('/api/v1/admin/uploads/');
-    const target = sameOrigin ? pre.data.url.slice(pre.data.url.indexOf('/api/v1/')) : pre.data.url;
-    const put = await fetch(target, {method: 'PUT', body: file, headers: {...pre.data.headers, ...(sameOrigin && {'X-CSRF-Token': csrf})}, credentials: sameOrigin ? 'include' : 'omit'});
-    if (!put.ok) return setMsg('Upload failed.');
+    const up = await uploadFile(`/admin/products/${p.id}/media/presign`, file, file.type, {purpose: 'product'});
+    if ('error' in up) return setMsg(up.error);
     const img = await createImageBitmap(file).catch(() => null);
-    const r = await post(`/admin/products/${p.id}/media`, {objectKey: pre.data.objectKey, altText: alt, authorized, ...(img && {width: img.width, height: img.height}), position: p.media.length});
+    const r = await post(`/admin/products/${p.id}/media`, {objectKey: up.objectKey, altText: alt, authorized, ...(img && {width: img.width, height: img.height}), position: p.media.length});
     setMsg(r.ok ? 'Added.' : r.error.message); if (r.ok) { setFile(null); setAlt(''); setAuthorized(false); reload(); }
   }
   return (

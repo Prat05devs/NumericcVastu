@@ -1,0 +1,97 @@
+/* Journal (website blog) editor. Scoped to the back office (.nva) and built on its design tokens (admin.css). */
+.nva .jn-thumb { width: 64px; height: 40px; object-fit: cover; border-radius: 8px; display: block; }
+.nva .jn-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.nva .jn-back { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; }
+.nva .jn-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; align-items: start; }
+.nva .jn-main { min-width: 0; }
+.nva .jn-side { display: grid; gap: 16px; position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow-y: auto; padding-right: 2px; }
+@media (max-width: 1100px) { .nva .jn-layout { grid-template-columns: 1fr; } .nva .jn-side { position: static; max-height: none; } }
+
+/* Title and writing area */
+.nva .jn-title { width: 100%; min-height: 0; border: 0; background: transparent; resize: none; overflow: hidden; field-sizing: content; padding: 4px 0 12px;
+  font: 700 clamp(1.7rem, 3vw, 2.4rem)/1.15 var(--nv-serif); color: var(--nv-deep); }
+.nva .jn-title:focus { outline: none; }
+.nva .jn-editor { background: var(--nv-card); border: 1px solid var(--nv-line); border-radius: var(--nv-r); box-shadow: var(--nv-shadow); }
+.nva .jn-toolbar { position: sticky; top: 64px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #fff;
+  border-bottom: 1px solid var(--nv-line); border-radius: var(--nv-r) var(--nv-r) 0 0; }
+.nva .jn-toolgroup { display: flex; gap: 2px; padding-right: 6px; margin-right: 2px; border-right: 1px solid var(--nv-line); }
+.nva .jn-toolgroup:last-of-type { border-right: 0; }
+.nva .jn-tool { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: #4b4458; cursor: pointer; }
+.nva .jn-tool:hover:not(:disabled) { background: var(--nv-lav); color: var(--nv-deep); }
+.nva .jn-tool.is-on { background: var(--nv-lav-2); color: var(--nv-purple); }
+.nva .jn-tool:disabled { opacity: .35; cursor: default; }
+.nva .jn-tool--text { width: auto; padding: 0 10px; font-size: 13px; font-weight: 700; color: var(--nv-bad); }
+.nva .jn-toolnote { flex-basis: 100%; margin: 0; }
+.nva .jn-linkbar, .nva .jn-imagebar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px; background: var(--nv-lav); border-top: 1px solid var(--nv-line); flex-basis: 100%; }
+.nva .jn-linkbar input { flex: 1 1 260px; }
+.nva .jn-imagebar { border-radius: 0 0 var(--nv-r) var(--nv-r); }
+.nva .jn-imagebar .field { flex: 1 1 260px; margin: 0; }
+
+/* The text as it will read on the website */
+.nva .jn-prose { min-height: 60vh; padding: 28px clamp(18px, 4vw, 48px) 48px; font-size: 17px; line-height: 1.8; outline: none; }
+.nva .jn-prose > * + * { margin-top: .8em; }
+.nva .jn-prose h2 { font-size: 1.65rem; font-weight: 800; margin-top: 1.6em; }
+.nva .jn-prose h3 { font: 700 1.45rem/1.2 var(--nv-serif); color: var(--nv-purple); margin-top: 1.3em; }
+.nva .jn-prose h4 { font-size: .8rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--nv-gold-text); margin-top: 1.2em; }
+.nva .jn-prose ul, .nva .jn-prose ol { padding-left: 1.4em; list-style: disc; }
+.nva .jn-prose ol { list-style: decimal; }
+.nva .jn-prose li p { margin: 0; }
+.nva .jn-prose blockquote { margin: 1.2em 0; padding: 14px 18px; border-left: 3px solid var(--nv-gold); background: var(--nv-lav); border-radius: 0 12px 12px 0; }
+.nva .jn-prose a { text-decoration: underline; text-underline-offset: 3px; }
+.nva .jn-prose img { max-width: 100%; height: auto; border-radius: 12px; display: block; }
+.nva .jn-prose img:not([data-object-key]) { outline: 3px dashed var(--nv-bad); outline-offset: 3px; }
+.nva .jn-prose .ProseMirror-selectednode { outline: 3px solid var(--nv-gold); outline-offset: 3px; }
+.nva .jn-prose table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.nva .jn-prose th, .nva .jn-prose td { border: 1px solid var(--nv-line); padding: 8px 10px; vertical-align: top; }
+.nva .jn-prose th { background: var(--nv-deep); color: #fff; text-align: left; }
+.nva .jn-prose .selectedCell { background: var(--nv-lav-2); }
+.nva .jn-prose .jn-video { position: relative; max-width: 480px; border-radius: 12px; overflow: hidden; }
+.nva .jn-prose .jn-video span { position: absolute; left: 10px; bottom: 10px; padding: 3px 10px; border-radius: 999px; background: #000c; color: #fff; font-size: 12px; font-weight: 700; }
+.nva .jn-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: #a49db0; float: left; height: 0; pointer-events: none; }
+
+/* Side panels */
+.nva .jn-panel { display: grid; gap: 12px; }
+.nva .jn-panel h2 { margin: 0; }
+.nva .jn-panel .field { display: grid; gap: 6px; font-weight: 700; font-size: 13.5px; }
+.nva .jn-panel .field small { font-weight: 500; }
+.nva .jn-panelhead { display: flex; align-items: center; justify-content: space-between; }
+.nva .jn-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nva .jn-actions { gap: 8px; }
+.nva .jn-actions .btn { flex: 1; justify-content: center; }
+.nva .jn-live { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.nva .jn-problems, .nva .jn-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.nva .jn-problems li { display: flex; gap: 7px; align-items: flex-start; font-size: 13px; color: var(--nv-warn); }
+.nva .jn-problems svg, .nva .jn-checks svg { flex: none; margin-top: 2px; }
+.nva .jn-checks li { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--nv-warn); }
+.nva .jn-checks li.is-ok { color: var(--nv-ok); }
+.nva .jn-checks b { display: block; font-weight: 700; color: var(--nv-ink); }
+.nva .jn-checks small { display: block; color: var(--nv-muted); line-height: 1.45; }
+.nva .jn-score { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 15px; border: 4px solid; }
+.nva .jn-score.is-good { color: var(--nv-ok); border-color: var(--nv-ok); background: var(--nv-ok-bg); }
+.nva .jn-score.is-fair { color: var(--nv-warn); border-color: #e0a526; background: var(--nv-warn-bg); }
+.nva .jn-score.is-poor { color: var(--nv-bad); border-color: var(--nv-bad); background: var(--nv-bad-bg); }
+.nva .jn-count { float: right; font-weight: 700; font-size: 12px; color: var(--nv-warn); }
+.nva .jn-count.is-ok { color: var(--nv-ok); }
+.nva .jn-slug { display: flex; align-items: center; gap: 4px; }
+.nva .jn-slug input { flex: 1; }
+.nva .jn-serp { padding: 12px 14px; border: 1px solid var(--nv-line); border-radius: 12px; background: #fff; font-family: Arial, sans-serif; }
+.nva .jn-serp small { color: #4d5156; font-size: 12px; }
+.nva .jn-serp b { display: block; color: #1a0dab; font-size: 18px; font-weight: 400; line-height: 1.3; margin: 2px 0; }
+.nva .jn-serp p { margin: 0; color: #4d5156; font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.nva .jn-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.nva .jn-tags .chip { display: inline-flex; align-items: center; gap: 4px; }
+.nva .jn-tags button { border: 0; background: none; padding: 0; cursor: pointer; color: inherit; display: grid; }
+.nva .jn-upload { justify-self: start; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.nva .jn-faq { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--nv-line); border-radius: 12px; }
+.nva .jn-faq .btn { justify-self: start; }
+
+/* Blog card preview, matching the website's journal cards */
+.nva .jn-cardpreview { position: relative; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; color: #fff;
+  background: radial-gradient(120% 120% at 0 0, #5a2a91 0, #2a1046 70%); isolation: isolate; }
+.nva .jn-cardpreview__photo { position: absolute; inset: 0 0 0 auto; width: 58%; height: 100%; object-fit: cover; z-index: -1;
+  mask-image: linear-gradient(90deg, transparent 0, #000 45%); -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 45%); }
+.nva .jn-cardpreview__logo { position: absolute; top: 12px; left: 12px; width: 34px; height: 34px; padding: 4px; border-radius: 9px; background: #fff; object-fit: contain; }
+.nva .jn-cardpreview__text { position: absolute; left: 14px; right: 40%; bottom: 14px; display: grid; gap: 6px; }
+.nva .jn-cardpreview__text strong { font: 600 22px/1.1 var(--nv-serif); }
+.nva .jn-cardpreview__text i { width: 46px; height: 2px; background: var(--nv-gold); }
+.nva .jn-cardpreview__text small { font-size: 12px; opacity: .9; }

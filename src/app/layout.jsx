@@ -22,6 +22,7 @@ import Ambient from '../components/Ambient';
 import SiteGuide from '../components/SiteGuide';
 import CurrencyPreview from '../components/CurrencyPreview';
 import {guideEntries, guidePrices} from '../data/guide';
+import {getAllPosts} from '../lib/journal';
 import {currencyScript} from '../lib/currency';
 import {pageMetadata} from '../data/seo';
 import {siteUrl, jsonLdHtml} from '../lib/site';
@@ -60,5 +61,7 @@ export const viewport = { themeColor: '#4A1F7A' };
 export default async function RootLayout({ children }) {
   // Running sales (back office → Sales & festive themes) reach every price and the top strip; refreshed each minute.
   const sales = await getWebsiteSales();
-  return <html lang="en" className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:currencyScript}}/><link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/></head><body><LocaleProvider><SaleProvider sales={sales}><SiteHeader/><ViewTransition default="nv-page">{children}</ViewTransition><Ambient/><SiteGuide entries={guideEntries()} prices={guidePrices()}/><CurrencyPreview/><OfferToast/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteGraph())}/></SaleProvider></LocaleProvider></body></html>;
+  // Journal posts (code and back office) for the site guide's answers.
+  const posts = await getAllPosts();
+  return <html lang="en" className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:currencyScript}}/><link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/></head><body><LocaleProvider><SaleProvider sales={sales}><SiteHeader/><ViewTransition default="nv-page">{children}</ViewTransition><Ambient/><SiteGuide entries={guideEntries(posts)} prices={guidePrices()}/><CurrencyPreview/><OfferToast/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteGraph())}/></SaleProvider></LocaleProvider></body></html>;
 }

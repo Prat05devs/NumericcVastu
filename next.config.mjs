@@ -1,7 +1,7 @@
 // Hostinger gives this app its environment variables at build time but not reliably at run time, so payment settings
 // are fixed into the build. They are read only by server-only modules (lib/razorpay, lib/paypal, lib/notify, lib/bookings), which
 // Next refuses to bundle for the browser.
-const serverSettings=['RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET','RAZORPAY_INTERNATIONAL','PAYPAL_CLIENT_ID','PAYPAL_CLIENT_SECRET','PAYPAL_ENV','BOOKING_NOTIFY_URL','SITE_BOOKINGS_SECRET','COMMERCE_API_URL'];
+const serverSettings=['RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET','RAZORPAY_INTERNATIONAL','PAYPAL_CLIENT_ID','PAYPAL_CLIENT_SECRET','PAYPAL_ENV','BOOKING_NOTIFY_URL','SITE_BOOKINGS_SECRET','SITE_REVALIDATE_SECRET','COMMERCE_API_URL'];
 
 /** @type {import('next').NextConfig} */
 const nextConfig={

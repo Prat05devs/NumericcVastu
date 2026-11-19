@@ -21,7 +21,8 @@ import {dailyGuide} from './lib/daily';
 import Price from './components/Price';
 import {awards, book, heroSlides, marqueeRows, social, videos} from './data/media';
 import {getInstagramData} from './lib/instagram';
-import {faqs, googleReviews, posts} from './data/content';
+import {faqs, googleReviews} from './data/content';
+import {getAllPosts} from './lib/journal';
 import {faqPage} from './lib/schema';
 import {jsonLdHtml} from './lib/site';
 import BlogCards from './components/BlogCards';
@@ -63,7 +64,7 @@ function SectionHead({eyebrow, title, accent, text, id, children, center = false
 
 export default async function HomePage() {
   // Follower counts refresh from Instagram every five days when the API is configured (lib/instagram.js).
-  const [{stats, instagramProfile}, guide] = await Promise.all([getInstagramData(), dailyGuide()]);
+  const [{stats, instagramProfile}, guide, posts] = await Promise.all([getInstagramData(), dailyGuide(), getAllPosts()]);
   return <LocalizedContent><>
     <main id="main" className="hv">
       <section className="hv-hero" aria-labelledby="hv-hero-title">
@@ -232,6 +233,15 @@ export default async function HomePage() {
         </ol>
       </section>
 
+      <section className="hv-section hv-cream" aria-labelledby="hv-students-title">
+        <div className="hv-wrap">
+          <SectionHead id="hv-students-title" eyebrow="Student stories" title="Hear it from" accent="his students." text="Students of the NumericcVaastu Academy on what they learnt and the practice they have built since. Press a card to watch.">
+            <Link href="/courses" className="hv-link">Explore the courses <ArrowUpRight size={17}/></Link>
+          </SectionHead>
+          <StudentVideos/>
+        </div>
+      </section>
+
       <section className="hv-section hv-tint" aria-labelledby="hv-awards-title">
         <div className="hv-wrap">
           <SectionHead id="hv-awards-title" eyebrow="Recognition" title="Honoured on" accent="many stages." text="Awards and felicitations for Adarshh’s work in numerology and education."/>
@@ -254,7 +264,6 @@ export default async function HomePage() {
           </SectionHead>
           <ReviewCards reviews={googleReviews}/>
           <GoogleBusinessCard/>
-          <StudentVideos title="Students on their results after the course"/>
         </div>
       </section>}
 

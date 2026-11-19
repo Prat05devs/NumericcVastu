@@ -14,7 +14,7 @@ const ALLOWED = {'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 
 export type UploadType = keyof typeof ALLOWED;
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-export function objectKeyFor(prefix: 'products' | 'certificates', ownerId: string, id: string, contentType: string) {
+export function objectKeyFor(prefix: 'products' | 'certificates' | 'journal', ownerId: string, id: string, contentType: string) {
   const ext = ALLOWED[contentType as UploadType];
   if (!ext) throw new AppError('VALIDATION_FAILED', 422, 'Only JPEG, PNG, WebP, AVIF images and PDF reports are accepted.');
   return `${prefix}/${ownerId}/${id}.${ext}`;

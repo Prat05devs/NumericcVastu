@@ -35,3 +35,6 @@ pnpm lint && pnpm -r typecheck && pnpm openapi
 
 ## Deploy
 `docs/runbooks/hostinger-deployment.md`, then `docs/runbooks/go-live.md`. Payments: `docs/runbooks/payments.md`. Delivery partners: `docs/runbooks/delivery-partners.md`. Status and readiness: `docs/STATUS.md`.
+
+## Journal (website blog)
+The back office's **Journal** writes the articles on numericcvaastu.com/blog: contract `packages/contracts/src/journal.ts`, API `apps/api/src/routes/journal.ts`, editor `apps/web/src/app/admin/journal`. How it fits together: [`../docs/JOURNAL.md`](../docs/JOURNAL.md).

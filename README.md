@@ -47,6 +47,10 @@ The grouped header and page search are documented in [docs/NAVIGATION.md](docs/N
 
 The site works on `www.numericcvaastu.com`, `.in` and `.org`; each domain stays on its own address, and every page's canonical link points to `.com` so search engines list one domain. Page titles, descriptions and keywords live in `src/data/seo.js`, local landing pages (Delhi, Rohini, Delhi NCR, Noida, Gurugram, North India, online/international and Vastu) in `src/data/locations.js`, and the Google Business Profile link in `src/data/contact.js`. Structured data comes from `src/lib/schema.js`; `/llms.txt`, `robots.txt` and `sitemap.xml` are generated from the same data. The Shop menu opens the crystal store, numericcvaastucrystal.in; its categories are in `src/data/shop.js`. Instagram counts refresh every five days once the API token is set ([docs/INSTAGRAM.md](docs/INSTAGRAM.md)). See [docs/SEO-KEYWORDS.md](docs/SEO-KEYWORDS.md) for the keyword map, name spellings and the off-site checklist.
 
+## Journal (blog)
+
+Articles are written in the commerce back office (**Journal (website blog)**) or in code (`src/data/posts/`); `src/lib/journal.js` merges both for every page, the sitemap and `llms.txt`. See [docs/JOURNAL.md](docs/JOURNAL.md).
+
 ## Back office (backend)
 
 `backend/` is a separate Next.js app: the back office dashboard and the commerce API shared by this website and numericcvaastucrystal.in. Coupons, affiliate links, festive sales and their decorations, Razorpay and PayPal test and live keys, and AI model keys are managed there instead of in code. Run it with `cd backend && npm install && npm run dev` (port 4000). See [backend/README.md](backend/README.md) and the design in [docs/BACKEND.md](docs/BACKEND.md). The website does not call it yet.

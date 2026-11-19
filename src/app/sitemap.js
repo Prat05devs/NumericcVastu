@@ -1,5 +1,5 @@
 import {courses,consultations} from '../data/offers';
-import {posts} from '../data/content';
+import {getAllPosts} from '../lib/journal';
 import {locations} from '../data/locations';
 import {siteUrl} from '../lib/site';
 
@@ -7,7 +7,8 @@ import {siteUrl} from '../lib/site';
 const UPDATED='2026-11-02';
 const portraits=['/images/gallery/media-podcast-studio.webp','/images/gallery/portrait-standing.webp','/images/adarshh/adarshh-pandey-with-book.webp'].map(src=>`${siteUrl}${src}`);
 
-export default function sitemap(){
+export default async function sitemap(){
+  const posts=await getAllPosts();
   const entry=(path,priority,extra={})=>({url:`${siteUrl}${path}`,lastModified:UPDATED,changeFrequency:'monthly',priority,...extra});
   return [
     entry('',1,{changeFrequency:'weekly',images:portraits}),
@@ -29,7 +30,7 @@ export default function sitemap(){
     entry('/gallery',0.6),
     entry('/faq',0.7),
     entry('/blog',0.6),
-    ...posts.map(x=>entry(`/blog/${x.slug}`,0.6,{lastModified:x.date})),
+    ...posts.map(x=>entry(`/blog/${x.slug}`,0.6,{lastModified:x.updated||x.date})),
     entry('/sitemap',0.3),
   ];
 }

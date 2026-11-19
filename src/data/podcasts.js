@@ -51,6 +51,13 @@ export const appearances = [
     'Why MS Dhoni (Mulank 7) is known for trusting his intuition.',
     'A live walkthrough of filling a Lo Shu grid from a date of birth.',
   ]},
+  // Added 19 November 2026 at the client's request; views from that day. Written up on the journal as /blog/2027-numerology-predictions-mulank-1-to-9.
+  {id: 'pLSlR_8o-EY', title: 'Mulank 1 to 9: 2027 numerology predictions', show: 'Podcast Hitzz07', host: 'Sandeep', date: '2026-11-17', views: 18677, minutes: 50, topics: ['Predictions', 'Karma & remedies'], points: [
+    '2027 adds up to 11, a Master Number, and reduces to 2: a Moon year for nurturing and balancing what was started in 2026, before Jupiter’s year of growth in 2028.',
+    'Mulank 1, 5 and 6 are the strongest all-round in 2027; Mulank 4, 8 and 9 are advised to take extra care.',
+    'Remedies for each Mulank, from offering water to the Sun (Mulank 1) to feeding street dogs for Ketu (Mulank 7).',
+    'Gold and silver are expected to keep rising overall in 2027, with sharp dips along the way.',
+  ]},
   {id: 'RwD2XZLK2qg', title: 'Stop using AI astrology apps: why your remedies never work', show: 'Kadak Chai Show', host: 'Tulika', date: '2026-07-18', views: 15113, minutes: 61, topics: ['Mobile numbers', 'Karma & remedies'], points: [
     'AI can do the calculation, but thousands of people share a date of birth; the reading needs a person.',
     'Myths about “rich” mobile numbers ending in 9999 or 5555.',
