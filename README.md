@@ -47,6 +47,14 @@ The grouped header and page search are documented in [docs/NAVIGATION.md](docs/N
 
 The site works on `www.numericcvaastu.com`, `.in` and `.org`; each domain stays on its own address, and every page's canonical link points to `.com` so search engines list one domain. Page titles, descriptions and keywords live in `src/data/seo.js`, local landing pages (Delhi, Rohini, Delhi NCR, Noida, Gurugram, North India, online/international and Vastu) in `src/data/locations.js`, and the Google Business Profile link in `src/data/contact.js`. Structured data comes from `src/lib/schema.js`; `/llms.txt`, `robots.txt` and `sitemap.xml` are generated from the same data. The Shop menu opens the crystal store, numericcvaastucrystal.in; its categories are in `src/data/shop.js`. Instagram counts refresh every five days once the API token is set ([docs/INSTAGRAM.md](docs/INSTAGRAM.md)). See [docs/SEO-KEYWORDS.md](docs/SEO-KEYWORDS.md) for the keyword map, name spellings and the off-site checklist.
 
+## Images
+
+Hostinger cannot resize images, so photos are resized ahead of time: after adding or replacing a photo in `public/images`, run `node scripts/image-sizes.mjs` and commit the copies it writes to `public/images/w256`, `w640` and `w1080`. `src/lib/imageLoader.js` serves each screen the size it needs. `npm run build` stops with a list if a photo is missing its copies.
+
+## AI agents
+
+Agents can read any page as Markdown (send `Accept: text/markdown`; `src/proxy.js` → `src/app/api/markdown`), call read-only tools over MCP at `/api/mcp` (advertised by `/.well-known/mcp/server-card.json`) or in the browser through WebMCP; the tools are defined once in `src/lib/agentTools.js`. `robots.txt` (`src/app/robots.txt/route.js`) declares Content Signals. Each page's `Link` header points to its Markdown, `/llms.txt` and the server card.
+
 ## Journal (blog)
 
 Articles are written in the commerce back office (**Journal (website blog)**) or in code (`src/data/posts/`); `src/lib/journal.js` merges both for every page, the sitemap and `llms.txt`. See [docs/JOURNAL.md](docs/JOURNAL.md).

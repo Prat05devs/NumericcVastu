@@ -2,13 +2,15 @@
 import LocalizedContent from '../i18n/LocalizedContent';
 
 import Link from 'next/link';
-import {useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {ArrowUpRight, MessageCircleQuestion, RotateCcw, SendHorizontal, X} from 'lucide-react';
 import {useCurrency} from '../lib/useCurrency';
 
 /**
  * Floating site guide. Answers come only from `entries` (data/guide.js): quick replies walk visitors through
  * the site, and typed questions are matched by keyword. Nothing is sent anywhere and no AI is involved.
+ * The answers load from /api/guide when the visitor reaches for the guide (hover, focus or open), so they are not
+ * shipped inside every page.
  */
 
 const STOP = new Set('a an and are as at be by can could do does for from get go have how i im in is it its me my need of on or please show should tell that the this to want what when which who why will with would you your about numerology numericcvaastu ji hai kya ka ki ke mujhe'.split(' '));
@@ -61,9 +63,14 @@ const withPrices = (entries, prices, currency) => {
   return entries.map((e) => ({...e, text: e.text.map(fill), list: e.list && {...e.list, items: e.list.items.map(fill)}}));
 };
 
-export default function SiteGuide({entries: source, prices}) {
+export default function SiteGuide() {
   const currency = useCurrency();
-  const entries = useMemo(() => withPrices(source, prices, currency), [source, prices, currency]);
+  const [data, setData] = useState(null);
+  const loading = useRef(null);
+  const load = useCallback(() => {
+    loading.current ??= fetch('/api/guide').then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then(setData).catch(() => { loading.current = null; });
+  }, []);
+  const entries = useMemo(() => (data ? withPrices(data.entries, data.prices, currency) : []), [data, currency]);
   const byId = useMemo(() => new Map(entries.map((e) => [e.id, e])), [entries]);
   const search = useMemo(() => buildIndex(entries.filter((e) => e.id !== 'more')), [entries]);
   const [open, setOpen] = useState(false);
@@ -85,10 +92,10 @@ export default function SiteGuide({entries: source, prices}) {
     return () => document.removeEventListener('keydown', close);
   }, [open]);
   useEffect(() => {
-    const show = () => setOpen(true);
+    const show = () => { load(); setOpen(true); };
     window.addEventListener(OPEN_EVENT, show);
     return () => window.removeEventListener(OPEN_EVENT, show);
-  }, []);
+  }, [load]);
   useEffect(() => {
     if (open && last.current && scroller.current) scroller.current.scrollTo({top: last.current.offsetTop - 12});
   }, [log, open]);
@@ -108,10 +115,10 @@ export default function SiteGuide({entries: source, prices}) {
   };
   const onLink = () => { if (window.matchMedia(MOBILE).matches) setOpen(false); };
   const lastBot = log.at(-1);
-  const chips = lastBot.miss ? byId.get('start').next : [...(lastBot.also || []), ...byId.get(lastBot.id).next.filter((id) => !lastBot.also?.includes(id))];
+  const chips = !data ? [] : lastBot.miss ? byId.get('start').next : [...(lastBot.also || []), ...byId.get(lastBot.id).next.filter((id) => !lastBot.also?.includes(id))];
 
   return <LocalizedContent><>
-    {!open && <button ref={launcher} type="button" className="sg-launch" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Ask a question about NumericcVaastu"><MessageCircleQuestion size={26} aria-hidden="true"/><span>Ask a question</span></button>}
+    {!open && <button ref={launcher} type="button" className="sg-launch" onPointerEnter={load} onFocus={load} onClick={() => { load(); setOpen(true); }} aria-haspopup="dialog" aria-label="Ask a question about NumericcVaastu"><MessageCircleQuestion size={26} aria-hidden="true"/><span>Ask a question</span></button>}
     {open && <section ref={panel} className="sg-panel" role="dialog" aria-label="NumericcVaastu site guide" tabIndex={-1}>
       <header className="sg-head">
         <img src="/images/logo-nv.webp" alt="" width="36" height="36"/>
@@ -120,11 +127,12 @@ export default function SiteGuide({entries: source, prices}) {
         <button type="button" className="sg-icon" onClick={() => setOpen(false)} aria-label="Close site guide" title="Close"><X size={20}/></button>
       </header>
       <div ref={scroller} className="sg-log">
-        <div aria-live="polite">{log.map((m, i) => <div key={i} ref={i === log.length - 1 ? last : undefined} className={m.from === 'bot' ? 'sg-msg sg-bot' : 'sg-msg sg-user'}>
+        {!data && <p className="sg-msg sg-bot" role="status">Loading answers…</p>}
+        {data && <div aria-live="polite">{log.map((m, i) => <div key={i} ref={i === log.length - 1 ? last : undefined} className={m.from === 'bot' ? 'sg-msg sg-bot' : 'sg-msg sg-user'}>
           {m.from === 'user' ? <p translate="no">{m.text}</p> : m.miss
             ? <><p>I couldn’t find that on the website. Try one of the topics below, or ask Adarshh’s team directly.</p><div className="sg-links"><Link href="/book-consultation" onClick={onLink}>Ask on WhatsApp<ArrowUpRight size={14} aria-hidden="true"/></Link><Link href="/contact" onClick={onLink}>Contact details<ArrowUpRight size={14} aria-hidden="true"/></Link></div></>
             : <Answer entry={byId.get(m.id)} onLink={onLink}/>}
-        </div>)}</div>
+        </div>)}</div>}
         <div className="sg-chips" role="group" aria-label="Suggested questions">
           {chips.map((id) => <button type="button" key={id} onClick={() => choose(id)}>{byId.get(id).label}</button>)}
           {lastBot.id && lastBot.id !== 'start' && <button type="button" className="sg-chip-home" onClick={() => choose('start')}>Main menu</button>}

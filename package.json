@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --webpack --hostname 0.0.0.0",
+    "prebuild": "node scripts/image-sizes.mjs --check",
     "build": "next build --webpack",
     "start": "next start --hostname 0.0.0.0",
     "test": "playwright test",

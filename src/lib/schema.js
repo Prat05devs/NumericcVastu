@@ -1,7 +1,7 @@
 /**
  * Structured data (schema.org JSON-LD) for search engines and AI assistants.
  *
- * The root layout publishes one linked graph: the business (a local ProfessionalService), Adarshh Panndey, his
+ * The root layout publishes one linked graph: the business (LocalBusiness / ProfessionalService), Adarshh Panndey, his
  * book, the website and the crystal store. Pages refer to those nodes by `@id` instead of repeating them, so every
  * page strengthens the same entity. Only visible, verifiable facts belong here: no self-written star ratings.
  */
@@ -53,7 +53,8 @@ export function siteGraph() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'ProfessionalService',
+        // ProfessionalService is a kind of LocalBusiness; naming both helps checkers that do not follow schema.org subtypes.
+        '@type': ['LocalBusiness', 'ProfessionalService'],
         '@id': ids.business,
         name: brand.name,
         legalName: contact.legalName,

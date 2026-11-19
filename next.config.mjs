@@ -6,9 +6,10 @@ const serverSettings=['RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_
 /** @type {import('next').NextConfig} */
 const nextConfig={
   env:Object.fromEntries(serverSettings.filter((key)=>process.env[key]).map((key)=>[key,process.env[key]])),
-  // Hostinger's servers cannot load sharp, so /_next/image fails there (503). The images in public/ are already sized
-  // WebP files, so they are served as they are.
-  images:{unoptimized:true},
+  // Hostinger's servers cannot load sharp, so /_next/image fails there (503). Photos are resized ahead of time instead
+  // (scripts/image-sizes.mjs → public/images/w256, w640, w1080) and src/lib/imageLoader.js picks the size each screen
+  // needs; the widths here must match those folders (1920 = the original).
+  images:{loader:'custom',loaderFile:'./src/lib/imageLoader.js',deviceSizes:[640,1080,1920],imageSizes:[256]},
   // The paid report's PDF route reads its fonts and cover images from disk; ship them with the server build.
   // The paid report's PDF routes read fonts and cover images from disk, and the PDF engine loads its own data files
   // (e.g. pdfkit's standard fonts) by computed paths that build tracing misses; ship all of them with the server build.
@@ -25,6 +26,9 @@ const nextConfig={
       {key:'Permissions-Policy',value:'camera=(), microphone=(), geolocation=(), interest-cohort=()'},
       {key:'Content-Security-Policy',value:"frame-ancestors 'self'; base-uri 'self'; object-src 'none'"},
     ]},
+    // Files in public/ (photos, videos, fonts) otherwise go out with no cache lifetime, so phones download them again on
+    // every visit. Their names are not content-hashed, so 30 days; give a replaced file a new name to update it at once.
+    ...['/images/:path*','/videos/:path*','/fonts/:path*'].map((source)=>({source,headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]})),
     // Personal pages and report links are never cached by the CDN or shared caches.
     {source:'/my-report/:path*',headers:[{key:'Cache-Control',value:'private, no-store'},{key:'X-Robots-Tag',value:'noindex'}]},
     {source:'/checkout',headers:[{key:'X-Robots-Tag',value:'noindex'}]},

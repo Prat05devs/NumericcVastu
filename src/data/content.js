@@ -91,6 +91,12 @@ export const photos=[
  g('media-studio-2025',2000,1333,'Media'),
  g('event-studio-harmonium',2000,1333,'Talks & events'),
  g('event-workshop-greeting',1500,1000,'Talks & events'),
+ // Added 19 November 2026 from the client's latest event photos (business transformation talk, a real-estate Vastu event, a workshop).
+ g('talk-business-transformation-stage',1600,1067,'Talks & events'),
+ g('talk-business-transformation-panel-2',1600,1067,'Talks & events'),
+ g('event-workshop-guests-seated',1600,1066,'Talks & events'),
+ g('talk-business-transformation-panel',1600,1067,'Talks & events'),
+ g('event-real-estate-gift',1500,1000,'Talks & events'),
  g('media-magazine-article',1132,1600,'Media'),
  {src:'/images/students/students-01.webp',w:720,h:1280,category:'With students'},
  g('students-certificates',1600,1066,'With students'),

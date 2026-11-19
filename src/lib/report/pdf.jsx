@@ -4,7 +4,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {parse} from 'node-html-parser';
 import {Document, Font, Image, Link, Page, Text, View, renderToBuffer} from '@react-pdf/renderer';
-import {LocaleScope} from '../../i18n/LocaleProvider';
+import {LocaleScope} from '../../i18n/LocaleScope';
 import {translate} from '../../i18n/translate';
 import {REPORT_CHAPTERS, REPORT_PARTS, ReportDocument} from '../../components/report/ReportDocument';
 import {contact} from '../../data/contact';
