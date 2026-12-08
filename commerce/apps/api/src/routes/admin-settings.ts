@@ -5,6 +5,7 @@ import {env} from '../config/env.js';
 import {prisma} from '../lib/db.js';
 import {AppError, notFound} from '../lib/errors.js';
 import {ulid} from '../lib/ids.js';
+import {logger} from '../lib/logger.js';
 import {hashPassword} from '../lib/crypto.js';
 import {noStore, param, parse, route, send, toPlain, mounted} from '../lib/http.js';
 import {audit} from '../lib/audit.js';
@@ -89,13 +90,29 @@ const OPTIONAL: SettingKey[] = ['international'];
 const EDITABLE: SettingKey[] = ['tax', 'shipping', 'returns', 'invoice', 'consultation', 'catalogue', 'navigation', 'affiliates', 'international', 'siteEvents'];
 route(r, {method: 'get', path: '/settings', access: 'STAFF:settings.read', tag: 'Admin settings', summary: 'All configuration; secrets shown only as set/last-4'}, staff('settings.read'), async (_req, res) => {
   noStore(res);
+  // Each part loads on its own: one that fails is logged and named in `failed` (with an error code, never its data),
+  // so a single bad row or query cannot close the whole Settings and Payments pages.
+  const failed: {part: string; code: string}[] = [];
+  const load = async <T>(part: string, read: () => Promise<T>): Promise<T | null> => {
+    try { return await read(); } catch (err) {
+      logger.error({requestId: res.locals['requestId'], part, err}, 'settings part failed');
+      const e = err as {code?: string; name?: string};
+      failed.push({part, code: String(e.code ?? e.name ?? 'Error')});
+      return null;
+    }
+  };
   const values: Record<string, unknown> = {};
-  for (const key of [...EDITABLE, 'payments.mode', 'ai'] as SettingKey[]) values[key] = await getSetting(key);
+  for (const key of [...EDITABLE, 'payments.mode', 'ai'] as SettingKey[]) values[key] = await load(key, () => getSetting(key));
+  const mode = await load('payment mode', paymentMode);
+  const keys = await load('payment keys', keyStatus);
+  const aiKeys = await load('AI keys', () => secretSummary('ai.'));
+  const storefronts = await load('storefronts', () => prisma.storefront.findMany({select: {id: true, name: true, baseUrl: true, allowedOrigins: true}}));
+  const unset = (k: SettingKey) => values[k] === null && !failed.some((f) => f.part === k);
   send(res, {
     // Required before selling; "optional" groups only matter for features that use them (international = PayPal).
-    values, missing: EDITABLE.filter((k) => values[k] === null && !OPTIONAL.includes(k)), optional: OPTIONAL.filter((k) => values[k] === null),
-    payments: {mode: await paymentMode(), liveUnlockedByServer: env().ALLOW_LIVE_PAYMENTS, keys: await keyStatus(), webhookUrls: {razorpay: `${env().API_BASE_URL}/api/v1/webhooks/payments/razorpay`, paypal: `${env().API_BASE_URL}/api/v1/webhooks/payments/paypal`}},
-    aiKeys: await secretSummary('ai.'), storefronts: await prisma.storefront.findMany({select: {id: true, name: true, baseUrl: true, allowedOrigins: true}}),
+    values, failed, missing: EDITABLE.filter((k) => unset(k) && !OPTIONAL.includes(k)), optional: OPTIONAL.filter(unset),
+    payments: {mode, liveUnlockedByServer: env().ALLOW_LIVE_PAYMENTS, keys, webhookUrls: {razorpay: `${env().API_BASE_URL}/api/v1/webhooks/payments/razorpay`, paypal: `${env().API_BASE_URL}/api/v1/webhooks/payments/paypal`}},
+    aiKeys: aiKeys ?? {}, storefronts: storefronts ?? [],
   });
 });
 route(r, {method: 'put', path: '/settings/:key', access: 'STAFF:settings.write', tag: 'Admin settings', summary: 'Save one validated settings group (owner)'}, staff('settings.write'), async (req, res) => {

@@ -6,7 +6,7 @@
 import {createServer, type Server} from 'node:http';
 import {createHmac} from 'node:crypto';
 import {rm} from 'node:fs/promises';
-import {afterAll, beforeAll, describe, expect, it} from 'vitest';
+import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {Client, customer, staff, prisma, key, address, SHIPPING, product} from '../support/helpers.js';
 import {restore, snapshot, type Snapshot} from '../support/snapshot.js';
 import {runJobs} from '../../src/services/jobs.js';
@@ -93,6 +93,15 @@ describe('back-office demo scenarios', () => {
     for (const [k, v] of Object.entries(groups)) expect((await owner.put(`/admin/settings/${k}`, v)).status, k).toBe(200);
     const after = await owner.get('/admin/settings');
     expect(after.body.data.missing).toEqual([]);
+    expect(after.body.data.failed).toEqual([]);
+    // One unreadable part is named; the rest of the page still loads, and it is not reported as "not set".
+    const broken = vi.spyOn(prisma.secret, 'findMany').mockRejectedValueOnce(Object.assign(new Error('private detail'), {code: 'P2010'}));
+    const partial = await owner.get('/admin/settings');
+    broken.mockRestore();
+    expect(partial.status).toBe(200);
+    expect(partial.body.data.failed).toEqual([{part: 'AI keys', code: 'P2010'}]);
+    expect(partial.body.data.values.tax.groups.GST_3).toBe(300);
+    expect(JSON.stringify(partial.body)).not.toContain('private detail');
     expect(after.body.data.values.tax.groups.GST_3).toBe(300);
     expect(await prisma.auditLog.count({where: {action: 'settings.update', actorId: owner.id}})).toBe(8);
     const finance = await staff('FINANCE');

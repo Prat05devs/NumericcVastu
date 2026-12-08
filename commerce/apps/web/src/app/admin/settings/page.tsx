@@ -1,9 +1,9 @@
 'use client';
-import {useResource, Loading, SpecForm, type Spec} from '@/components/admin/kit';
+import {useResource, Loading, FailedParts, SpecForm, type FailedPart, type Spec} from '@/components/admin/kit';
 import {useCan} from '@/components/admin/Shell';
 import {call} from '@/lib/client';
 
-type S = {values: Record<string, Record<string, unknown> | null>; missing: string[]; optional: string[]; aiKeys: Record<string, {set: boolean; last4: string}>; storefronts: {id: string; name: string; baseUrl: string; allowedOrigins: string[]}[]};
+type S = {failed?: FailedPart[]; values: Record<string, Record<string, unknown> | null>; missing: string[]; optional: string[]; aiKeys: Record<string, {set: boolean; last4: string}>; storefronts: {id: string; name: string; baseUrl: string; allowedOrigins: string[]}[]};
 
 /** Every settings group is declared once here and rendered by the shared form; the API validates and audits each save. */
 const GROUPS: {key: string; title: string; intro: string; specs: Spec[]; defaults: Record<string, unknown>}[] = [
@@ -39,8 +39,10 @@ export default function Settings() {
   return (
     <div className="stack">
       <h1>Settings</h1>
+      <FailedParts failed={data.failed} />
       {data.missing.length > 0 && <div className="alert warn">Not configured yet: {data.missing.join(', ')}. Nothing is assumed for these — checkout and invoices stay limited until they are entered.</div>}
-      {GROUPS.map((g) => (
+      {/* A group that could not be read is left out, so saving its empty form can never overwrite the stored values. */}
+      {GROUPS.filter((g) => !data.failed?.some((f) => f.part === g.key)).map((g) => (
         <details key={g.key} className="card" open={data.missing.includes(g.key)}>
           <summary><strong>{g.title}</strong> {data.values[g.key] ? <span className="badge">Configured</span> : <span className="badge grey">Not set</span>}</summary>
           <p className="small muted">{g.intro}</p>

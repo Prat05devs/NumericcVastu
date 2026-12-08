@@ -28,6 +28,13 @@ export function Loading({error, loading}: {error: string; loading: boolean}) {
   return loading ? <p className="muted">Loading…</p> : null;
 }
 
+/** Names the parts of Settings the API could not read (GET /admin/settings `failed`); the rest of the page still works. */
+export type FailedPart = {part: string; code: string};
+export function FailedParts({failed}: {failed: FailedPart[] | undefined}) {
+  if (!failed?.length) return null;
+  return <div className="alert bad" role="alert">Could not load: {failed.map((f) => `${f.part} (${f.code})`).join(', ')}. Nothing was changed. Send this message to your developer.</div>;
+}
+
 /** A write with confirmation, idempotency key (stable across retries of this action) and inline outcome. */
 export function Action({label, method = 'POST', path, body, confirm: confirmText, onDone, className = 'btn small', idempotent, disabled}: {label: string; method?: 'POST' | 'PATCH' | 'PUT' | 'DELETE'; path: string; body?: unknown | (() => unknown); confirm?: string; onDone?: (r: Result<unknown>) => void; className?: string; idempotent?: boolean; disabled?: boolean}) {
   const [state, setState] = useState<{busy?: boolean; msg?: string; ok?: boolean}>({});

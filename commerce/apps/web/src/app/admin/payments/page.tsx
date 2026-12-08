@@ -1,9 +1,9 @@
 'use client';
 import {useState} from 'react';
-import {useResource, Loading, SpecForm} from '@/components/admin/kit';
+import {useResource, Loading, FailedParts, SpecForm, type FailedPart} from '@/components/admin/kit';
 import {call} from '@/lib/client';
 
-type S = {payments: {mode: string; liveUnlockedByServer: boolean; webhookUrls: {razorpay: string; paypal: string}; keys: {razorpay: Record<'test' | 'live', {keyId: string | null; keySecret: boolean; webhookSecret: boolean}>; paypal: Record<'test' | 'live', {clientId: string | null; clientSecret: boolean; webhookId: boolean}>}}; values: {international: unknown}};
+type S = {failed?: FailedPart[]; payments: {mode: string | null; liveUnlockedByServer: boolean; webhookUrls: {razorpay: string; paypal: string}; keys: {razorpay: Record<'test' | 'live', {keyId: string | null; keySecret: boolean; webhookSecret: boolean}>; paypal: Record<'test' | 'live', {clientId: string | null; clientSecret: boolean; webhookId: boolean}>} | null}; values: {international: unknown}};
 const tick = (b: boolean | string | null) => (b ? '✓' : '✗');
 
 export default function Payments() {
@@ -19,10 +19,11 @@ export default function Payments() {
   return (
     <div className="stack">
       <h1>Payments setup</h1>
+      <FailedParts failed={data.failed} />
       <div className="card stack">
-        <h2>Mode: <span className="badge">{p.mode}</span></h2>
+        <h2>Mode: <span className="badge">{p.mode ?? 'unknown'}</span></h2>
         <p className="small">Mock = simulator for development (no money). Test = Razorpay test keys / PayPal sandbox (no real money). Live = real payments — needs live credentials, reviewed tax settings, and the go-live approval flag on the server{p.liveUnlockedByServer ? ' (unlocked)' : ' (currently locked)'}.</p>
-        <div className="row">{['mock', 'test', 'live'].map((m) => <button key={m} className={`btn small ${p.mode === m ? '' : 'ghost'}`} onClick={() => mode(m)} disabled={p.mode === m}>{m}</button>)}</div>
+        <div className="row">{['mock', 'test', 'live'].map((m) => <button key={m} className={`btn small ${p.mode === m ? '' : 'ghost'}`} onClick={() => mode(m)} disabled={p.mode === null || p.mode === m}>{m}</button>)}</div>
         {msg && <p className="small" role="status">{msg}</p>}
       </div>
 
@@ -35,7 +36,7 @@ export default function Payments() {
           <li>Payment capture: “Automatic” is recommended. If you keep it manual, the system captures authorised payments itself.</li>
           <li>Test with Razorpay’s test cards/UPI in Test mode, then repeat the setup in Live mode with live keys and a separate live webhook secret.</li>
         </ol>
-        <p className="small">Test: key {p.keys.razorpay.test.keyId ?? '—'} · secret {tick(p.keys.razorpay.test.keySecret)} · webhook {tick(p.keys.razorpay.test.webhookSecret)} &nbsp;|&nbsp; Live: key {p.keys.razorpay.live.keyId ?? '—'} · secret {tick(p.keys.razorpay.live.keySecret)} · webhook {tick(p.keys.razorpay.live.webhookSecret)}</p>
+        {p.keys && <p className="small">Test: key {p.keys.razorpay.test.keyId ?? '—'} · secret {tick(p.keys.razorpay.test.keySecret)} · webhook {tick(p.keys.razorpay.test.webhookSecret)} &nbsp;|&nbsp; Live: key {p.keys.razorpay.live.keyId ?? '—'} · secret {tick(p.keys.razorpay.live.keySecret)} · webhook {tick(p.keys.razorpay.live.webhookSecret)}</p>}
         <SpecForm idPrefix="rzp" initial={{environment: 'test'}} submitLabel="Save Razorpay credentials" specs={[{key: 'environment', label: 'Environment', hint: 'Test = asli paisa nahi katega. Live = asli payment. Launch par Live karo.', type: 'select', options: [['test', 'Test'], ['live', 'Live']]}, {key: 'keyId', label: 'Key Id', hint: 'Razorpay dashboard → Settings → API Keys se. rzp_live_ se shuru hota hai.', type: 'text'}, {key: 'keySecret', label: 'Key Secret (leave blank to keep)', hint: 'Razorpay ka secret. Ek baar daal do; dobara khaali chhodo toh purana hi rahega.', type: 'text'}, {key: 'webhookSecret', label: 'Webhook secret (leave blank to keep)', hint: 'Razorpay → Webhooks mein jo secret banaya, wahi yahan.', type: 'text'}]}
           onSubmit={async (v) => { const r = await call('PATCH', '/admin/settings/payment-keys', {provider: 'razorpay', environment: v['environment'], ...Object.fromEntries(['keyId', 'keySecret', 'webhookSecret'].filter((k) => v[k]).map((k) => [k, v[k]]))}); if (r.ok) reload(); return r; }} />
       </div>
@@ -49,7 +50,7 @@ export default function Payments() {
           <li>Test with a sandbox buyer account. For Live, switch the toggle to Live in the developer dashboard, create a live app and webhook, and save them with environment “live”.</li>
           <li>How payment is confirmed: the buyer approves in PayPal’s window, then our server captures the payment directly with PayPal and the webhook confirms it. The browser is never trusted.</li>
         </ol>
-        <p className="small">Sandbox: client {p.keys.paypal.test.clientId ?? '—'} · secret {tick(p.keys.paypal.test.clientSecret)} · webhook {tick(p.keys.paypal.test.webhookId)} &nbsp;|&nbsp; Live: client {p.keys.paypal.live.clientId ?? '—'} · secret {tick(p.keys.paypal.live.clientSecret)} · webhook {tick(p.keys.paypal.live.webhookId)}</p>
+        {p.keys && <p className="small">Sandbox: client {p.keys.paypal.test.clientId ?? '—'} · secret {tick(p.keys.paypal.test.clientSecret)} · webhook {tick(p.keys.paypal.test.webhookId)} &nbsp;|&nbsp; Live: client {p.keys.paypal.live.clientId ?? '—'} · secret {tick(p.keys.paypal.live.clientSecret)} · webhook {tick(p.keys.paypal.live.webhookId)}</p>}
         <SpecForm idPrefix="pp" initial={{environment: 'test'}} submitLabel="Save PayPal credentials" specs={[{key: 'environment', label: 'Environment', type: 'select', options: [['test', 'Sandbox'], ['live', 'Live']]}, {key: 'clientId', label: 'Client ID', hint: 'PayPal developer dashboard ki app se.', type: 'text'}, {key: 'clientSecret', label: 'Secret (leave blank to keep)', hint: 'PayPal app ka secret. Khaali chhodo toh purana hi rahega.', type: 'text'}, {key: 'webhookId', label: 'Webhook ID', hint: 'PayPal webhook banane ke baad milne wala ID.', type: 'text'}]}
           onSubmit={async (v) => { const r = await call('PATCH', '/admin/settings/payment-keys', {provider: 'paypal', environment: v['environment'], ...Object.fromEntries(['clientId', 'clientSecret', 'webhookId'].filter((k) => v[k]).map((k) => [k, v[k]]))}); if (r.ok) reload(); return r; }} />
       </div>
