@@ -17,7 +17,7 @@ export const locations = [
     place: 'Delhi',
     seo: {
       title: 'Best Numerologist in Delhi – Adarshh Panndey, Rohini',
-      description: `Looking for the best numerologist in Delhi? Consult Adarshh Panndey in Rohini or online: ${stat('Consultations')} consultations for name, mobile, career, marriage and Vastu.`,
+      description: `Looking for the best numerologist in Delhi? Consult Adarshh Panndey in Rohini or online: ${stat('Consultations')} consultations for name, mobile, career, marriage, Vastu.`,
       keywords: ['best numerologist in Delhi', 'Adarsh Pandey numerologist Delhi', 'numerologist in Delhi', 'famous numerologist in Delhi', 'top numerologist in Delhi', 'numerologist near me', 'numerology consultation in Delhi', 'numerologist in North Delhi', 'numerologist in West Delhi', 'ank jyotishi Delhi'],
     },
     eyebrow: 'Numerologist in Delhi',
