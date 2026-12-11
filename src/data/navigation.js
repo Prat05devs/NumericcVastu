@@ -81,8 +81,8 @@ export const navigationGroups = [
     footer: {label: 'Explore both free tools', href: '/#free-tools'},
     feature: {eyebrow: 'Two methods. One report.', title: 'Get to know your numbers.', text: 'Free calculators, and a complete PDF report.', label: 'Start my reading', href: '/numerology-calculator', kind: 'report'},
   },
-  // Opens Adarshh's crystal store (numericcvaastucrystal.in) directly, without a menu.
-  {id: 'shop', label: 'Shop', href: store.url},
+  // Opens Adarshh's crystal store (numericcvaastucrystal.in) directly, without a menu; hidden until store.inNavigation.
+  ...(store.inNavigation ? [{id: 'shop', label: 'Shop', href: store.url}] : []),
   {
     id: 'media', label: 'Watch & read', intro: 'Conversations, perspectives and practical guides.',
     columns: [

@@ -14,6 +14,8 @@ export const store = {
   name: 'NumericcVaastu Crystal',
   url: 'https://numericcvaastucrystal.in/',
   domain: 'numericcvaastucrystal.in',
+  /** Show "Shop" in the main menu. Off at the client's request (December 2026) until the store is live. */
+  inNavigation: false,
 };
 
 const search = (term) => `${store.url}?s=${encodeURIComponent(term)}&post_type=product`;

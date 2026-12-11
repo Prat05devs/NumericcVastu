@@ -5,13 +5,14 @@ test('desktop menus expose catalogue links and close after navigation',async({pa
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/');
  const nav=page.getByRole('navigation',{name:'Main navigation',exact:true});
- await expect(nav.locator('.nv-nav-trigger')).toHaveCount(7);
+ // Shop is hidden from the menu until the crystal store is live (store.inNavigation in src/data/shop.js).
+ await expect(nav.locator('.nv-nav-trigger')).toHaveCount(6);
  await expect(nav.getByRole('link',{name:'All pages',exact:true})).toHaveCount(0);
- await expect(nav.getByRole('link',{name:'Shop',exact:true})).toHaveAttribute('href','https://numericcvaastucrystal.in/');
+ await expect(nav.getByRole('link',{name:'Shop',exact:true})).toHaveCount(0);
  await nav.getByRole('button',{name:'Consultations',exact:true}).click();
  const panel=page.locator('#nv-panel-consultations');
  await expect(panel).toBeVisible();
- await expect(panel.locator('a[href^="/consultations/"]')).toHaveCount(11);
+ await expect(panel.locator('a[href^="/consultations/"]')).toHaveCount(12);
  await page.evaluate(()=>document.fonts.ready);
  await panel.locator('.nv-nav-feature img').evaluate(img=>img.decode().catch(()=>{}));
  await page.screenshot({path:testInfo.outputPath('desktop-consultations.png')});
@@ -89,7 +90,7 @@ for(const width of [375,768,1024,1440])test(`navigation fits both languages at $
  for(const hindi of [false,true]){
   if(hindi)await page.getByRole('button',{name:'Switch language to Hindi'}).click();
   if(width<=1100)await page.getByRole('button',{name:hindi?'नेविगेशन खोलें':'Open navigation',exact:true}).click();
-  // Every menu button opens; Shop is a link to the crystal store, checked in the desktop menu test.
+  // Every menu button opens; the Shop link (hidden while the store is not live) is checked in the desktop menu test.
   for(const trigger of await page.locator('button.nv-nav-trigger').all()){
    await trigger.click();
    await expect(trigger).toHaveAttribute('aria-expanded','true');
