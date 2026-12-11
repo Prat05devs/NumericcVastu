@@ -130,7 +130,7 @@ export default function SiteGuide() {
         {!data && <p className="sg-msg sg-bot" role="status">Loading answers…</p>}
         {data && <div aria-live="polite">{log.map((m, i) => <div key={i} ref={i === log.length - 1 ? last : undefined} className={m.from === 'bot' ? 'sg-msg sg-bot' : 'sg-msg sg-user'}>
           {m.from === 'user' ? <p translate="no">{m.text}</p> : m.miss
-            ? <><p>I couldn’t find that on the website. Try one of the topics below, or ask Adarshh’s team directly.</p><div className="sg-links"><Link href="/book-consultation" onClick={onLink}>Ask on WhatsApp<ArrowUpRight size={14} aria-hidden="true"/></Link><Link href="/contact" onClick={onLink}>Contact details<ArrowUpRight size={14} aria-hidden="true"/></Link></div></>
+            ? <><p>I couldn’t find that on the website. Try one of the topics below, or ask Adarshh’s team directly.</p><div className="sg-links"><Link href="/book-consultation" onClick={onLink}>Ask the team<ArrowUpRight size={14} aria-hidden="true"/></Link><Link href="/contact" onClick={onLink}>Contact details<ArrowUpRight size={14} aria-hidden="true"/></Link></div></>
             : <Answer entry={byId.get(m.id)} onLink={onLink}/>}
         </div>)}</div>}
         <div className="sg-chips" role="group" aria-label="Suggested questions">

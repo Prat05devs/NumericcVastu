@@ -9,6 +9,8 @@
  * - Titles lead with the search phrase, then the name. Descriptions answer the search in one sentence.
  * - Every claim must be supported on the page or in src/data (stats, awards, offers). No invented ratings.
  */
+import {consultations} from './offers';
+
 export const person = {
   name: 'Adarshh Panndey',
   alternateNames: [
@@ -73,7 +75,8 @@ export const pageSeo = {
   },
   '/consultations': {
     title: 'Numerology & Vastu Consultations – Adarshh Panndey',
-    description: 'Eleven one-to-one sessions with Adarshh Panndey: personal reading, career, marriage, name correction, mobile number, baby name, signature, watch and Vastu.',
+    // The count comes from the catalogue, so it stays right when a session is added or removed.
+    description: `${consultations.length} one-to-one sessions with Adarshh Panndey: personal blueprint, career, relationships, business, baby name, name correction, mobile number and Vastu.`,
     keywords: ['numerology consultation', 'numerology consultation fees', 'numerologist consultation online', 'name correction numerology', 'mobile number numerology', 'vastu consultation', 'talk to numerologist'],
   },
   '/book-consultation': {

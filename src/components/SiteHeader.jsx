@@ -172,6 +172,6 @@ export default function SiteHeader() {
       </dialog>
     </header>
     {(activeMenu||mobileOpen)&&<div className="nv-navigation-scrim" aria-hidden="true" onClick={closeNavigation}/>}
-    {!path.startsWith('/book-consultation')&&<Link href="/book-consultation" className="wa-float" aria-label="Book or ask Adarshh on WhatsApp"><WhatsAppIcon size={28}/><span>Book on WhatsApp</span></Link>}
+    {!path.startsWith('/book-consultation')&&<Link href="/book-consultation" className="wa-float" aria-label="Book a consultation: send your details on WhatsApp"><WhatsAppIcon size={28}/><span>Book a consultation</span></Link>}
   </></LocalizedContent>;
 }

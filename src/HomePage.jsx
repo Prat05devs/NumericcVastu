@@ -307,7 +307,7 @@ export default async function HomePage() {
           <div className="hv-actions is-center">
             <Link className="hv-button hv-button--gold" href="/book-consultation">Book a consultation <ArrowUpRight size={18}/></Link>
             {social.whatsapp
-              ? <Link className="hv-button hv-button--whatsapp" href="/book-consultation"><WhatsAppIcon size={20}/> Book on WhatsApp</Link>
+              ? <a className="hv-button hv-button--whatsapp" href={social.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={20}/> Message on WhatsApp</a>
               : <Link className="hv-button hv-button--light" href={`/courses/${courses[0].slug}`}>Start the foundation course <ArrowRight size={18}/></Link>}
           </div>
           <p className="hv-final__contact">Or call <a href={contact.phoneHref}>{contact.phone}</a> · email <a href={`mailto:${contact.email}`}>{contact.email}</a></p>

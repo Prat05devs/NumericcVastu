@@ -8,6 +8,7 @@ import {highlights, achievementCount} from './achievements';
 import {predictionStats} from './predictions';
 import {PODCAST_CONVERSATIONS} from './podcasts';
 import {locations} from './locations';
+import {buildMessage, whatsappUrl} from '../lib/whatsapp';
 import {store, shopCategories, wristwatches} from './shop';
 
 /**
@@ -26,6 +27,9 @@ import {store, shopCategories, wristwatches} from './shop';
  * Journal posts come as `sections` ([heading, text] pairs), rich `blocks` (data/posts/*.js), or, for back-office posts,
  * as cards only (description and tags; the article body loads on the post's page).
  */
+/** wa.me link with the session or course already named in the message. */
+const askOnWhatsApp = (offer) => whatsappUrl(contact.whatsapp, buildMessage({kind: offer.kind, offer: {name: offer.name}}));
+
 const plain = (text) => text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 const postIntro = (p) => p.sections ? p.sections[0][1] : p.blocks ? plain(p.blocks.find(([type]) => type === 'p')[1]) : null;
 const postHeadings = (p) => p.sections ? p.sections.map(([h]) => h) : p.blocks ? p.blocks.filter(([type]) => type === 'h2').map(([, h]) => plain(h)) : p.tags ?? [];
@@ -66,7 +70,7 @@ function consultationEntry(offer) {
     title: offer.name,
     text: [offer.summary, `Listed fee: ${formatPrice(offer)}. ${offerCatalog.priceNote}`],
     list: {title: 'Often booked by people asking:', items: scenarios.slice(0, 4)},
-    links: [['See full details', `/consultations/${offer.slug}`], ['Book on WhatsApp', `/book-consultation?offer=${offer.id}`], ['Book & pay online', `/checkout?offer=${offer.id}`]],
+    links: [['See full details', `/consultations/${offer.slug}`], ['Book on WhatsApp', askOnWhatsApp(offer)], ['Book & pay online', `/checkout?offer=${offer.id}`]],
     next: ['find-consult', 'booking', 'formats', faqId('What should I prepare for a consultation?')],
     keys: [offer.name, offer.category, offer.audience, offer.inclusions.join(' '), scenarios.join(' '), consultKeys[offer.id] || ''].join(' '),
   };
@@ -80,11 +84,11 @@ function courseEntries(offer, index) {
     label: offer.name,
     text: [`Step ${index + 1} · ${detail.path} · ${detail.level}.`, detail.headline, `Best for: ${offer.audience.toLowerCase()}. Listed fee: ${formatPrice(offer)}.`],
     list: {title: 'You will learn to…', items: detail.learn.slice(0, 4)},
-    links: [['See the full course', `/courses/${offer.slug}`], ['Ask on WhatsApp', `/book-consultation?offer=${offer.id}`], ['Enrol & pay online', `/checkout?offer=${offer.id}`]],
+    links: [['See the full course', `/courses/${offer.slug}`], ['Ask on WhatsApp', askOnWhatsApp(offer)], ['Enrol & pay online', `/checkout?offer=${offer.id}`]],
     next: [...detail.faqs.map(([q]) => faqId(q)), ...others],
     keys: ['course class learn training certification batch', offer.category, detail.level, detail.path, detail.whoFor.join(' '), detail.modules.map((m) => m.title).join(' '), offer.inclusions.join(' ')].join(' '),
   };
-  const answers = detail.faqs.map(([q, a]) => ({id: faqId(q), label: q, text: [a], links: sharedCourseFaqs.has(q) ? [['Ask on WhatsApp', '/book-consultation']] : [['See the full course', `/courses/${offer.slug}`]], next: ['courses', 'booking']}));
+  const answers = detail.faqs.map(([q, a]) => ({id: faqId(q), label: q, text: [a], links: sharedCourseFaqs.has(q) ? [['Ask on WhatsApp', social.whatsapp]] : [['See the full course', `/courses/${offer.slug}`]], next: ['courses', 'booking']}));
   return [course, ...answers];
 }
 

@@ -41,7 +41,7 @@ export default function ConsultationDetail({offer}) {
   const related = consultations.filter((c) => c.id !== offer.id && (c.category === offer.category || c.id.endsWith('vastu') === offer.id.endsWith('vastu'))).slice(0, 3);
   const review = googleReviews.find((r) => !r.partial) || googleReviews[0];
   const steps = [
-    [CreditCard, 'Book and pay online', 'Choose your preferred date and time, and pay securely with UPI, card or net banking.'],
+    [CreditCard, 'Book and pay online', 'Pay securely with UPI, card or net banking and suggest a date and time. The team confirms the exact slot on WhatsApp.'],
     [ClipboardList, 'Share your details', 'Your name and birth details go straight to Adarshh so he can prepare your reading in advance.'],
     [Video, 'Meet Adarshh', 'A one-to-one conversation by video, by phone or in person in Rohini, Delhi.'],
     [Sparkles, 'Leave with next steps', 'Clear guidance and practical remedies you can act on.'],
