@@ -1,4 +1,4 @@
-import {stat} from './media';
+import {stat} from './stats.js';
 
 /**
  * Local landing pages (rendered by components/LocationPage.jsx at /<slug>). Each answers a real search such as
