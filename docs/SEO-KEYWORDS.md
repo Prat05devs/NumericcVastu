@@ -14,13 +14,11 @@ Researched and implemented 2 November 2026; domains, shop and name spellings rev
 
 Neither rankings nor AI mentions can be guaranteed. Reviews and real citations on other websites move results more than anything on the page.
 
-## Three domains, one listing
+## One domain
 
-`www.numericcvaastu.com`, `www.numericcvaastu.in` and `www.numericcvaastu.org` each open the full site and stay on their own address. A visitor who types `.in` sees `.in` throughout. Links inside the site are relative, so they never jump to another domain.
+Since December 2026 every address redirects to `https://www.numericcvaastu.com`, keeping the path. That covers `numericcvaastu.com`, `numericcvaastu.in`, `www.numericcvaastu.in`, `numericcvaastu.org` and `www.numericcvaastu.org`; the old domains use a 301. Search engines and AI assistants then see one site, and every link, review and mention counts for `.com`. Canonical links, the sitemap, structured data and `llms.txt` all use `.com`. `/api` is not redirected on the old domains, so payment webhooks keep working.
 
-Search engines treat three copies of one site as duplicates and split rankings between them. To avoid that, every page on every domain carries a canonical link to the same page on `.com`. The sitemap, structured data and `llms.txt` also use `.com`. Google then lists `.com` in results and credits it with every link and review, while each domain keeps working for anyone who types it. The business's structured data lists all three domains as its own (`sameAs`). The bare `numericcvaastu.com` redirects to `www` on Vercel; `/shop` forwards to the crystal store.
-
-In Vercel, set `NEXT_PUBLIC_SITE_URL=https://www.numericcvaastu.com`. The code also treats the old bare value as `www` (`src/lib/site.js`). In Search Console, verify all three domains. Pages on `.in` and `.org` will show as "Alternate page with proper canonical tag"; that is expected. To list a different domain in results instead, change `CANONICAL` in `src/lib/site.js`.
+The redirects live in `next.config.mjs`. Hostinger setup and Search Console steps: `docs/DOMAINS.md`. Set `NEXT_PUBLIC_SITE_URL=https://www.numericcvaastu.com`; the code also treats the old bare value as `www` (`src/lib/site.js`).
 
 ## Name and brand spellings
 

@@ -11,7 +11,7 @@ import {highlights} from '../data/achievements';
 import {brand, person, serviceAreas} from '../data/seo';
 import {offerCatalog, consultations, courses, getPrice} from '../data/offers';
 import {store, shopCategories} from '../data/shop';
-import {siteUrl, siteDomains, absoluteUrl} from './site';
+import {siteUrl, absoluteUrl} from './site';
 
 export const ids = {
   business: `${siteUrl}/#business`,
@@ -76,7 +76,7 @@ export function siteGraph() {
         knowsLanguage: ['hi', 'en'],
         contactPoint: {'@type': 'ContactPoint', telephone: contact.phoneHref.replace('tel:', ''), email: contact.email, contactType: 'customer service', availableLanguage: ['Hindi', 'English'], areaServed: 'Worldwide'},
         // The other domains serving this site, so search engines and assistants know all three belong to one business.
-        sameAs: [gbp.url, gbp.searchUrl, social.instagram, social.youtube, person.youtubeChannel, store.url, brand.learnUrl, ...siteDomains.map((d) => `https://${d}`).filter((u) => u !== siteUrl)],
+        sameAs: [gbp.url, gbp.searchUrl, social.instagram, social.youtube, person.youtubeChannel, store.url, brand.learnUrl],
         hasOfferCatalog: {
           '@type': 'OfferCatalog',
           name: 'Numerology and Vastu consultations and courses',

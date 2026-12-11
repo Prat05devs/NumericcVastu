@@ -3,6 +3,9 @@
 // Next refuses to bundle for the browser.
 const serverSettings=['RAZORPAY_KEY_ID','RAZORPAY_KEY_SECRET','RAZORPAY_WEBHOOK_SECRET','RAZORPAY_INTERNATIONAL','PAYPAL_CLIENT_ID','PAYPAL_CLIENT_SECRET','PAYPAL_ENV','BOOKING_NOTIFY_URL','SITE_BOOKINGS_SECRET','SITE_REVALIDATE_SECRET','COMMERCE_API_URL'];
 
+/** Domains that redirect to the canonical www.numericcvaastu.com (see src/lib/site.js). */
+const otherDomains=['numericcvaastu.in','www.numericcvaastu.in','numericcvaastu.org','www.numericcvaastu.org'];
+
 /** @type {import('next').NextConfig} */
 const nextConfig={
   env:Object.fromEntries(serverSettings.filter((key)=>process.env[key]).map((key)=>[key,process.env[key]])),
@@ -36,6 +39,10 @@ const nextConfig={
   async redirects(){return [
     // Hostinger serves the bare domain directly; send it to the canonical www address.
     {source:'/:path*',has:[{type:'host',value:'numericcvaastu.com'}],destination:'https://www.numericcvaastu.com/:path*',permanent:true},
+    // The .in and .org domains send every page to the same page on www.numericcvaastu.com (301), so search engines
+    // and AI assistants see one site. /api stays on each domain: payment webhooks do not follow redirects.
+    // Hostinger setup: docs/DOMAINS.md.
+    ...otherDomains.map((host)=>({source:'/:path((?!api/).*)',has:[{type:'host',value:host}],destination:'https://www.numericcvaastu.com/:path',statusCode:301})),
     {source:'/terms-and-condition',destination:'/terms-and-conditions',permanent:true},
     {source:'/pricing',destination:'/courses',permanent:true},
     // The Shop menu opens Adarshh's crystal store; keep any old /shop link working.
