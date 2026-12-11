@@ -14,9 +14,11 @@ import {siteUrl} from '../../lib/site';
  */
 const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes';
 const disallow = ['/loader-preview', '/booking/', '/enquiry/', '/api/'];
+// Inside /api, agents may use the MCP server and the Markdown versions of pages (the longest matching rule wins).
+const allowApi = ['/api/mcp', '/api/markdown'];
 const aiCrawlers = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot', 'Applebot-Extended', 'Bingbot', 'DuckAssistBot', 'Meta-ExternalAgent', 'Amazonbot', 'MistralAI-User', 'cohere-ai', 'CCBot'];
 
-const group = (agents) => [...agents.map((a) => `User-Agent: ${a}`), `Content-Signal: ${CONTENT_SIGNAL}`, 'Allow: /', ...disallow.map((d) => `Disallow: ${d}`)].join('\n');
+const group = (agents) => [...agents.map((a) => `User-Agent: ${a}`), `Content-Signal: ${CONTENT_SIGNAL}`, 'Allow: /', ...disallow.map((d) => `Disallow: ${d}`), ...allowApi.map((a) => `Allow: ${a}`)].join('\n');
 
 export const dynamic = 'force-static';
 
