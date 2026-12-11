@@ -70,7 +70,7 @@ export const pageSeo = {
   },
   '/courses': {
     title: 'Numerology Courses Online & in Delhi – Adarshh Panndey',
-    description: 'Three numerology courses with Adarshh Panndey: a beginner course, a one-year advanced program with mentorship, and a mastery and mentorship program.',
+    description: 'Three numerology courses with Adarshh Panndey: a beginner course, a one-year intermediate mentorship, and an advanced 12-month mastery programme.',
     keywords: ['numerology course', 'numerology course online', 'numerology course in Hindi', 'numerology course in Delhi', 'learn numerology', 'numerology certification course India', 'become a numerologist', 'advanced numerology course'],
   },
   '/consultations': {

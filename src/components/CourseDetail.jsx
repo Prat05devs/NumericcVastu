@@ -20,6 +20,9 @@ import {crop} from '../lib/crop';
 
 import {siteUrl as origin, jsonLdHtml} from '../lib/site';
 import {breadcrumbs, faqPage, ids, offerPrices} from '../lib/schema';
+
+/** "1 year" or "12-month programme" → ISO 8601 (P1Y, P12M) for Course schema; null when the length is not confirmed. */
+const isoDuration = (text) => { const m = text?.match(/(\d+)[\s-]*(year|month|week)/i); return m ? `P${m[1]}${m[2][0].toUpperCase()}` : null; };
 const jsonLd = (object) => <LocalizedContent><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify(object).replace(/</g, '\\u003c')}}/></LocalizedContent>;
 const studentPhotos = photos.filter((p) => p.category === 'With students' && !p.src.includes('teaching'));
 /** Three different student photos per course for the hero collage. */
@@ -127,7 +130,7 @@ export default function CourseDetail({offer}) {
 
       <section className="hv-section hv-tint" aria-labelledby="cd-results">
         <div className="hv-wrap">
-          <div className="hv-head"><div><span className="hv-eyebrow">Student results</span><h2 id="cd-results">In their <em>own words.</em></h2></div><div className="hv-head__aside"><p>Students talk about what changed for them after learning with Adarshh, including the practice and income they have built.</p></div></div>
+          <div className="hv-head"><div><span className="hv-eyebrow">Student stories</span><h2 id="cd-results">In their <em>own words.</em></h2></div><div className="hv-head__aside"><p>Students of the Academy on what they learnt with Adarshh and how they have used it since.</p></div></div>
           <StudentVideos title=""/>
         </div>
       </section>
@@ -174,7 +177,7 @@ export default function CourseDetail({offer}) {
         <div className="hv-faq__list">{detail.faqs.map(([q, a], i) => <details key={q} open={i === 0}><summary>{q}<Plus size={20} aria-hidden="true"/></summary><p>{a}</p></details>)}</div>
       </section>
       <StickyBuy name={offer.name} price={<Price offer={offer}/>} href={checkout} label="Enrol now"/>
-      {jsonLd({'@context': 'https://schema.org', '@type': 'Course', name: offer.name, description: offer.summary, url: `${origin}/courses/${offer.slug}`, provider: {'@id': ids.business}, instructor: {'@id': ids.person}, inLanguage: ['hi', 'en'], ...(detail.syllabusConfirmed && {teaches: detail.modules.flatMap((m) => m.topics), syllabusSections: detail.modules.map((m) => ({'@type': 'Syllabus', name: m.title, description: `${m.summary} ${m.topics.join('; ')}.`}))}), coursePrerequisites: detail.requirements[0], educationalCredentialAwarded: detail.certificate, offers: offerPrices(offer, `${origin}/checkout?offer=${offer.id}`).map((o) => ({...o, category: 'Paid'}))})}
+      {jsonLd({'@context': 'https://schema.org', '@type': 'Course', name: offer.name, description: offer.summary, url: `${origin}/courses/${offer.slug}`, provider: {'@id': ids.business}, instructor: {'@id': ids.person}, inLanguage: ['hi', 'en'], educationalLevel: detail.level, ...(isoDuration(detail.facts.duration) && {timeRequired: isoDuration(detail.facts.duration)}), ...(detail.facts.format && {hasCourseInstance: {'@type': 'CourseInstance', courseMode: detail.facts.format, ...(detail.facts.nextCohort && {startDate: detail.facts.nextCohort}), instructor: {'@id': ids.person}}}), ...(detail.syllabusConfirmed && {teaches: detail.modules.flatMap((m) => m.topics), syllabusSections: detail.modules.map((m) => ({'@type': 'Syllabus', name: m.title, description: `${m.summary} ${m.topics.join('; ')}.`}))}), coursePrerequisites: detail.requirements[0], educationalCredentialAwarded: detail.certificate, offers: offerPrices(offer, `${origin}/checkout?offer=${offer.id}`).map((o) => ({...o, category: 'Paid'}))})}
     </main>
     <SiteFooter/>
   </></LocalizedContent>;
