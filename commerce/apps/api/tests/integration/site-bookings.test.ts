@@ -1,4 +1,4 @@
-import {describe, expect, it} from 'vitest';
+import {afterEach, describe, expect, it, vi} from 'vitest';
 import {Client, staff, prisma} from '../support/helpers.js';
 import {ulid} from '../../src/lib/ids.js';
 import {devMailbox} from '../../src/lib/mail.js';
@@ -98,5 +98,50 @@ describe('website coupons and booking emails', () => {
     const team = mine.find((m) => m.to === 'team@example.test')!;
     expect(team.subject).toContain('New consultation: Personal Numerology Blueprint Session');
     expect(team.text).toContain('WhatsApp: 9876500000');
+  });
+});
+
+describe('gift reports from the back office', () => {
+  const details = {name: 'Meera Gupta', phone: '9876501234', dob: '1992-03-08', gender: 'female', partnerDob: '', relationshipStatus: 'unspecified'};
+  const realFetch = globalThis.fetch;
+  /** Stands in for the website's /api/report/staff-gift; other requests pass through. */
+  function website(reply: () => Response) {
+    return vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => String(input).endsWith('/api/report/staff-gift') ? Promise.resolve(reply()) : realFetch(input, init));
+  }
+  afterEach(() => vi.restoreAllMocks());
+
+  it('makes a free report with download links, without adding a booking, and audits who made it', async () => {
+    const site = website(() => Response.json({link: 'https://www.numericcvaastu.com/my-report/open?pass=gift-pass_1&lang=en'}));
+    const support = await staff('SUPPORT');
+    const bookingsBefore = await prisma.serviceBooking.count();
+    const r = await support.post('/admin/bookings/gift-report', details);
+    expect(r.status).toBe(200);
+    expect(r.body.data.download.en).toMatch(/\/api\/report\/pdf\?pass=gift-pass_1&lang=en&download=1$/);
+    expect(r.body.data.download.hi).toMatch(/lang=hi&download=1$/);
+    expect(r.body.data.customerLink).toContain('pass=gift-pass_1');
+    const [, init] = site.mock.calls.find(([url]) => String(url).endsWith('/api/report/staff-gift'))!;
+    expect(new Headers(init?.headers).get('authorization')).toBe(auth.Authorization);
+    expect(JSON.parse(String(init?.body))).toMatchObject({name: 'Meera Gupta', dob: '1992-03-08', gender: 'female'});
+    expect(await prisma.serviceBooking.count()).toBe(bookingsBefore);
+    const logged = await prisma.auditLog.findFirst({where: {action: 'report.gift'}, orderBy: {id: 'desc'}});
+    expect(logged?.actorId).toBeTruthy();
+    // The audit trail keeps no birth data or contact details.
+    expect(JSON.stringify(logged?.changesRedactedJson)).not.toContain('1992');
+  });
+
+  it('passes on the website\'s reason when the details cannot make a report', async () => {
+    website(() => Response.json({error: 'Please enter a valid date of birth.'}, {status: 400}));
+    const r = await (await staff('SUPPORT')).post('/admin/bookings/gift-report', details);
+    expect(r.status).toBe(422);
+    expect(r.body.error.message).toBe('Please enter a valid date of birth.');
+  });
+
+  it('checks the details first and is only for staff who handle requests', async () => {
+    const site = website(() => Response.json({link: 'https://x.test/my-report/open?pass=p'}));
+    const support = await staff('SUPPORT');
+    expect((await support.post('/admin/bookings/gift-report', {...details, dob: '8 March'})).status).toBe(422);
+    expect((await (await staff('FINANCE')).post('/admin/bookings/gift-report', details)).status).toBe(403);
+    expect([401, 403]).toContain((await (await new Client().init()).post('/admin/bookings/gift-report', details)).status);
+    expect(site.mock.calls.filter(([url]) => String(url).endsWith('/api/report/staff-gift'))).toHaveLength(0);
   });
 });

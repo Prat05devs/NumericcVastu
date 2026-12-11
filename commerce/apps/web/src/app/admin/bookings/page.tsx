@@ -1,6 +1,6 @@
 'use client';
 import {useMemo, useState} from 'react';
-import {Download, Eye, FileDown, Mail, MessageCircle, Phone, Search, Users} from 'lucide-react';
+import {Download, Eye, FileDown, Gift, Mail, MessageCircle, Phone, Search, Users} from 'lucide-react';
 import {useResource, Loading} from '@/components/admin/kit';
 import {call} from '@/lib/client';
 import {dateTime, inr, label, usd} from '@/lib/format';
@@ -9,10 +9,10 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Tabs, TabsList, TabsTrigger} from '@/components/ui/tabs';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
+import {GiftReport, waLink, type ReportLinks} from '@/components/admin/GiftReport';
 
 type B = {id: string; offerName: string; kind: string; currency: string; amountMinor: string; environment: string; paymentStatus: string; status: string; providerOrderId: string; providerPaymentId: string | null; customerName: string; email: string; phone: string; createdAt: string; paidAt: string | null; couponCode: string | null; discountMinor: string; marketingConsent: boolean};
 type Opened = {customer: Record<string, string>; details: Record<string, string>};
-type ReportLinks = {view: {en: string; hi: string}; download: {en: string; hi: string}; customerLink: string};
 
 const FILTERS: [string, string][] = [['PAID', 'Paid'], ['CREATED', 'Not paid yet'], ['FAILED', 'Failed'], ['REFUNDED', 'Refunded'], ['', 'All']];
 const PAY: Record<string, ['success' | 'muted' | 'destructive' | 'warning', string]> = {PAID: ['success', 'Paid'], CREATED: ['muted', 'Not paid yet'], FAILED: ['destructive', 'Failed'], REFUNDED: ['warning', 'Refunded']};
@@ -21,8 +21,6 @@ const NEXT: Record<string, string[]> = {NEW: ['CONTACTED', 'SCHEDULED', 'COMPLET
 const LABELS: Record<string, string> = {name: 'Name', email: 'Email', phone: 'WhatsApp', city: 'City', fullName: 'Name on report', dob: 'Date of birth', gender: 'Gender', reportPhone: 'Phone analysed', partnerDob: 'Second person’s date of birth', relationship: 'Relationship', updates: 'Agreed to offers', language: 'Language', preferredDate: 'Preferred date', preferredTime: 'Preferred time', mode: 'Session mode', coupon: 'Coupon', discount: 'Discount (₹)'};
 const HIDE = new Set(['offer', 'offer_id', 'details']);
 const digits = (phone = '') => phone.replace(/\D/g, '');
-/** WhatsApp needs the country code: a bare 10-digit number is Indian. */
-const waLink = (phone: string, text = '') => { const d = digits(phone); return `https://wa.me/${d.length === 10 ? `91${d}` : d}${text ? `?text=${encodeURIComponent(text)}` : ''}`; };
 
 /** Courses, consultations and reports bought on numericcvaastu.com. */
 export default function Bookings() {
@@ -32,6 +30,7 @@ export default function Bookings() {
   const [open, setOpen] = useState<Record<string, Opened>>({});
   const [reports, setReports] = useState<Record<string, ReportLinks | string>>({});
   const [busy, setBusy] = useState<string>('');
+  const [gifting, setGifting] = useState(false);
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase();
     if (!data || !t) return data;
@@ -60,10 +59,12 @@ export default function Bookings() {
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><h2 className="m-0 text-[26px] font-extrabold text-deep">Website bookings</h2><p className="m-0 max-w-[70ch] text-muted-foreground">Courses, consultations and numerology reports paid on numericcvaastu.com. “Not paid yet” lists checkouts that were started but not completed.</p></div>
       <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setGifting(true)} disabled={gifting}><Gift /> Gift a report</Button>
         <Button variant="outline" asChild><a href="/api/v1/admin/bookings/export"><Download /> Export CSV</a></Button>
         <Button variant="outline" asChild><a href="/api/v1/admin/bookings/export?consent=1" title="Only customers who agreed to hear about offers"><Users /> Opted-in customers</a></Button>
       </div>
     </div>
+    {gifting && <GiftReport onClose={() => setGifting(false)} />}
     <div className="flex flex-wrap items-center gap-3">
       <Tabs value={filter} onValueChange={setFilter} className="min-w-0 max-w-full"><TabsList>{FILTERS.map(([value, text]) => <TabsTrigger key={value || 'all'} value={value}>{text}</TabsTrigger>)}</TabsList></Tabs>
       <label className="relative ml-auto w-full max-w-[320px] sm:w-[300px]"><span className="sr-only">Search bookings</span><Search className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" aria-hidden="true" /><Input className="pl-9" placeholder="Name, phone or payment ID" value={q} onChange={(e) => setQ(e.target.value)} /></label>

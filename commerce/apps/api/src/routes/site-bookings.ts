@@ -224,6 +224,12 @@ route(r, {method: 'get', path: '/admin/bookings/:id', access: 'STAFF:requests.re
   const {contactRef, ...row} = booking;
   send(res, toPlain({...row, ...contactOf(contactRef)}));
 });
+/** View and download links for a report, in English and Hindi, from the customer's report link (its pass). */
+function reportLinks(link: string) {
+  const pass = new URL(link).searchParams.get('pass') ?? '';
+  const pdf = (lang: string, download: boolean) => `${env().SITE_URL}/api/report/pdf?pass=${encodeURIComponent(pass)}&lang=${lang}${download ? '&download=1' : ''}`;
+  return {view: {en: pdf('en', false), hi: pdf('hi', false)}, download: {en: pdf('en', true), hi: pdf('hi', true)}, customerLink: link};
+}
 /**
  * Report PDF links for staff (download for a customer, send on WhatsApp). Uses the link saved with the booking; for
  * older bookings, asks the website to rebuild it from Razorpay's record of the payment, then saves it.
@@ -242,9 +248,31 @@ route(r, {method: 'get', path: '/admin/bookings/:id/report', access: 'STAFF:requ
   }
   if (!link) throw new AppError('SERVICE_UNAVAILABLE', 503, 'The report link could not be prepared. Try again in a minute.');
   await audit(prisma, auditCtx(req, res), 'booking.report_link', 'service_booking', booking.id, {});
-  const pass = new URL(link).searchParams.get('pass') ?? '';
-  const pdf = (lang: string, download: boolean) => `${env().SITE_URL}/api/report/pdf?pass=${encodeURIComponent(pass)}&lang=${lang}${download ? '&download=1' : ''}`;
-  send(res, {view: {en: pdf('en', false), hi: pdf('hi', false)}, download: {en: pdf('en', true), hi: pdf('hi', true)}, customerLink: link});
+  send(res, reportLinks(link));
+});
+
+/**
+ * A free report the owner gives as a gift: staff enter the person's details and download the PDF. Nothing is
+ * charged and no booking is created, so sales figures stay true; the audit log records who made each gift.
+ */
+const GiftReport = z.object({
+  name: text(80).min(1),
+  phone: text(20).regex(/^\+?[\d\s-]{6,20}$/, 'Enter a phone number using digits only.'),
+  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the date of birth.'),
+  gender: z.enum(['male', 'female', '']).default(''),
+  partnerDob: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).default(''),
+  relationshipStatus: z.enum(['unspecified', 'single', 'developing', 'committed']).default('unspecified'),
+});
+route(r, {method: 'post', path: '/admin/bookings/gift-report', access: 'STAFF:requests.write', tag: 'Admin requests', summary: 'Make a free gift report and get its PDF links (audited)', body: GiftReport}, requireStaff('requests.write'), async (req, res) => {
+  noStore(res);
+  const details = parse(GiftReport, req.body);
+  if (!env().SITE_BOOKINGS_SECRET) throw new AppError('SERVICE_UNAVAILABLE', 503, 'Gift reports need SITE_BOOKINGS_SECRET to be set.');
+  const r2 = await fetch(`${env().SITE_URL}/api/report/staff-gift`, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${env().SITE_BOOKINGS_SECRET}`}, body: JSON.stringify(details), signal: AbortSignal.timeout(20000)}).catch(() => null);
+  const out = r2 ? ((await r2.json().catch(() => ({}))) as {link?: string; error?: string}) : {};
+  if (r2?.status === 400) throw new AppError('VALIDATION_FAILED', 422, out.error || 'Please check the details.');
+  if (!out.link) throw new AppError('SERVICE_UNAVAILABLE', 503, 'The report could not be prepared. Try again in a minute.');
+  await audit(prisma, auditCtx(req, res), 'report.gift', 'report', null, {});
+  send(res, reportLinks(out.link));
 });
 
 const Status = z.object({status: z.enum(['NEW', 'CONTACTED', 'SCHEDULED', 'COMPLETED', 'CANCELLED'])});
