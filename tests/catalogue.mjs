@@ -30,11 +30,15 @@ assert(!sitemap.includes('/loader-preview')&&!sitemap.includes('/privacy-policy'
 // Search and AI visibility: one canonical domain, local pages, shop, crawler access and llms.txt.
 const canonicalOrigin='https://www.numericcvaastu.com';
 assert(sitemap.includes(`${canonicalOrigin}/about`)&&!sitemap.includes('https://numericcvaastu.com/')&&!sitemap.includes('/shop'),'sitemap must use the www origin');
-// All three domains work on their own: only canonical links to .com, and the one host redirect is bare .com → www.
+// One site: bare .com and every .in/.org host redirect to https://www.numericcvaastu.com (301 for .in/.org), keeping
+// the path; /api is not redirected on .in/.org so payment webhooks keep working (docs/DOMAINS.md).
 // /shop opens the crystal store.
 const redirects=JSON.parse(fs.readFileSync('.next/routes-manifest.json','utf8')).redirects;
 const hostRules=redirects.filter(rule=>rule.has?.some(item=>item.type==='host'));
-assert(hostRules.every(rule=>rule.has.some(item=>item.type==='host'&&item.value==='numericcvaastu.com')&&rule.destination.startsWith('https://www.numericcvaastu.com/')),'domains must not redirect to each other');
+assert(hostRules.every(rule=>rule.destination.startsWith('https://www.numericcvaastu.com/')),'every host redirect goes to www.numericcvaastu.com');
+for(const host of ['numericcvaastu.com','numericcvaastu.in','www.numericcvaastu.in','numericcvaastu.org','www.numericcvaastu.org'])assert(hostRules.some(rule=>rule.has.some(item=>item.value===host)),`${host} redirects to www.numericcvaastu.com`);
+assert(!hostRules.some(rule=>rule.has.some(item=>item.value==='www.numericcvaastu.com')),'the canonical host never redirects');
+assert(hostRules.filter(rule=>/\.(in|org)$/.test(rule.has[0].value)).every(rule=>rule.statusCode===301&&rule.source.includes('(?!api/)')),'.in/.org use 301 and leave /api alone');
 assert(redirects.some(rule=>rule.source==='/shop'&&rule.destination==='https://numericcvaastucrystal.in/'));
 for(const location of locations){
  assert(sitemap.includes(`${canonicalOrigin}/${location.slug}`),`sitemap missing ${location.slug}`);
