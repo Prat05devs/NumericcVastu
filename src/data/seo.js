@@ -131,7 +131,7 @@ export const pageSeo = {
   },
   '/predictions': {
     title: 'Numerology Predictions That Came True – Adarshh Panndey',
-    description: 'Numerology predictions Adarshh Panndey made on video before they happened: the 2026 Bengal election, gold prices, IPL 2026 and more, each dated and sourced.',
+    description: 'Numerology predictions Adarshh Panndey made on video before they happened: the 2026 Bengal election, gold prices, IPL 2026 and more, dated and sourced.',
     keywords: ['numerology predictions 2026', 'numerologist predictions came true', 'numerology prediction 2027', 'Adarshh Panndey predictions'],
   },
   '/achievements': {
@@ -178,7 +178,7 @@ export const offerSeo = {
   'course-mastery': {
     answer: 'Numerology Legacy Mastery is the advanced level of three NumericcVaastu courses: a 12-month programme with Adarshh Panndey for experienced consultants. It includes everything in the Income Accelerator, plus a podcast, business setup, CRM and LMS, three months of social media and a website for your practice. Joining starts with an application conversation.',
     title: 'Numerology Mentorship Program – Adarshh Panndey',
-    description: 'An advanced numerology mentorship with Adarshh Panndey for experienced consultants: advanced practice, teaching, personal brand and a certification pathway.',
+    description: 'An advanced numerology mentorship with Adarshh Panndey for experienced consultants: advanced practice, teaching, personal brand and certification.',
     keywords: ['numerology mentorship program', 'numerology mastermind', 'numerology teacher training', 'advanced numerology course'],
   },
   'consult-blueprint': {
@@ -194,7 +194,7 @@ export const offerSeo = {
   'consult-career': {
     answer: 'The Career Growth Precision Session reads your career questions through numerology: job or business, direction and timing, worked out from your Mulank, Bhagyank and personal year. It is for professionals and students facing a career decision. Adarshh Panndey takes the session one-to-one by video, phone or in person in Rohini, in Hindi or English.',
     title: 'Career Numerology Consultation – Adarshh Panndey',
-    description: 'Career numerology by date of birth with Adarshh Panndey: job or business, direction and timing from your Mulank, Bhagyank and personal year. Delhi or online.',
+    description: 'Career numerology with Adarshh Panndey: job or business, direction and timing from your Mulank, Bhagyank and personal year, in Delhi or online.',
     keywords: ['career numerology', 'career by date of birth', 'numerology for career', 'job or business numerology', 'personal year number career'],
     faqs: [
       ['Can numerology tell me whether to choose a job or business?', 'The session looks at the patterns in your numbers linked to leadership, independence and teamwork, and discusses them alongside your actual options. It gives perspective, not a guaranteed result.'],
@@ -223,8 +223,8 @@ export const offerSeo = {
   },
   'consult-partnership': {
     answer: 'The Business & Partnership Compatibility Reading sets your numbers beside your business partner’s before you sign, invest or expand. It shows where you support each other, where friction is likely, and how roles, money and decisions could be shared. It is for founders and co-founders, one-to-one with Adarshh Panndey, in Hindi or English.',
-    title: 'Business Partnership Compatibility Numerology – Adarshh Panndey',
-    description: 'Business partner compatibility by date of birth with Adarshh Panndey: both partners’ numbers, roles, money and timing before you sign, invest or expand. Delhi or online.',
+    title: 'Business Partner Compatibility Numerology – Adarshh Panndey',
+    description: 'Business partner compatibility by date of birth with Adarshh Panndey: both partners’ numbers, roles, money and timing before you sign, invest or expand.',
     keywords: ['business partnership numerology', 'business partner compatibility', 'co-founder compatibility numerology', 'partnership compatibility by date of birth', 'numerology for business partners'],
     faqs: [
       ['What do you need from my business partner?', 'Their full name as on documents and their date of birth. Add any other partners in the booking form so all of you are read together.'],
@@ -254,7 +254,7 @@ export const offerSeo = {
   'consult-mobile': {
     answer: 'The Mobile Number Energy Reading works out your number’s total and how it suits your Mulank, Bhagyank and name number, then explains what to look for if you choose a new number. It is for anyone curious about the numbers they use every day. Adarshh Panndey takes it one-to-one, in Hindi or English.',
     title: 'Lucky Mobile Number Numerology – Adarshh Panndey',
-    description: 'Mobile number numerology with Adarshh Panndey: your number’s total, how it suits your Mulank, Bhagyank and name number, and what to look for in a new number.',
+    description: 'Mobile number numerology with Adarshh Panndey: your number’s total, how it suits your Mulank, Bhagyank and name number, and what to look for in a new one.',
     keywords: ['mobile number numerology', 'lucky mobile number by date of birth', 'phone number numerology', 'lucky phone number', 'mobile number compatibility'],
     faqs: [
       ['Can I check my mobile number for free first?', 'Yes. The free calculator on this website shows your number’s total and its compatibility with your birth, destiny and name numbers. The session goes further and discusses alternatives.'],
@@ -282,7 +282,7 @@ export const offerSeo = {
   'consult-home-vastu': {
     answer: 'The Residential Vastu Consultation reviews your home’s entrance, kitchen, bedrooms and directions from your floor plan, using traditional Vaastu principles, and discusses practical changes. It is for homeowners and families. Adarshh Panndey takes it online, or on site across Delhi NCR, in Hindi or English.',
     title: 'Home Vastu Consultant, Delhi NCR – Adarshh Panndey',
-    description: 'Residential Vastu consultation with Adarshh Panndey: entrance, kitchen, bedrooms and directions reviewed from your floor plan, online or on site in Delhi NCR.',
+    description: 'Residential Vastu consultation with Adarshh Panndey: entrance, kitchen, bedrooms and directions reviewed from your plan, online or on site in Delhi NCR.',
     keywords: ['home vastu consultant', 'vastu for home', 'residential vastu consultant Delhi', 'vastu for flat', 'vastu consultant near me', 'numeric vastu'],
     faqs: [
       ['Can Vastu be checked before buying a flat?', 'Yes. Share the floor plan and the main door direction before you decide; it is easier to plan than to change later.'],

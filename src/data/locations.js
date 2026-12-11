@@ -106,7 +106,7 @@ export const locations = [
     place: 'Noida',
     seo: {
       title: 'Numerologist in Noida & Greater Noida – Adarshh Panndey',
-      description: 'Numerology and Vastu for Noida and Greater Noida with Adarshh Panndey: online by video or phone, at the Delhi office, or a Vastu site visit. Hindi or English.',
+      description: 'Numerology and Vastu for Noida and Greater Noida with Adarshh Panndey: online by video or phone, at the Delhi office, or a Vastu site visit.',
       keywords: ['numerologist in Noida', 'best numerologist in Noida', 'numerologist in Greater Noida', 'vastu consultant in Noida', 'numerologist in Noida Extension', 'business name numerology Noida'],
     },
     eyebrow: 'Numerologist for Noida',
@@ -195,7 +195,7 @@ export const locations = [
     international: true,
     seo: {
       title: 'Online Numerology Consultation – Adarshh Panndey',
-      description: 'Consult Indian numerologist Adarshh Panndey online by video or phone from India, the USA, UK, Canada, Australia, UAE or Singapore. Fees in US dollars abroad.',
+      description: 'Consult numerologist Adarshh Panndey online by video or phone from India, the USA, UK, Canada, Australia, UAE or Singapore. Fees in US dollars abroad.',
       keywords: ['online numerology consultation', 'numerologist online', 'talk to numerologist online', 'Indian numerologist in USA', 'Indian numerologist in UK', 'numerologist in Dubai', 'Vedic numerologist online', 'numerology consultation for NRI'],
     },
     eyebrow: 'Online numerology consultation',

@@ -12,8 +12,8 @@ import '../../horoscope.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata = metadataFor('/horoscope', {
-  title: 'Daily Horoscope by Number & Rashi, Panchang and Vrat Calendar | NumericcVaastu',
-  description: 'Today’s numerology reading for your number 1–9 and Vedic reading for your rashi, with today’s tithi, nakshatra, Rahu Kaal and the next 30 days of Ekadashi, Purnima, festivals and events.',
+  title: 'Daily Horoscope by Number & Rashi, Panchang | NumericcVaastu',
+  description: 'Today’s numerology reading for numbers 1–9 and your rashi, with tithi, nakshatra, Rahu Kaal and the next 30 days of Ekadashi, Purnima and festivals.',
   keywords: ['daily horoscope', 'numerology horoscope today', 'rashifal today', 'today panchang', 'ekadashi dates', 'purnima dates', 'vrat calendar'],
 });
 
