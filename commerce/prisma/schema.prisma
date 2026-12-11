@@ -882,6 +882,16 @@ model JournalPost {
   @@map("journal_posts")
 }
 
+/// Old web addresses of journal posts that were renamed after publishing; the website 301-redirects them.
+model JournalRedirect {
+  fromSlug  String   @id @map("from_slug") @db.VarChar(160)
+  postId    String   @map("post_id") @db.Char(26)
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  @@index([postId])
+  @@map("journal_redirects")
+}
+
 model Review {
   id          String     @id @db.Char(26)
   productId   String     @map("product_id") @db.Char(26)

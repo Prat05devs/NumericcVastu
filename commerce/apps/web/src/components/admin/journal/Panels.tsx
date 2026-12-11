@@ -52,14 +52,14 @@ export function SeoPanel() {
       <small className="muted">Woh ek phrase jo log Google par search karenge. Use it in the title, the first paragraph and one heading.</small>
     </label>
     <label className="field">Google title {count(title.length, 30, 60)}
-      <input value={p.seoTitle} onChange={(e) => update({seoTitle: e.target.value})} placeholder={`${p.title} | NumericcVaastu`} maxLength={70}/>
+      <input value={p.seoTitle} onChange={(e) => update({seoTitle: e.target.value})} placeholder={`${p.title} | NumericcVaastu`}/>
     </label>
     <label className="field">Web address
-      <span className="jn-slug"><span className="muted">/blog/</span><input value={p.slug} onChange={(e) => update({slug: journalSlugify(e.target.value)})} onBlur={(e) => update({slug: journalSlugify(e.target.value) || journalSlugify(p.title)})}/></span>
-      {p.status === 'PUBLISHED' && <small className="muted">Changing the address of a live post breaks links people have shared.</small>}
+      <span className="jn-slug"><span className="muted">/blog/</span><input value={p.slug} onChange={(e) => update({slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/-{2,}/g, '-')})} onBlur={(e) => update({slug: journalSlugify(e.target.value) || journalSlugify(p.title)})}/></span>
+      {p.status === 'PUBLISHED' && <small className="muted">The old address of a live post keeps working: it redirects to the new one.</small>}
     </label>
     <label className="field">Meta description {count(p.summary.length, 120, 160)}
-      <textarea rows={3} value={p.summary} onChange={(e) => update({summary: e.target.value})} maxLength={170} placeholder="One or two sentences that make people want to click. Also shown on the blog card."/>
+      <textarea rows={3} value={p.summary} onChange={(e) => update({summary: e.target.value})} placeholder="One or two sentences that make people want to click. Also shown on the blog card."/>
     </label>
     <div className="jn-serp" aria-label="Google preview">
       <small>numericcvaastu.com › blog › {p.slug}</small>
@@ -100,8 +100,8 @@ export function PostSettings() {
     <small className="muted">A portrait of Adarshh works best: it sits on the right of the purple card, like the other blog covers.</small>
     {p.cover && <>
       <label className="field">Alt text<input value={p.cover.alt} onChange={(e) => cover({alt: e.target.value})} placeholder="e.g. Adarshh Panndey at a podcast microphone"/></label>
-      <label className="field">Card title (short) {count(p.cover.title.length, 1, 60)}<input value={p.cover.title} onChange={(e) => cover({title: e.target.value})} placeholder={p.title.slice(0, 40)} maxLength={60}/></label>
-      <label className="field">Card subtitle<input value={p.cover.subtitle} onChange={(e) => cover({subtitle: e.target.value})} placeholder="e.g. Predictions for Mulank 1 to 9" maxLength={80}/></label>
+      <label className="field">Card title (short) {count(p.cover.title.length, 1, 60)}<input value={p.cover.title} onChange={(e) => cover({title: e.target.value})} placeholder={p.title.slice(0, 40)}/></label>
+      <label className="field">Card subtitle {count(p.cover.subtitle.length, 1, 80)}<input value={p.cover.subtitle} onChange={(e) => cover({subtitle: e.target.value})} placeholder="e.g. Predictions for Mulank 1 to 9"/></label>
     </>}
     <label className="field">Category
       <select value={p.category} onChange={(e) => update({category: e.target.value as EditorPost['category']})}>{JOURNAL_CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>

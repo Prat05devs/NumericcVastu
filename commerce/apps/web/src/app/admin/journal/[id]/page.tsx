@@ -34,7 +34,7 @@ export default function JournalEditor({params}: {params: Promise<{id: string}>})
       </div>
       <div className="jn-layout">
         <div className="jn-main">
-          <textarea data-slot="title" className="jn-title" rows={1} value={post.title} onChange={(e) => update({title: e.target.value.replace(/\n/g, ' ')})} placeholder="Article title" aria-label="Article title" maxLength={120}/>
+          <textarea data-slot="title" className="jn-title" rows={1} value={post.title} onChange={(e) => update({title: e.target.value.replace(/\n/g, ' ')})} placeholder="Article title" aria-label="Article title"/>
           <RichEditor/>
         </div>
         <aside className="jn-side">

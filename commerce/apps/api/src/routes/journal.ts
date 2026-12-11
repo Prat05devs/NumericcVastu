@@ -112,6 +112,14 @@ route(r, {method: 'patch', path: '/admin/journal/:id', access: 'STAFF:cms.write'
     const n = await tx.journalPost.updateMany({where: {id, version}, data: {...toRow(merged), version: {increment: 1}, updatedBy: auditCtx(req, res).actorId}})
       .catch((e) => { if (isUniqueViolation(e)) throw new AppError('CONFLICT', 409, 'Another post already uses that web address. Change the slug.'); throw e; });
     if (n.count !== 1) throw stale();
+    // A renamed post keeps its old address as a permanent redirect once it has been public; reusing an address removes
+    // its redirect, and no post may take another post's old address.
+    if (merged.slug !== before.slug) {
+      const owner = await tx.journalRedirect.findUnique({where: {fromSlug: merged.slug}});
+      if (owner && owner.postId !== id) throw new AppError('CONFLICT', 409, 'That web address used to belong to another post and still redirects there. Choose another.');
+      if (owner) await tx.journalRedirect.delete({where: {fromSlug: merged.slug}});
+      if (before.publishedAt) await tx.journalRedirect.upsert({where: {fromSlug: before.slug}, create: {fromSlug: before.slug, postId: id}, update: {postId: id}});
+    }
     if (before.status === 'PUBLISHED') await refreshSite(tx);
     await audit(tx, auditCtx(req, res), 'journal.save', 'journal_post', id, {fields: Object.keys(b)});
     return {id, version: version + 1};
@@ -156,6 +164,7 @@ route(r, {method: 'delete', path: '/admin/journal/:id', access: 'STAFF:cms.write
   const id = param(req, 'id');
   const n = await prisma.journalPost.deleteMany({where: {id, status: 'DRAFT'}});
   if (n.count !== 1) throw new AppError('CONFLICT', 409, 'Only drafts can be deleted. Unpublish the post first.');
+  await prisma.journalRedirect.deleteMany({where: {postId: id}});
   await audit(prisma, auditCtx(req, res), 'journal.delete', 'journal_post', id, {});
   send(res, {id});
 });
@@ -184,7 +193,14 @@ route(r, {method: 'get', path: '/site/journal', access: 'PUBLIC', tag: 'Content'
 
 route(r, {method: 'get', path: '/site/journal/:slug', access: 'PUBLIC', tag: 'Content', summary: 'One published journal post for the website'}, browseLimit, async (req, res) => {
   const p = await prisma.journalPost.findFirst({where: {...published, slug: param(req, 'slug')}});
-  if (!p) throw notFound('Post');
+  if (!p) {
+    // An old address of a renamed post: tell the website where it moved, so it can redirect permanently.
+    const moved = await prisma.journalRedirect.findUnique({where: {fromSlug: param(req, 'slug')}});
+    const target = moved && await prisma.journalPost.findFirst({where: {...published, id: moved.postId}, select: {slug: true}});
+    if (!target) throw notFound('Post');
+    publicCache(res, 60);
+    return send(res, {movedTo: target.slug});
+  }
   const {focusKeyword: _kw, id: _id, version: _v, status: _s, ...post} = withMedia(toPost(p));
   publicCache(res, 60);
   send(res, post);

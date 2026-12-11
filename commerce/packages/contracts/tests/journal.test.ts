@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {JournalBlock, JournalPostIn, isSafeJournalHref, journalPublishProblems, journalSeoChecks, journalSeoScore, journalSlugify, plainInline, wordCount, youtubeIdFrom} from '../src/journal.js';
+import {JournalBlock, JournalPostIn, JournalSlug, isSafeJournalHref, journalPublishProblems, journalSeoChecks, journalSeoScore, journalSlugify, plainInline, wordCount, youtubeIdFrom} from '../src/journal.js';
 
 const KEY = 'journal/01JABCDEFGHJKMNPQRSTVWXYZ0/01JABCDEFGHJKMNPQRSTVWXYZ1.webp';
 const words = (n: number, w = 'number') => Array.from({length: n}, () => w).join(' ');
@@ -21,6 +21,12 @@ describe('journal contract', () => {
   it('makes clean slugs and reads YouTube links', () => {
     expect(journalSlugify('The 2027 Numerology Blueprint: Mulank 1 to 9!')).toBe('the-2027-numerology-blueprint-mulank-1-to-9');
     expect(journalSlugify('Vastu & Numerology — Café')).toBe('vastu-and-numerology-cafe');
+    expect(journalSlugify('Blog: Numerology manifestation')).toBe('numerology-manifestation');
+    const long = journalSlugify('Blog numerology manifestation mulank guide 2027 numerology predictions what will happen');
+    expect(long.length).toBeLessThanOrEqual(60);
+    expect(long.endsWith('-')).toBe(false);
+    expect(JournalSlug.safeParse(long).success).toBe(true);
+    for (const bad of ['blog-mulank', 'Mulank-Guide', 'mulank--guide', 'a'.repeat(61), 'mulank_guide']) expect(JournalSlug.safeParse(bad).success, bad).toBe(false);
     expect(youtubeIdFrom('https://www.youtube.com/watch?v=pLSlR_8o-EY&t=10')).toBe('pLSlR_8o-EY');
     expect(youtubeIdFrom('https://youtu.be/pLSlR_8o-EY')).toBe('pLSlR_8o-EY');
     expect(youtubeIdFrom('https://www.youtube.com/shorts/pLSlR_8o-EY')).toBe('pLSlR_8o-EY');

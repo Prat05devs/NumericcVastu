@@ -1,0 +1,37 @@
+# Questions for the owner
+
+Some fixes need facts only you can confirm. Until you answer, the site keeps its current wording. Nothing has been guessed.
+
+Answer next to each question, then send the file back to the developer or tell them the answers.
+
+## A. Edits to make yourself in the back office
+
+### The journal post "Mulank manifestation" (live now)
+
+The post was written in the back office, so it lives in the database, not in the code. Open **Back office → Journal → the post** and make these changes:
+
+1. **Web address.** Change it to `mulank-manifestation-guide`. The old address redirects to the new one automatically.
+2. **Title.**
+   - Use the same title for the Title, the Card title and the SEO title, so the blog card, the browser tab and the heading all match.
+   - Suggested: "Mulank 1–9: Manifestation and Life Purpose Guide".
+3. **"Dr."**
+   - Remove "Dr." from the summary, the image alt text and the article, unless you hold a doctorate (see question B1).
+   - Use the name exactly as "Adarshh Panndey".
+4. **Meta description and card subtitle.**
+   - The old editor cut pasted text at a fixed length; that is how the description ended at "remedies for".
+   - It no longer cuts. A counter turns red when the text is too long.
+   - Rewrite both so they end in a full sentence: up to 160 characters for the description and 80 for the subtitle.
+5. **FAQ "Which Mulank numbers manifest money fastest?"** Start the answer with the direct answer in one or two sentences, then add the call to action.
+6. **Headings.**
+   - Make each "Mulank 1" … "Mulank 9" line a Heading 3, not bold text.
+   - Headings appear in the contents box and help search engines.
+7. **Tags.** Add 3–5 tags, for example Mulank, manifestation, life purpose, numerology remedies.
+8. **Cover image.**
+   - Keep a copy of the cover image on your computer.
+   - Images uploaded in the back office are stored on the API server's disk, and a redeploy can remove them. If the cover disappears, upload it again.
+
+## B. Facts to confirm
+
+| # | Question | Where it is used | Your answer |
+|---|---|---|---|
+| B1 | Do you hold a doctorate? If not, "Dr." stays off the site. | Journal post above | |

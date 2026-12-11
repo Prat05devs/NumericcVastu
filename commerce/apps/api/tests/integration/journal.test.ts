@@ -67,12 +67,21 @@ describe('journal', () => {
     for (const hidden of ['focusKeyword', 'id', 'version', 'status']) expect(page.body.data).not.toHaveProperty(hidden);
     expect(await prisma.jobOutbox.count({where: {type: 'site.revalidate'}})).toBeGreaterThanOrEqual(1);
 
+    // Bad addresses are refused; renaming a live post keeps its old address as a redirect.
+    for (const bad of ['blog-numerology', 'Numerology-Beginners', 'a'.repeat(61)]) expect((await editor.patch(`/admin/journal/${id}`, {version: 2, slug: bad})).status, bad).toBe(422);
+    expect((await editor.patch(`/admin/journal/${id}`, {version: 2, slug: 'numerology-basics'})).body.data.version).toBe(3);
+    expect((await pub.get('/site/journal/numerology-for-beginners')).body.data).toEqual({movedTo: 'numerology-basics'});
+    expect((await editor.patch(`/admin/journal/${b.body.data.id}`, {version: 0, slug: 'numerology-for-beginners'})).body.error.code).toBe('CONFLICT');
+    expect((await editor.patch(`/admin/journal/${id}`, {version: 3, slug: 'numerology-for-beginners'})).status).toBe(200);
+    expect(await prisma.journalRedirect.count({where: {postId: id, fromSlug: 'numerology-for-beginners'}})).toBe(0);
+    expect((await pub.get('/site/journal/numerology-basics')).body.data).toEqual({movedTo: 'numerology-for-beginners'});
+
     // A live post cannot be edited into an unpublishable state.
-    expect((await editor.patch(`/admin/journal/${id}`, {version: 2, cover: null})).body.error.code).toBe('PUBLISH_BLOCKED');
+    expect((await editor.patch(`/admin/journal/${id}`, {version: 4, cover: null})).body.error.code).toBe('PUBLISH_BLOCKED');
 
     // Published posts cannot be deleted; unpublishing takes them off the website.
     expect((await editor.delete(`/admin/journal/${id}`)).status).toBe(409);
-    expect((await editor.post(`/admin/journal/${id}/unpublish`, {version: 2})).status).toBe(200);
+    expect((await editor.post(`/admin/journal/${id}/unpublish`, {version: 4})).status).toBe(200);
     expect((await pub.get('/site/journal/numerology-for-beginners')).status).toBe(404);
     expect((await editor.delete(`/admin/journal/${id}`)).status).toBe(200);
     expect((await editor.delete(`/admin/journal/${b.body.data.id}`)).status).toBe(200);

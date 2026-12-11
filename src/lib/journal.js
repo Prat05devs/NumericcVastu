@@ -67,10 +67,14 @@ export async function getAllPosts() {
   return [...cms, ...codePosts.filter((p) => !taken.has(p.slug))].sort(byDate);
 }
 
-/** One post with its body, or null. */
+/**
+ * One post with its body, or null. When the slug is the old address of a renamed back-office post, returns
+ * {movedTo: newSlug} so the page can redirect permanently.
+ */
 export async function getPost(slug) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return null;
   const cms = await fetchJson(`/site/journal/${slug}`);
+  if (cms?.movedTo) return {movedTo: cms.movedTo};
   return cms ? fromApi(cms, true) : codePosts.find((p) => p.slug === slug) ?? null;
 }
 

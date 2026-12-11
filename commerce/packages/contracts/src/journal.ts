@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {Slug, patchOf} from './schemas.js';
+import {patchOf} from './schemas.js';
 
 /**
  * Journal (blog) posts for the main website, written in the back office and read by numericcvaastu.com/blog.
@@ -11,6 +11,14 @@ import {Slug, patchOf} from './schemas.js';
  * Bold italic is **_text_**. An underscore pair inside a word (file_name_here) stays plain text.
  * Anything else is plain text; the website escapes it, so stored text can never inject HTML.
  */
+
+/** A post's web address: lowercase words joined by single hyphens, at most 60 characters, no "blog-" prefix (the
+ *  address already starts with /blog/). Uniqueness is checked by the API. */
+export const JOURNAL_SLUG_MAX = 60;
+export const JournalSlug = z.string()
+  .max(JOURNAL_SLUG_MAX, `Keep the web address to ${JOURNAL_SLUG_MAX} characters or fewer.`)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens only.')
+  .refine((s) => !s.startsWith('blog-'), 'Leave out "blog-": the address already starts with /blog/.');
 
 export const JOURNAL_CATEGORIES = ['Numerology', 'Predictions', 'Numeric Vaastu', 'Learning', 'Consultations'] as const;
 export type JournalStatus = 'DRAFT' | 'PUBLISHED';
@@ -44,7 +52,7 @@ const JournalFaq = z.object({question: z.string().trim().min(5).max(200), answer
 const JournalCover = z.object({objectKey: JournalMediaKey, alt: Alt, title: z.string().trim().max(60), subtitle: z.string().trim().max(80)});
 
 export const JournalPostIn = z.object({
-  slug: Slug,
+  slug: JournalSlug,
   title: z.string().trim().min(5).max(120),
   /** Meta description and the line under the title on cards. */
   summary: z.string().trim().max(170).default(''),
@@ -85,9 +93,15 @@ function journalPlainText(blocks: readonly JournalBlock[]): string {
 
 export const wordCount = (text: string) => (text.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []).length;
 
-/** URL slug from a title: lower case, ASCII letters and digits, single dashes. */
-export const journalSlugify = (text: string) => text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+/** URL slug from a title: lower case, ASCII letters and digits, single dashes, no "blog-" prefix, cut at a whole word
+ *  so it stays within JOURNAL_SLUG_MAX. Non-Latin words (e.g. Hindi) drop out; staff can edit the result. */
+export function journalSlugify(text: string): string {
+  const slug = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').replace(/^(blog-)+/, '');
+  if (slug.length <= JOURNAL_SLUG_MAX) return slug;
+  const cut = slug.slice(0, JOURNAL_SLUG_MAX + 1);
+  return cut.slice(0, cut.lastIndexOf('-') > 0 ? cut.lastIndexOf('-') : JOURNAL_SLUG_MAX).replace(/-+$/, '');
+}
 
 /** Pulls the id out of any YouTube link (watch, youtu.be, shorts, embed) or returns a bare id. */
 export function youtubeIdFrom(input: string): string | null {
