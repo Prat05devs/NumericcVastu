@@ -3,7 +3,7 @@ import {getCourseDetail} from './courseDetails';
 import {consultScenarios, consultShortNames} from './consultScenarios';
 import {faqs, googleReviews} from './content';
 import {contact} from './contact';
-import {book, social, stats} from './media';
+import {book, social, stat} from './media';
 import {highlights, achievementCount} from './achievements';
 import {predictionStats} from './predictions';
 import {PODCAST_CONVERSATIONS} from './podcasts';
@@ -58,7 +58,6 @@ const consultKeys = {
 const offerId = (offer) => `offer-${offer.id}`;
 /** Prices go into answers as ¤{offer id} and the guide fills in the visitor's currency (see guidePrices). */
 const formatPrice = (offer) => `¤{${offer.id}}`;
-const stat = (label) => stats.find((s) => s.label === label).value;
 /** Course FAQs every course shares (payment, batch dates) are general answers, not tied to one course. */
 const sharedCourseFaqs = new Set(courses.map((c) => getCourseDetail(c.id).faqs.map(([q]) => q)).reduce((a, b) => a.filter((q) => b.includes(q))));
 

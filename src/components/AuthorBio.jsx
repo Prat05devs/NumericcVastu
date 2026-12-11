@@ -2,7 +2,7 @@ import LocalizedContent from '../i18n/LocalizedContent';
 import Image from 'next/image';
 import Link from 'next/link';
 import {ArrowUpRight} from 'lucide-react';
-import {book, social, stats} from '../data/media';
+import {book, social, stat} from '../data/media';
 import {highlights} from '../data/achievements';
 import {PODCAST_CONVERSATIONS} from '../data/podcasts';
 
@@ -12,7 +12,6 @@ import {PODCAST_CONVERSATIONS} from '../data/podcasts';
  * authorship of the article itself.
  */
 export default function AuthorBio() {
-  const stat = (label) => stats.find((s) => s.label === label)?.value;
   const top = highlights.slice(0, 2).map((h) => `${h.title} (${h.year})`).join(' and ');
   return <LocalizedContent><aside className="author-bio" aria-labelledby="author-bio-name">
     <Image src="/images/gallery/media-podcast-portrait.webp" width={112} height={112} alt="Adarshh Panndey" className="author-bio__photo"/>

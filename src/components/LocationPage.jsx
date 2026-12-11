@@ -9,7 +9,7 @@ import GoogleBusinessCard from './GoogleBusinessCard';
 import {consultations, priceLabels} from '../data/offers';
 import {locations} from '../data/locations';
 import {contact} from '../data/contact';
-import {book, stats} from '../data/media';
+import {book, stat} from '../data/media';
 import {highlights} from '../data/achievements';
 import {googleReviews} from '../data/content';
 import {whatsappUrl} from '../lib/whatsapp';
@@ -17,7 +17,6 @@ import {absoluteUrl, jsonLdHtml} from '../lib/site';
 import {breadcrumbs, faqPage, ids} from '../lib/schema';
 import {crop} from '../lib/crop';
 
-const stat = (label) => stats.find((s) => s.label === label)?.value;
 const PHOTOS = ['/images/gallery/portrait-standing.webp', '/images/gallery/portrait-at-work.webp', '/images/gallery/media-podcast-red-set.webp', '/images/gallery/portrait-arms-crossed.webp'];
 
 /** A local landing page from data/locations.js: who to see, how to meet, what it costs and local questions. */

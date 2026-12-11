@@ -6,7 +6,7 @@
  * page strengthens the same entity. Only visible, verifiable facts belong here: no self-written star ratings.
  */
 import {contact} from '../data/contact';
-import {book, social, stats} from '../data/media';
+import {book, social, stat} from '../data/media';
 import {highlights} from '../data/achievements';
 import {brand, person, serviceAreas} from '../data/seo';
 import {offerCatalog, consultations, courses, getPrice} from '../data/offers';
@@ -22,7 +22,6 @@ export const ids = {
 };
 
 const ref = (id) => ({'@id': id});
-const stat = (label) => stats.find((s) => s.label === label)?.value;
 
 export const postalAddress = {
   '@type': 'PostalAddress',
@@ -103,18 +102,18 @@ export function siteGraph() {
         knowsLanguage: ['hi', 'en'],
         hasOccupation: person.jobTitles.map((name) => ({'@type': 'Occupation', name, occupationLocation: {'@type': 'City', name: 'New Delhi'}})),
         award: highlights.map((h) => [h.title, h.by, h.year].filter(Boolean).join(', ')),
-        sameAs: [social.instagram, social.youtube, person.youtubeChannel, person.linkedin, social.facebook, gbp.url].filter(Boolean),
+        sameAs: [social.instagram, social.youtube, person.youtubeChannel, person.linkedin, person.amazonAuthor, person.wikidata, social.facebook, gbp.url].filter(Boolean),
       },
-      {
+      ...(book.isbnConfirmed ? [{
         '@type': 'Book',
         '@id': ids.book,
         name: book.fullTitle,
         author: ref(ids.person),
-        isbn: '9789348518491',
+        isbn: book.isbn13,
         url: book.amazon,
-        sameAs: ['https://www.amazon.com/dp/B0F78Q2S58'],
+        sameAs: [book.amazonCom],
         award: 'GuruCool Book of the Year 2025',
-      },
+      }] : []),
       {
         '@type': 'WebSite',
         '@id': ids.website,

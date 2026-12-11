@@ -8,7 +8,7 @@ import {SiteFooter} from '../../components/SiteChrome';
 import WhatsAppIcon from '../../components/WhatsAppIcon';
 import FloatingNumbers from '../../components/FloatingNumbers';
 import {achievementCount, bookLaunch, groups, highlights, moments, press} from '../../data/achievements';
-import {book, bookVideo} from '../../data/media';
+import {book, bookVideo, stat} from '../../data/media';
 import LocalVideo from '../../components/LocalVideo';
 import {contact} from '../../data/contact';
 import {pageMetadata} from '../../data/seo';
@@ -47,8 +47,8 @@ export default function Page() {
             <p>Awards, honours and press for Adarshh Panndey, founder of NumericcVaastu Training &amp; Consultancy LLP, author and numerology career coach.</p>
             <ul className="pc-stats">
               <li><strong data-count>{achievementCount}+</strong>awards, honours and certificates</li>
-              <li><strong data-count>20,000+</strong>consultations</li>
-              <li><strong data-count>7+</strong>years of practice</li>
+              <li><strong data-count>{stat('Consultations')}</strong>consultations</li>
+              <li><strong data-count>{stat('Years of practice')}</strong>years of practice</li>
             </ul>
           </div>
           <figure className="ac-hero__media">

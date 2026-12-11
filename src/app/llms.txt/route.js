@@ -2,7 +2,7 @@ import {consultations, courses, priceLabels} from '../../data/offers';
 import {getCourseDetail} from '../../data/courseDetails';
 import {locations} from '../../data/locations';
 import {contact} from '../../data/contact';
-import {book, social} from '../../data/media';
+import {book, social, stat} from '../../data/media';
 import {getInstagramData} from '../../lib/instagram';
 import {highlights} from '../../data/achievements';
 import {faqs} from '../../data/content';
@@ -23,7 +23,6 @@ export async function GET() {
   const posts = await getAllPosts();
   const {stats} = await getInstagramData();
   const url = (path) => `${siteUrl}${path}`;
-  const stat = (label) => stats.find((s) => s.label === label)?.value;
   const fee = (offer) => { const p = priceLabels(offer); return `${p.INR} in India, ${p.USD} outside India`; };
   const lines = [
     `# ${brand.name}: ${person.name}, numerologist and Vastu consultant in Delhi`,

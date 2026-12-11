@@ -1,3 +1,5 @@
+import {stat} from './media';
+
 /**
  * Local landing pages (rendered by components/LocationPage.jsx at /<slug>). Each answers a real search such as
  * "best numerologist in Delhi" or "vastu consultant in Noida" with what is actually true for that area: the office
@@ -15,13 +17,13 @@ export const locations = [
     place: 'Delhi',
     seo: {
       title: 'Best Numerologist in Delhi – Adarshh Panndey, Rohini',
-      description: 'Looking for the best numerologist in Delhi? Consult Adarshh Panndey in Rohini or online: 20,000+ consultations for name, mobile, career, marriage and Vastu.',
+      description: `Looking for the best numerologist in Delhi? Consult Adarshh Panndey in Rohini or online: ${stat('Consultations')} consultations for name, mobile, career, marriage and Vastu.`,
       keywords: ['best numerologist in Delhi', 'Adarsh Pandey numerologist Delhi', 'numerologist in Delhi', 'famous numerologist in Delhi', 'top numerologist in Delhi', 'numerologist near me', 'numerology consultation in Delhi', 'numerologist in North Delhi', 'numerologist in West Delhi', 'ank jyotishi Delhi'],
     },
     eyebrow: 'Numerologist in Delhi',
     title: 'Numerologist in Delhi,',
     accent: 'meet Adarshh Panndey.',
-    lede: 'Looking for the best numerologist in Delhi? Adarshh Panndey has given more than 20,000 consultations from his office in Sector 29, Rohini. Meet him there, or speak by video or phone from anywhere in the city.',
+    lede: `Looking for the best numerologist in Delhi? Adarshh Panndey has given more than ${stat('Consultations').replace('+', '')} consultations from his office in Sector 29, Rohini. Meet him there, or speak by video or phone from anywhere in the city.`,
     ledeMore: 'Sessions are in Hindi or English and start from your date of birth and the name you use.',
     heading: ['What Delhi clients', 'come to ask.'],
     paragraphs: [

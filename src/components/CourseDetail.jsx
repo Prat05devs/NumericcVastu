@@ -13,7 +13,7 @@ import {courses, getActivePromotion, offerCatalog} from '../data/offers';
 import Price from './Price';
 import {getCourseDetail} from '../data/courseDetails';
 import {offerSeo} from '../data/seo';
-import {book} from '../data/media';
+import {book, stat, studentsTrained} from '../data/media';
 import {googleReviews, photos} from '../data/content';
 import {PODCAST_CONVERSATIONS} from '../data/podcasts';
 import {crop} from '../lib/crop';
@@ -112,10 +112,10 @@ export default function CourseDetail({offer}) {
             <h2 id="cd-mentor">Learn from <em>Adarshh Panndey.</em></h2>
             <p>Adarshh teaches the way he practises: calculation first, then the pattern, then how to talk to a real client about it. He is the author of <a className="hv-link" href={book.amazon} target="_blank" rel="noopener noreferrer"><cite>{book.title}</cite></a> and a regular guest on India’s podcasts.</p>
             <ul className="cd-mentor__stats">
-              <li><b data-count>1,500+</b>students trained</li>
-              <li><b data-count>20,000+</b>consultations</li>
+              <li><b data-count>{studentsTrained}</b>students trained</li>
+              <li><b data-count>{stat('Consultations')}</b>consultations</li>
               <li><b data-count>{PODCAST_CONVERSATIONS}+</b>podcast conversations</li>
-              <li><b data-count>7+</b>years of practice</li>
+              <li><b data-count>{stat('Years of practice')}</b>years of practice</li>
             </ul>
             <div className="hv-actions"><Link className="hv-link" href="/about">His story <ArrowUpRight size={16}/></Link><Link className="hv-link" href="/podcasts"><Mic size={16}/> Hear him on podcasts</Link></div>
           </div>

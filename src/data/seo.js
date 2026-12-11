@@ -10,6 +10,7 @@
  * - Every claim must be supported on the page or in src/data (stats, awards, offers). No invented ratings.
  */
 import {consultations} from './offers';
+import {stat} from './media';
 
 export const person = {
   name: 'Adarshh Panndey',
@@ -24,6 +25,9 @@ export const person = {
   description: 'Adarshh Panndey is a numerologist and Vastu consultant based in Rohini, New Delhi, and the founder of NumericcVaastu. He gives personal numerology and Numeric Vaastu consultations in person and online, teaches numerology courses, and is the author of Numerology: Numbers That Speak.',
   linkedin: 'https://www.linkedin.com/in/adarshh-panndey-23075987/',
   youtubeChannel: 'https://www.youtube.com/channel/UCBkSfDIV6E-O2BPc6e46tZw',
+  /** Amazon Author Central page and Wikidata item: paste the links once they exist (docs/OFFSITE-STATUS.md). */
+  amazonAuthor: '',
+  wikidata: '',
 };
 
 export const brand = {
@@ -60,7 +64,7 @@ const nameSearches = ['Adarsh Pandey numerologist', 'Adarsh Pandey numerology', 
 export const pageSeo = {
   '/': {
     title: 'Adarshh Panndey – Numerologist & Vastu Consultant, Delhi',
-    description: 'Numerologist Adarshh Panndey (Adarsh Pandey), Rohini, Delhi: 20,000+ consultations. Name, mobile number, career and Vastu guidance, in person or online.',
+    description: `Numerologist Adarshh Panndey (Adarsh Pandey), Rohini, Delhi: ${stat('Consultations')} consultations. Name, mobile number, career and Vastu guidance, in person or online.`,
     keywords: ['best numerologist in Delhi', 'numerologist near me', 'numerologist in Rohini', 'vastu consultant in Delhi', 'numerology consultation', 'numerology course', 'Lo Shu grid calculator', ...nameSearches, 'Numeric Vastu'],
   },
   '/about': {

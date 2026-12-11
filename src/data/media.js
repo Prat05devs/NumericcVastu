@@ -41,6 +41,10 @@ export const stats = [
   {value: '7+', label: 'Years of practice', source: 'Instagram bio, October 2026'},
   {value: '25,000+', label: 'Instagram followers', source: 'Client, 2 November 2026', live: {step: [1, 2], every: 6000}},
 ];
+/** A figure from `stats` by its label, e.g. stat('Consultations') → '20,000+'. Pages, meta descriptions and structured data all read figures through this. */
+export const stat = (label) => stats.find((s) => s.label === label)?.value;
+/** Shown on course pages only. Source not recorded; listed in docs/OWNER-QUESTIONS.md. */
+export const studentsTrained = '1,500+';
 
 export const book = {
   title: 'Numerology: Numbers That Speak',
@@ -48,7 +52,11 @@ export const book = {
   fullTitle: 'Numerology – Numbers That Speak: What Your Numbers Reveal',
   feature: 'Featured in Inkspire, June 2025',
   isbn: '9348518496',
+  isbn13: '9789348518491',
+  /** Book structured data is published only once the owner confirms the ISBN (docs/OWNER-QUESTIONS.md). */
+  isbnConfirmed: false,
   amazon: 'https://www.amazon.in/dp/9348518496',
+  amazonCom: 'https://www.amazon.com/dp/B0F78Q2S58',
 };
 
 /** Hero photos: real event, studio and portrait photographs first, the two edited studio portraits last. `position` keeps the face in frame. */
