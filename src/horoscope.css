@@ -152,5 +152,11 @@
 .dg-faq dl>div{padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:#fff}
 .dg-faq dt{font-weight:800;font-size:15px;margin-bottom:4px}
 .dg-faq dd{margin:0;font-size:14.5px;line-height:1.6;color:#5e5269}
-@media (max-width:760px){.dg-faq dl{grid-template-columns:1fr}}
+.dg-all__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.dg-all details{padding:14px 18px;border-radius:18px;border:1px solid var(--line);background:#fff}
+.dg-all summary{cursor:pointer;display:grid;gap:2px;font-size:14.5px;color:#5e5269}
+.dg-all summary b{font-size:15px;color:var(--purple)}
+.dg-all p,.dg-all ul{margin:10px 0 0;font-size:14.5px;line-height:1.6;color:#5e5269}
+.dg-all ul{padding-left:18px}
+@media (max-width:760px){.dg-faq dl,.dg-all__grid{grid-template-columns:1fr}}
 .dg-tiles>div:last-child:nth-child(odd){grid-column:1 / -1}

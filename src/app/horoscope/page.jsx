@@ -7,7 +7,9 @@ import {metadataFor} from '../../data/seo';
 import {siteUrl, jsonLdHtml} from '../../lib/site';
 import '../../horoscope.css';
 
-export const revalidate = 900; // a new day's guide appears within 15 minutes of midnight IST
+// Rendered on every request, so the page always shows today's date in India. A cached copy would be served once more
+// after midnight IST (stale-while-revalidate) and show yesterday. Cheap: lib/daily.js works the day out once and reuses it.
+export const dynamic = 'force-dynamic';
 
 export const metadata = metadataFor('/horoscope', {
   title: 'Daily Horoscope by Number & Rashi, Panchang and Vrat Calendar | NumericcVaastu',
@@ -119,6 +121,14 @@ export default async function HoroscopePage() {
             })}
           </div>
           <p className="dg-note">Panchang worked out for New Delhi from the Sun’s and Moon’s positions (Lahiri ayanamsa); festival dates as listed by Drik Panchang. Vrat dates follow sunrise, sunset or moonrise in New Delhi, so a local panchang may differ by a day; the tithi times shown let you check. Readings are traditional guidance, not a guarantee.</p>
+          <section className="dg-faq dg-all" aria-labelledby="dg-all-title">
+            <h2 id="dg-all-title">Today for every number <em>{longDate(g.date)}</em></h2>
+            <div className="dg-all__grid">{g.numbers.map((x) => <details key={x.n}>
+              <summary><b>Mulank {x.n} · {x.planet}</b><span>{x.reading.theme}</span></summary>
+              <p>{x.reading.line}</p>
+              <ul><li><b>Work:</b> {x.reading.work}</li><li><b>Money:</b> {x.reading.money}</li><li><b>Love:</b> {x.reading.love}</li><li><b>Do:</b> {x.reading.do}</li><li><b>Avoid:</b> {x.reading.avoid}</li></ul>
+            </details>)}</div>
+          </section>
           <section className="dg-faq" aria-labelledby="dg-faq-title">
             <h2 id="dg-faq-title">Quick answers <em>for today</em></h2>
             <dl>{answers.map(([q, a]) => <div key={q}><dt>{q}</dt><dd>{a}</dd></div>)}</dl>
