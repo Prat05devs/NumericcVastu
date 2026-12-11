@@ -8,7 +8,7 @@ import {navigationGroups, navigationPages} from '../data/navigation';
 import {contact} from '../data/contact';
 import {LanguageToggle, useLocale} from '../i18n/LocaleProvider';
 import LocalizedContent from '../i18n/LocalizedContent';
-import {openSiteGuide} from './SiteGuide';
+import {GuideLink, openSiteGuide} from './SiteGuide';
 import {OfferAnnouncement} from './SalesConversion';
 import WhatsAppIcon from './WhatsAppIcon';
 
@@ -20,7 +20,7 @@ function NavigationItem({item, path, onNavigate, onGuide}) {
   const Icon = icons[item.icon] || ArrowUpRight;
   const content = <><span className="nv-menu-icon"><Icon size={19} aria-hidden="true"/></span><span className="nv-menu-link-copy"><span className="nv-menu-link-label">{item.label}{item.badge && <small className="nv-menu-badge">{item.badge}</small>}</span>{item.description && <span className="nv-menu-link-description">{item.description}</span>}</span>{item.external && <ArrowUpRight size={15} aria-hidden="true"/>}</>;
   return <LocalizedContent>{item.action === 'guide'
-    ? <button type="button" className="nv-menu-link" onClick={onGuide}>{content}</button>
+    ? <GuideLink className="nv-menu-link" onOpen={onGuide}>{content}</GuideLink>
     : <Link className="nv-menu-link" href={item.href} onClick={onNavigate} aria-current={matchesPath(path,item.href)?'page':undefined} target={item.external?'_blank':undefined} rel={item.external?'noopener noreferrer':undefined}>{content}</Link>}
   </LocalizedContent>;
 }

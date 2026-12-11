@@ -21,6 +21,15 @@ const MOBILE = '(max-width: 560px)';
 const OPEN_EVENT = 'nv-guide-open';
 /** Opens the guide from anywhere on the page, such as the footer invitation. */
 export const openSiteGuide = () => window.dispatchEvent(new Event(OPEN_EVENT));
+/** A plain click opens the guide; modified clicks, no-JavaScript visitors and crawlers follow the link to the FAQ instead. */
+const guideClick = (open) => (event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.button) return; event.preventDefault(); open(); };
+/**
+ * Opens the site guide. It is a link to /faq underneath, so the server HTML shows a working link with a destination
+ * rather than a button that does nothing until the script loads.
+ */
+export function GuideLink({onOpen = openSiteGuide, ...props}) {
+  return <a href="/faq" {...props} onClick={guideClick(onOpen)}/>;
+}
 
 /** A light stemmer, so “change”, “changes” and “changing” all match. */
 const stem = (w) => (w.length > 4 ? w.replace(/(ing|ed|es|s|e)$/, '') : w);
@@ -118,7 +127,7 @@ export default function SiteGuide() {
   const chips = !data ? [] : lastBot.miss ? byId.get('start').next : [...(lastBot.also || []), ...byId.get(lastBot.id).next.filter((id) => !lastBot.also?.includes(id))];
 
   return <LocalizedContent><>
-    {!open && <button ref={launcher} type="button" className="sg-launch" onPointerEnter={load} onFocus={load} onClick={() => { load(); setOpen(true); }} aria-haspopup="dialog" aria-label="Ask a question about NumericcVaastu"><MessageCircleQuestion size={26} aria-hidden="true"/><span>Ask a question</span></button>}
+    {!open && <a ref={launcher} href="/faq" className="sg-launch" onPointerEnter={load} onFocus={load} onClick={guideClick(() => { load(); setOpen(true); })} aria-haspopup="dialog" aria-label="Ask a question about NumericcVaastu"><MessageCircleQuestion size={26} aria-hidden="true"/><span>Ask a question</span></a>}
     {open && <section ref={panel} className="sg-panel" role="dialog" aria-label="NumericcVaastu site guide" tabIndex={-1}>
       <header className="sg-head">
         <img src="/images/logo-nv.webp" alt="" width="36" height="36"/>
