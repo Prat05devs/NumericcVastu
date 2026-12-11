@@ -5,7 +5,7 @@ import {bestSale, money} from '../lib/saleMath';
 import {useSales} from './SaleProvider';
 
 /**
- * An offer's price in rupees and dollars; CSS shows the visitor's currency (lib/currency.js).
+ * An offer's price in rupees and dollars; CSS shows the visitor's currency (lib/currency.js) and hides the separators.
  * During a sale, or while an offer's own promotion runs (e.g. the report's Deepawali special), the comparison price
  * is struck through and the price paid stands out.
  */
@@ -21,5 +21,7 @@ export default function Price({offer, now}) {
     if (was) return <><s className="nv-price-was">{money(was, currency)}</s> <span className="nv-price-sale nv-price-flash">{labels[currency]}</span></>;
     return labels[currency];
   };
-  return <LocalizedContent><><span data-cur="INR">{one('INR')}</span><span data-cur="USD">{one('USD')}</span></></LocalizedContent>;
+  // Visitors see one currency; the hidden "(US" and ")" make copied text, search snippets and AI crawlers read
+  // "₹399 (US$10)" instead of the two prices run together.
+  return <LocalizedContent><><span data-cur="INR">{one('INR')}</span><span className="nv-price-sep" aria-hidden="true"> (US</span><span data-cur="USD">{one('USD')}</span><span className="nv-price-sep" aria-hidden="true">)</span></></LocalizedContent>;
 }
