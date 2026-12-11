@@ -21,6 +21,7 @@ export default async function sitemap(){
     entry('/horoscope',0.9,{changeFrequency:'daily',lastModified:new Date()}),
     entry('/numerology-calculator',0.8),
     entry('/vedic-numerology-calculator',0.8),
+    entry('/numerology-report',0.8),
     entry('/book-consultation',0.7),
     entry('/contact',0.8),
     entry('/achievements',0.7),

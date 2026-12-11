@@ -114,6 +114,11 @@ export const pageSeo = {
     keywords: ['numerologist fees Delhi', 'online numerology consultation', 'numerology FAQ', 'is numerology real'],
   },
   '/sitemap': {title: 'Site Map – NumericcVaastu', description: 'Every public page of NumericcVaastu: consultations, courses, free numerology calculators, podcasts, predictions, guides and contact details, in one place.', keywords: []},
+  '/numerology-report': {
+    title: 'Complete Numerology Report (PDF) – Lo Shu and Vedic',
+    description: 'A 19-chapter numerology report PDF by Adarshh Panndey: Lo Shu and Vedic grids, name and phone numbers, remedies, Maha Dasha and a 90-day action plan.',
+    keywords: ['numerology report', 'numerology report PDF', 'complete numerology report', 'Lo Shu grid report', 'Vedic numerology report', 'numerology report in Hindi', 'Maha Dasha report', 'buy numerology report online'],
+  },
   '/numerology-calculator': {
     title: 'Free Lo Shu Grid Calculator by Date of Birth',
     description: 'Free Lo Shu grid calculator by Adarshh Panndey: Mulank, Bhagyank, Kua number, missing numbers, planes, name number and mobile number compatibility.',
@@ -143,6 +148,19 @@ export const pageSeo = {
 
 /** One record per offer: what people search for that this consultation or course answers, and its own questions. */
 /** Questions under each free calculator (visible on the page and in its FAQPage data). Answers restate the page's own method. */
+/** The answer under the heading of /numerology-report (also its Product description). */
+export const reportAnswer = 'The Complete Numerology Report is a 19-chapter PDF built from your name, phone number and date of birth. It combines your Lo Shu and Vedic grids with name and phone analysis, career, money and relationship themes, your Maha Dasha, the next six years, remedies for every missing number and a 7, 30 and 90-day action plan.';
+
+/** Questions on /numerology-report (visible and in its FAQPage data). Each restates how the report and its payment already work. */
+export const reportFaqs = [
+  ['How do I receive the report?', 'As soon as the payment is confirmed, the report is ready on this page. Open it in English or Hindi; the PDF opens in a new tab, where you can read and download it.'],
+  ['Can I open it again later?', 'Yes. This browser keeps your report, so you can reopen it in either language without paying again. On another device, open numericcvaastu.com/my-report and enter your payment ID and phone number.'],
+  ['What details do I need?', 'Your full name, the phone number you use most and your date of birth. Gender is optional and adds your Kua number. At payment you add your WhatsApp number, and you can add a partner’s date of birth for the relationship chapter.'],
+  ['How can I pay?', 'In India, with UPI, card or net banking through Razorpay. Outside India, the price is in US dollars and you pay with PayPal.'],
+  ['How is it different from the free calculators?', 'The free tools show your grid and basic numbers. The report reads them in full across 19 chapters: career, money and relationships, every missing number with remedies, your Maha Dasha, the next six years and a 7, 30 and 90-day action plan.'],
+  ['Is this a consultation?', 'No. It is a written report. To talk through your numbers with Adarshh Panndey, book the Personal Numerology Blueprint Session.'],
+];
+
 export const calculatorFaqs = {
   loshu: [
     ['What is a Lo Shu grid?', 'The Lo Shu grid is a three-by-three square of the digits 1 to 9, arranged 4-9-2 / 3-5-7 / 8-1-6. In numerology the digits of your date of birth are placed in it, and the repeated and missing numbers are read as a pattern.'],

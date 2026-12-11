@@ -60,6 +60,7 @@ export const agentTools = [
         lo_shu_grid: {present: chart.present, missing: chart.missing.map((n) => ({number: n, meaning: MISSING[n]})), counts: chart.counts},
         personal_years: chart.years,
         full_free_reading: url('/numerology-calculator'),
+        complete_pdf_report: url('/numerology-report'),
       };
     },
   },

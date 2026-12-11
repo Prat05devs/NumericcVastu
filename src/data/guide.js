@@ -141,9 +141,9 @@ export function guideEntries(posts) {
       id: 'calculator', label: 'Free numerology calculator',
       title: 'Your free Lo Shu report',
       text: ['Enter your date of birth for your Mulank, Bhagyank and Kua, the planes and yogs in your grid, your friend and enemy numbers, lucky colours, first remedies, your gemstone and the life period you are in now.'],
-      links: [['Free Lo Shu tool', '/numerology-calculator'], ['Free Vedic tool', '/vedic-numerology-calculator']],
+      links: [['Free Lo Shu tool', '/numerology-calculator'], ['Free Vedic tool', '/vedic-numerology-calculator'], ['Complete PDF report', '/numerology-report']],
       next: ['find-consult', 'courses'],
-      keys: 'calculator calculate free report lo shu loshu grid mulank bhagyank kua date of birth dob birthday lucky number colour color gemstone remedies missing numbers chart',
+      keys: 'calculator calculate free report pdf full complete lo shu loshu grid mulank bhagyank kua date of birth dob birthday lucky number colour color gemstone remedies missing numbers chart',
     },
     {
       id: 'contact', label: 'Contact the team',

@@ -1506,3 +1506,19 @@ body:has(.sticky-buy.is-shown) .wa-float{bottom:calc(86px + env(safe-area-inset-
 .nb-faq summary{cursor:pointer;font-weight:700;font-size:16.5px;color:var(--ink)}
 .nb-faq details p{margin-top:10px;font-size:16px;line-height:1.8}
 @media(max-width:600px){.nb>h2,.nb-faq h2{font-size:28px}.nb>h3{font-size:23px}.nb-jump a{width:40px;height:40px;font-size:19px}}
+/* /numerology-report: price box, chapter list and free-tool cards */
+.nr-buy{display:flex;flex-wrap:wrap;align-items:center;gap:18px 32px;padding:24px 28px;border:1px solid var(--line);border-radius:20px;background:#fff}
+.nr-buy__price{display:grid;gap:2px}.nr-buy__price strong{font-size:34px;font-weight:700;color:var(--purple)}.nr-buy__price>span{font-size:13.5px;color:var(--muted)}
+.nr-buy__facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:6px 22px;flex:1;font-size:14.5px}
+.nr-buy__facts li{display:flex;gap:8px;align-items:center}.nr-buy__facts svg{color:var(--gold);flex-shrink:0}
+.nv-report-page .nv-calc-faq{margin-top:0}
+.nr-note{max-width:760px;margin:10px 0 28px;font-size:16px;line-height:1.7}
+.ro-pay:not(:empty){margin-top:36px;scroll-margin-top:120px}
+.nr-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:28px}
+.nr-part{padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.nr-part h3{font-size:20px;margin:0 0 10px;color:var(--purple)}.nr-part ol{margin:0;padding-left:26px;display:grid;gap:6px;font-size:15px;line-height:1.5}
+.nr-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.nr-tool{display:grid;gap:8px;padding:24px;border:1px solid var(--line);border-radius:18px;background:#fff;transition:border-color .2s,transform .2s}
+.nr-tool:hover{border-color:var(--gold);transform:translateY(-2px)}.nr-tool svg{color:var(--gold)}.nr-tool strong{font-size:18px;color:var(--purple)}
+.nr-tool span{font-size:15px;line-height:1.6}.nr-tool small{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--purple)}
+@media (max-width:860px){.nr-parts,.nr-tools,.nr-buy__facts{grid-template-columns:1fr}}

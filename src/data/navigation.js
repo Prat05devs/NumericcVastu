@@ -69,7 +69,7 @@ export const navigationGroups = [
         {label: 'Vedic kundli calculator', description: 'Your planetary grid and number reading.', href: '/vedic-numerology-calculator', icon: 'orbit', badge: 'Free'},
       ]},
       {title: 'Your complete reading', links: [
-        {label: 'Combined full report', description: 'Lo Shu, Vedic, name and phone in one report.', href: '/numerology-calculator#report-options', icon: 'report', badge: 'PDF'},
+        {label: 'Combined full report', description: 'Lo Shu, Vedic, name and phone in one report.', href: '/numerology-report', icon: 'report', badge: 'PDF'},
         {label: 'Review it with Adarshh', description: 'Bring your questions to a personal session.', href: '/consultations/personal-numerology-blueprint', icon: 'chat'},
       ]},
       {title: 'Understand the method', links: [

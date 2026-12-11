@@ -9,12 +9,13 @@ import PromoBadge from '../PromoBadge';
 import ReportRecovery from '../ReportRecovery';
 import CouponBox from '../CouponBox';
 import {reportOffer} from '../../data/offers';
+import {money} from '../../lib/saleMath';
 import {reportStyles} from '../../lib/reportStyles';
 import {useCurrency} from '../../lib/useCurrency';
 import {partnerDobProblem} from '../../lib/report/access-rules';
 
 /**
- * The paid report (₹399 / $10). The visitor pays in Razorpay's window; the server verifies the payment and issues a
+ * The paid report (price from reportOffer in data/offers.ts). The visitor pays in Razorpay's window; the server verifies the payment and issues a
  * pass, and the PDF opens in a new tab (app/api/report/*, pages/api/report/pdf.js) where it can be read and
  * downloaded. The pass is kept in this browser so the report can be reopened, in either language, without paying again.
  */
@@ -31,7 +32,22 @@ const loadRazorpay = () => window.Razorpay ? Promise.resolve() : new Promise((re
 });
 const INCLUDED = ['19 chapters in a PDF, in English and Hindi', 'Lo Shu and Vedic grids, name and phone numbers', 'Every missing number with its remedies', 'Your Maha Dasha, six years ahead and an action plan', 'A clickable contents page'];
 
-export default function FullReportGenerator({chart, gender, readingHref}) {
+// Wording that depends on where the details came from: a free calculator, or the order form on /numerology-report.
+const FROM = {
+  calculator: {
+    uses: 'Your report uses the name and phone number from your calculation above.',
+    missing: 'Enter your name and phone number in the calculator above, then choose Show my numbers.',
+    change: 'To change the name, date of birth or phone, edit the calculator above and choose Show my numbers again.',
+  },
+  order: {
+    uses: 'Your report uses the name, phone number and date of birth you entered above.',
+    missing: 'Enter your name and phone number above, then choose Continue to payment.',
+    change: 'To change the name, date of birth or phone, edit your details above and choose Continue to payment again.',
+  },
+};
+
+export default function FullReportGenerator({chart, gender, readingHref, from = 'calculator'}) {
+  const copy = FROM[from];
   const currency = useCurrency();
   const name = chart.nameAnalysis?.name || '';
   const phone = chart.phoneAnalysis?.digits || '';
@@ -137,16 +153,21 @@ export default function FullReportGenerator({chart, gender, readingHref}) {
 
   return <LocalizedContent><section className="fr-generator" id="full-report" data-report-product="combined-numerology-report" aria-labelledby="r-full">
     <style>{reportStyles}</style>
-    <span className="hv-eyebrow">Complete numerology report · PDF</span>
-    <h3 id="r-full">Your complete report, <em>in one PDF.</em></h3>
-    <p>Both methods in one personal report: Lo Shu and Vedic readings, name and phone analysis, strengths, career and relationship themes, your Maha Dasha, six years ahead, remedies for every missing number and a 7, 30 and 90-day action plan.</p>
-    <ul className="fr-included">{INCLUDED.map((item) => <li key={item}><FileText size={16} aria-hidden="true"/>{item}</li>)}</ul>
+    {from === 'order' ? <>
+      <span className="hv-eyebrow">Step 2 of 2</span>
+      <h3 id="r-full">Your WhatsApp number, <em>then pay.</em></h3>
+    </> : <>
+      <span className="hv-eyebrow">Complete numerology report · PDF</span>
+      <h3 id="r-full">Your complete report, <em>in one PDF.</em></h3>
+      <p>Both methods in one personal report: Lo Shu and Vedic readings, name and phone analysis, strengths, career and relationship themes, your Maha Dasha, six years ahead, remedies for every missing number and a 7, 30 and 90-day action plan.</p>
+      <ul className="fr-included">{INCLUDED.map((item) => <li key={item}><FileText size={16} aria-hidden="true"/>{item}</li>)}</ul>
+    </>}
     {pass ? <div className="fr-ready" role="status">
       <p><b>Your report is ready.</b> It opens in a new tab, where you can read it and download the PDF.</p>
       <div className="fr-toolbar"><button className="hv-button hv-button--gold" type="button" onClick={() => open('en')}>Open my report (English PDF) <ArrowUpRight size={18}/></button><button className="hv-button" type="button" onClick={() => open('hi')}><span lang="hi" translate="no">हिंदी PDF खोलें</span> <ArrowUpRight size={18}/></button></div>
       <p className="fr-status">Payment ID: <span translate="no">{pass.paymentId}</span>. Razorpay also sends it to you by SMS or email. With this ID and your phone number you can open the report on any device at <a href="/my-report">numericcvaastu.com/my-report</a>.</p>
     </div> : <form onSubmit={pay}>
-      {name && phone ? <p>Your report uses the name and phone number from your calculation above.</p> : <p>Enter your name and phone number in the calculator above, then choose Show my numbers.</p>}
+      <p>{name && phone ? copy.uses : copy.missing}</p>
       <label htmlFor="nv-relationship-status">Your relationship context <span>(optional)</span></label>
       <select id="nv-relationship-status" value={relationshipStatus} onChange={(e) => setRelationshipStatus(e.target.value)} aria-describedby="nv-relationship-hint"><option value="unspecified">Show both possibilities</option><option value="single">Single · open to a connection</option><option value="developing">Getting to know someone</option><option value="committed">In a committed relationship</option></select>
       <small id="nv-relationship-hint">Chooses the focus of your love-life chapter.</small>
@@ -165,12 +186,12 @@ export default function FullReportGenerator({chart, gender, readingHref}) {
         <div><dt>Date of birth</dt><dd>{fmt(inputs.dob)}</dd></div>
         <div><dt>Phone number analysed</dt><dd translate="no">{phone}</dd></div>
         <div><dt>Second person</dt><dd>{partnerDob && !partnerProblem ? <>Born {fmt(partnerDob)}</> : 'None'}</dd></div>
-      </dl><small>To change the name, date of birth or phone, edit the calculator above and choose Show my numbers again.</small></div>}
+      </dl><small>{copy.change}</small></div>}
       {razorpayHere && <CouponBox offerId="report-full" phone={whatsapp} applied={coupon} onChange={setCoupon}/>}
       {!coupon && <p className="fr-price"><PromoBadge offer={reportOffer}/><b><Price offer={reportOffer}/></b> · one-time payment</p>}
       {currency === 'USD' && abroad?.paypal && <div className="fr-paypal" ref={paypalBox} aria-label="Pay with PayPal"/>}
       {currency === 'USD' && abroad && !abroad.paypal && !abroad.razorpayUsd && <p className="fr-status">Online payment from outside India is being set up. Message us on WhatsApp to get your report.</p>}
-      {razorpayHere && <button className="hv-button hv-button--gold" type="submit" disabled={!name || !phone || !whatsappOk || !!partnerProblem || status.state === 'busy'}><Lock size={18}/> {status.state === 'busy' ? 'Please wait…' : coupon ? `Pay ${coupon.total} and get my report` : `Pay ${currency === 'USD' ? '$10' : '₹399'} and get my report`}</button>}
+      {razorpayHere && <button className="hv-button hv-button--gold" type="submit" disabled={!name || !phone || !whatsappOk || !!partnerProblem || status.state === 'busy'}><Lock size={18}/> {status.state === 'busy' ? 'Please wait…' : coupon ? `Pay ${coupon.total} and get my report` : `Pay ${money(currency === 'USD' ? reportOffer.priceUsdCents : reportOffer.pricePaise, currency === 'USD' ? 'USD' : 'INR')} and get my report`}</button>}
       <p className="fr-status"><ShieldCheck size={16} aria-hidden="true"/> Secure payment by Razorpay. Your report opens straight after payment.</p>
     </form>}
     {status.message && <p className={status.state === 'error' ? 'fr-error' : 'fr-status'} role={status.state === 'error' ? 'alert' : 'status'}>{status.message}</p>}

@@ -30,7 +30,7 @@ export default function OfferToast() {
   const reportPromo = now ? promoFor(reportOffer, new Date(now)) : null;
   const offers = useMemo(() => [
     sale && {key: 'sale', tag: sale.name, title: sale.rule?.type === 'PERCENT' ? `${sale.rule.percentBp / 100}% off consultations and courses` : 'Festival prices on consultations and courses', ends: sale.endsAt, href: '/consultations', cta: 'See the offers'},
-    reportPromo && {key: 'report', tag: reportPromo.label, title: 'Your complete numerology report', price: true, href: '/numerology-calculator#full-report', cta: 'Get my report'},
+    reportPromo && {key: 'report', tag: reportPromo.label, title: 'Your complete numerology report', price: true, href: '/numerology-report#order', cta: 'Get my report'},
   ].filter(Boolean), [sale, reportPromo]);
   const hidden = HIDE_ON.some((p) => path?.startsWith(p));
 

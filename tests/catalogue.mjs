@@ -8,7 +8,7 @@ assert(offerCatalog.offers.every(offer=>!offer.checkoutEnabled||offer.priceVerif
 // Every listed offering takes payment at its listed price (client approval, 4 November 2026); the Blueprint is ₹14,999.
 assert(offerCatalog.offers.every(offer=>offer.priceVerified&&offer.checkoutEnabled));
 assert.equal(offerCatalog.offers.find(offer=>offer.id==='consult-blueprint').pricePaise,1499900);
-assert.equal(reportOffer.pricePaise,39900);assert.equal(reportOffer.priceUsdCents,1000);
+assert.equal(reportOffer.pricePaise,49900);assert.equal(reportOffer.priceUsdCents,1000);
 for(const offer of offerCatalog.offers){
  const detail=`.next/server/app/${offer.kind==='course'?'courses':'consultations'}/${offer.slug}.html`;
  assert(fs.existsSync(detail),`missing detail page ${detail}`);

@@ -3,7 +3,7 @@ import {requestCurrency} from '../../../../lib/currency';
 import {bindOrder, reportInputs} from '../../../../lib/report/access';
 import {limit} from '../../../../lib/rateLimit';
 
-/** Starts the ₹399 / $10 report payment. The price comes from the catalogue, never from the request. */
+/** Starts the report payment (₹499 / $10 today). The price comes from the catalogue, never from the request. */
 export async function POST(request) {
   const slow = limit(request, 'report-order', 15, 10 * 60_000);
   if (slow) return slow;

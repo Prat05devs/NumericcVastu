@@ -22,8 +22,8 @@ for(const [route,title,expected] of [
  await expect(grid.locator('b')).toHaveText(expected);
  await expect(page.getByTestId('phone-analysis')).toContainText('10 → 1');
  // The complete report is a paid PDF: the buy box shows the price and is ready to pay.
- await expect(page.locator('#full-report')).toContainText('₹399');
- const pay=page.getByRole('button',{name:'Pay ₹399 and get my report',exact:true});
+ await expect(page.locator('#full-report')).toContainText('₹499');
+ const pay=page.getByRole('button',{name:'Pay ₹499 and get my report',exact:true});
  await expect(pay).toBeDisabled(); // the buyer's own WhatsApp number is required
  await page.getByLabel('Your WhatsApp number',{exact:true}).fill('+91 98765 43210');
  await expect(pay).toBeEnabled();
@@ -45,7 +45,7 @@ test('paid report: buy box in both languages, and the PDF opens only with a vali
  await expect(box).not.toContainText('free');
  await page.getByRole('button',{name:'Switch language to Hindi'}).click();
  await expect(page.locator('html')).toHaveAttribute('lang','hi');
- await expect(page.getByRole('button',{name:'₹399 भुगतान करें और मेरी रिपोर्ट पाएं',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'₹499 भुगतान करें और मेरी रिपोर्ट पाएं',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'भाषा अंग्रेज़ी में बदलें'}).click();
  expect((await request.get('/api/report/pdf?pass=not-a-pass&lang=en')).status()).toBe(403);
  const missing=await request.post('/api/report/order',{data:{dob:'1990-05-23',name:'',phone:''}});
