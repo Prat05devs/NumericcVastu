@@ -12,6 +12,7 @@ import FloatingNumbers from './FloatingNumbers';
 import {courses, getActivePromotion, offerCatalog} from '../data/offers';
 import Price from './Price';
 import {getCourseDetail} from '../data/courseDetails';
+import {offerSeo} from '../data/seo';
 import {book} from '../data/media';
 import {googleReviews, photos} from '../data/content';
 import {PODCAST_CONVERSATIONS} from '../data/podcasts';
@@ -51,7 +52,7 @@ export default function CourseDetail({offer}) {
             <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbs([['Courses', '/courses'], [offer.name, `/courses/${offer.slug}`]]))}/>
             <span className="cd-level">Level {level + 1} of {courses.length} · {offer.category}</span>
             <h1>{offer.name}</h1>
-            <p className="cd-hero__lede">{detail.headline}</p>
+            <p className="cd-hero__lede">{offerSeo[offer.id]?.answer ?? detail.headline}</p>
             <ul className="cd-hero__facts">
               {highlights.map((h) => <li key={h}><Check size={16}/>{h}</li>)}
               <li><GraduationCap size={16}/>Taught by Adarshh Panndey</li>

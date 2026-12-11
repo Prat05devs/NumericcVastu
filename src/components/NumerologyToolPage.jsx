@@ -20,7 +20,7 @@ export default function NumerologyToolPage({system}) {
         </nav>
         <div className="hv-head">
           <div><span className="hv-eyebrow">{vedic?'Free Vedic numerology tool':'Free Lo Shu numerology tool'}</span><h1 className="nv-calc-title">{vedic?'Your Vedic kundli,':'Your Lo Shu grid,'} <em>read for free.</em></h1></div>
-          <div className="hv-head__aside"><p>{vedic?'Enter your name, phone number and birth date for your Vedic numerology kundli, planetary number readings, name analysis and phone compatibility.':'Enter your name, phone number, birth date and optional Kua gender for your Lo Shu kundli, planes, yogs, name analysis and phone compatibility.'}</p></div>
+          <div className="hv-head__aside"><p>{vedic?'This free Vedic numerology calculator builds your Vedic numerology kundli from your birth date and reads your planetary numbers, your name and how your phone number suits you. Enter your name, phone number and birth date to see the reading. It is free; a full PDF report with Lo Shu and Vedic readings, remedies and your Maha Dasha is optional.':'This free Lo Shu grid calculator places the digits of your birth date in the three-by-three Lo Shu square and reads your kundli, planes and yogs, your name number and how your phone number suits you. Enter your name, phone number and birth date, with Kua gender optional. The reading is free; a full PDF report is optional.'}</p></div>
         </div>
         <p className="nv-tool-report-note" id="report-options">Both free tools lead to one complete PDF report with Lo Shu and Vedic readings, remedies and your Maha Dasha, for <Price offer={reportOffer}/>.</p>
         <LoShuCalculator key={system} system={system} full readingHref="/consultations/personal-numerology-blueprint"/>

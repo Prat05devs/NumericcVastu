@@ -140,21 +140,25 @@ export const pageSeo = {
 /** One record per offer: what people search for that this consultation or course answers, and its own questions. */
 export const offerSeo = {
   'course-launchpad': {
+    answer: 'The Numerology Career Launchpad is the beginner course, the first of three NumericcVaastu courses taught by Adarshh Panndey. In 45 lessons with weekly live practice you learn driver, conductor and Kua numbers, the Lo Shu grid, name correction and remedies, then a 5-step client analysis. No prior knowledge is needed, and it ends with a Level 1 certificate ceremony.',
     title: 'Numerology Course for Beginners – Adarshh Panndey',
     description: 'Beginner numerology course with Adarshh Panndey: driver, conductor and Kua numbers, the numeroscope, remedies, name correction and client practice.',
     keywords: ['numerology course for beginners', 'learn numerology online', 'numerology course in Hindi', 'numerology course in Delhi', 'numerology course syllabus', 'driver and conductor number course', 'numeroscope course', 'Lo Shu grid course', 'name correction course', 'numerology remedies course', 'numerology certification course India', 'become a numerologist', 'Numerology Professional Success Program'],
   },
   'course-accelerator': {
+    answer: 'The Numerology Income Accelerator is a one-year mentorship with Adarshh Panndey, the intermediate level of three NumericcVaastu courses. In 10 phases with weekly live Q&A and real client practice, it covers complete numerology, then consultation, sales, personal branding and business growth. It is for learners building a full-time practice and ends in certification on successful completion.',
     title: '1-Year Numerology Program – Adarshh Panndey',
     description: 'A one-year numerology mentorship with Adarshh Panndey: name, mobile and business numerology, remedies, consultation skills, personal branding and growth.',
     keywords: ['numerology mentorship program', 'advanced numerology course', 'complete numerology course', 'professional numerologist training', 'business numerology course', 'mobile numerology course', 'name numerology course', 'numerology business coaching', 'numerology certification India'],
   },
   'course-mastery': {
+    answer: 'Numerology Legacy Mastery is the advanced level of three NumericcVaastu courses: a 12-month programme with Adarshh Panndey for experienced consultants. It includes everything in the Income Accelerator, plus a podcast, business setup, CRM and LMS, three months of social media and a website for your practice. Joining starts with an application conversation.',
     title: 'Numerology Mentorship Program – Adarshh Panndey',
     description: 'An advanced numerology mentorship with Adarshh Panndey for experienced consultants: advanced practice, teaching, personal brand and a certification pathway.',
     keywords: ['numerology mentorship program', 'numerology mastermind', 'numerology teacher training', 'advanced numerology course'],
   },
   'consult-blueprint': {
+    answer: 'The Personal Numerology Blueprint Session is a one-to-one reading with Adarshh Panndey that reviews your Mulank, Bhagyank, Lo Shu grid, name number and mobile number together. It suits anyone who wants a personal perspective on current questions. Sessions run by video, by phone or in person in Rohini, Delhi, in Hindi or English.',
     title: 'Personal Numerology Reading by Name & Birth Date',
     description: 'A complete numerology reading with Adarshh Panndey: Mulank, Bhagyank, Lo Shu grid, name number and mobile number reviewed together. In Delhi or online.',
     keywords: ['personal numerology reading', 'numerology reading by date of birth', 'full numerology consultation', 'numerology consultation Delhi', 'Mulank Bhagyank reading'],
@@ -164,6 +168,7 @@ export const offerSeo = {
     ],
   },
   'consult-career': {
+    answer: 'The Career Growth Precision Session reads your career questions through numerology: job or business, direction and timing, worked out from your Mulank, Bhagyank and personal year. It is for professionals and students facing a career decision. Adarshh Panndey takes the session one-to-one by video, phone or in person in Rohini, in Hindi or English.',
     title: 'Career Numerology Consultation – Adarshh Panndey',
     description: 'Career numerology by date of birth with Adarshh Panndey: job or business, direction and timing from your Mulank, Bhagyank and personal year. Delhi or online.',
     keywords: ['career numerology', 'career by date of birth', 'numerology for career', 'job or business numerology', 'personal year number career'],
@@ -173,6 +178,7 @@ export const offerSeo = {
     ],
   },
   'consult-relationship': {
+    answer: 'The Relationship Compatibility Reading compares both partners’ numbers from their dates of birth to show friendly and challenging pairs and how you communicate. It is for individuals and couples with love or marriage questions, and ends with practical next steps. Adarshh Panndey takes it one-to-one by video, phone or in person, in Hindi or English.',
     title: 'Marriage & Love Compatibility Numerology – Adarshh Panndey',
     description: 'Marriage and love compatibility by date of birth with numerologist Adarshh Panndey: both partners’ numbers, friendly and challenging pairs, and next steps.',
     keywords: ['relationship compatibility numerology', 'marriage compatibility by date of birth', 'love compatibility numerology', 'numerology for marriage', 'couple compatibility reading'],
@@ -182,6 +188,7 @@ export const offerSeo = {
     ],
   },
   'consult-business': {
+    answer: 'The Business Destiny Mapping Consultation reviews a business through numerology: the founder’s numbers, the business or brand name, the business mobile number and Numeric Vaastu for the workplace. It is for founders and business owners weighing name, brand or growth decisions. Adarshh Panndey takes it one-to-one by video, phone or in person, in Hindi or English.',
     title: 'Business Name Numerology – Adarshh Panndey',
     description: 'Business and company name numerology with Adarshh Panndey: founder numbers, brand name, business mobile number and Numeric Vaastu for your workplace.',
     keywords: ['business name numerology', 'company name numerology', 'lucky business name', 'brand name numerology', 'numerology for business'],
@@ -191,6 +198,7 @@ export const offerSeo = {
     ],
   },
   'consult-partnership': {
+    answer: 'The Business & Partnership Compatibility Reading sets your numbers beside your business partner’s before you sign, invest or expand. It shows where you support each other, where friction is likely, and how roles, money and decisions could be shared. It is for founders and co-founders, one-to-one with Adarshh Panndey, in Hindi or English.',
     title: 'Business Partnership Compatibility Numerology – Adarshh Panndey',
     description: 'Business partner compatibility by date of birth with Adarshh Panndey: both partners’ numbers, roles, money and timing before you sign, invest or expand. Delhi or online.',
     keywords: ['business partnership numerology', 'business partner compatibility', 'co-founder compatibility numerology', 'partnership compatibility by date of birth', 'numerology for business partners'],
@@ -200,6 +208,7 @@ export const offerSeo = {
     ],
   },
   'consult-baby-name': {
+    answer: 'The Baby Name Numerology Consultation checks name options against your baby’s date of birth and explains the reasoning behind each spelling. It is for expecting parents and families choosing a name. Adarshh Panndey takes the session one-to-one by video, phone or in person in Rohini, Delhi, in Hindi or English.',
     title: 'Baby Name Numerology by Date of Birth – Adarshh Panndey',
     description: 'Choose a baby name by numerology with Adarshh Panndey: name options checked against your baby’s date of birth, with the reasoning behind each spelling.',
     keywords: ['baby name numerology', 'baby name by date of birth', 'lucky baby name', 'baby name spelling numerology', 'newborn name numerology'],
@@ -209,6 +218,7 @@ export const offerSeo = {
     ],
   },
   'consult-name': {
+    answer: 'The Name Correction Consultation reads the number of the name you use now, suggests spellings that suit your date of birth, and explains the reasoning behind each change. It is for people considering a change to their personal name. Adarshh Panndey takes it one-to-one by video, phone or in person, in Hindi or English.',
     title: 'Name Correction Numerology – Adarshh Panndey',
     description: 'Name correction by numerology with Adarshh Panndey: your current name number, spellings that suit your date of birth, and the reasoning behind each change.',
     keywords: ['name correction numerology', 'name spelling correction', 'lucky name spelling', 'numerology name change', 'Chaldean name numerology'],
@@ -218,6 +228,7 @@ export const offerSeo = {
     ],
   },
   'consult-mobile': {
+    answer: 'The Mobile Number Energy Reading works out your number’s total and how it suits your Mulank, Bhagyank and name number, then explains what to look for if you choose a new number. It is for anyone curious about the numbers they use every day. Adarshh Panndey takes it one-to-one, in Hindi or English.',
     title: 'Lucky Mobile Number Numerology – Adarshh Panndey',
     description: 'Mobile number numerology with Adarshh Panndey: your number’s total, how it suits your Mulank, Bhagyank and name number, and what to look for in a new number.',
     keywords: ['mobile number numerology', 'lucky mobile number by date of birth', 'phone number numerology', 'lucky phone number', 'mobile number compatibility'],
@@ -227,6 +238,7 @@ export const offerSeo = {
     ],
   },
   'consult-watch': {
+    answer: 'The Wristwatch Analysis is a specialist session on which wrist to wear a watch on, the watch that suits your numbers, and the time symbolism behind it. It is for people interested in this traditional topic. Adarshh Panndey takes it one-to-one by video, phone or in person, in Hindi or English, and watches can then be made to order.',
     title: 'Wristwatch Numerology – Adarshh Panndey',
     description: 'Wristwatch analysis with numerologist Adarshh Panndey: which wrist to wear a watch on, the watch that suits your numbers, and the time symbolism behind it.',
     keywords: ['wristwatch numerology', 'which hand to wear watch numerology', 'lucky watch', 'watch as per numerology', 'wristwatch vastu'],
@@ -235,6 +247,7 @@ export const offerSeo = {
     ],
   },
   'consult-signature': {
+    answer: 'The Signature Analysis Consultation reads your signature’s structure and direction and suggests optional adjustments that suit your numbers. It is for anyone reviewing a personal or professional signature. Adarshh Panndey takes the session one-to-one by video, phone or in person in Rohini, Delhi, in Hindi or English.',
     title: 'Signature Analysis Numerology – Adarshh Panndey',
     description: 'Signature analysis with Adarshh Panndey: how your signature is read, its structure and direction, and optional adjustments that suit your numbers.',
     keywords: ['signature analysis', 'lucky signature numerology', 'signature numerology', 'signature correction'],
@@ -243,6 +256,7 @@ export const offerSeo = {
     ],
   },
   'consult-home-vastu': {
+    answer: 'The Residential Vastu Consultation reviews your home’s entrance, kitchen, bedrooms and directions from your floor plan, using traditional Vaastu principles, and discusses practical changes. It is for homeowners and families. Adarshh Panndey takes it online, or on site across Delhi NCR, in Hindi or English.',
     title: 'Home Vastu Consultant, Delhi NCR – Adarshh Panndey',
     description: 'Residential Vastu consultation with Adarshh Panndey: entrance, kitchen, bedrooms and directions reviewed from your floor plan, online or on site in Delhi NCR.',
     keywords: ['home vastu consultant', 'vastu for home', 'residential vastu consultant Delhi', 'vastu for flat', 'vastu consultant near me', 'numeric vastu'],
@@ -252,6 +266,7 @@ export const offerSeo = {
     ],
   },
   'consult-office-vastu': {
+    answer: 'The Office & Business Vastu Consultation reviews your workplace entrance, seating and department placement from your plan, using traditional Vaastu principles, and discusses practical changes. It is for business owners and office teams. Adarshh Panndey takes it online, or on site across Delhi NCR, in Hindi or English.',
     title: 'Office & Shop Vastu, Delhi NCR – Adarshh Panndey',
     description: 'Office and business Vastu with Adarshh Panndey: entrance, seating and department placement reviewed from your plan, online or on site across Delhi NCR.',
     keywords: ['office vastu consultant', 'vastu for office', 'commercial vastu', 'shop vastu', 'business vastu consultant Delhi'],

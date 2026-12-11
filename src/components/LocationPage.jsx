@@ -50,7 +50,7 @@ export default function LocationPage({location}) {
             <nav className="cd-crumbs is-dark" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/consultations">Consultations</Link> / <span aria-current="page">{location.eyebrow}</span></nav>
             <span className="csd-cat">{location.eyebrow}</span>
             <h1>{location.title} <em>{location.accent}</em></h1>
-            <p className="csd-hero__lede">{location.lede}</p>
+            <p className="csd-hero__lede">{location.lede} {location.ledeMore}</p>
             <ul className="csd-hero__facts">
               <li><MapPin size={16}/>Office in Rohini, Delhi</li>
               <li><Video size={16}/>Video or phone, anywhere</li>

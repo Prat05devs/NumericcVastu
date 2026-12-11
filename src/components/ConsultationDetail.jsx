@@ -55,7 +55,7 @@ export default function ConsultationDetail({offer}) {
             <nav className="cd-crumbs is-dark" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/consultations">Consultations</Link> / <span aria-current="page">{offer.name}</span></nav>
             <span className="csd-cat">{offer.category} consultation</span>
             <h1>{offer.name}</h1>
-            <p className="csd-hero__lede">{offer.summary} {offer.outcome}</p>
+            <p className="csd-hero__lede">{offerSeo[offer.id]?.answer ?? <>{offer.summary} {offer.outcome}</>}</p>
             <ul className="csd-hero__facts">
               <li><Check size={16}/>One-to-one with Adarshh Panndey</li>
               <li><Video size={16}/>{offer.id.endsWith('vastu') ? 'Online or site visit' : 'Video, phone or in person'}</li>

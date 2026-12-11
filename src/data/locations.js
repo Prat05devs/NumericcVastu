@@ -6,6 +6,7 @@
  * Google treats near-identical city pages as doorway spam, so every page needs its own angle, areas and questions.
  * Do not add a city by copying an entry and swapping the name. Never claim an office, staff or client count in a
  * place unless it is true. Add each new string's Hindi to src/i18n/hi.json.
+ * `lede` + `ledeMore` form the 40–60 word answer under the heading (two strings, so each has its own Hindi).
  */
 export const locations = [
   {
@@ -21,6 +22,7 @@ export const locations = [
     title: 'Numerologist in Delhi,',
     accent: 'meet Adarshh Panndey.',
     lede: 'Looking for the best numerologist in Delhi? Adarshh Panndey has given more than 20,000 consultations from his office in Sector 29, Rohini. Meet him there, or speak by video or phone from anywhere in the city.',
+    ledeMore: 'Sessions are in Hindi or English and start from your date of birth and the name you use.',
     heading: ['What Delhi clients', 'come to ask.'],
     paragraphs: [
       'Most people bring one decision: a new job or business, a name for a newborn or a company, a mobile number, a marriage, or a home they are about to buy. Every session starts from your date of birth and the name you use, read through the Lo Shu grid, Vedic numerology and the Chaldean name table.',
@@ -50,6 +52,7 @@ export const locations = [
     title: 'Numerologist in Rohini,',
     accent: 'Sector 29.',
     lede: 'The NumericcVaastu office is in Rohini, North-West Delhi, so people in Rohini and the colonies around it can meet Adarshh Panndey in person rather than on a screen.',
+    ledeMore: 'Visits are by appointment: send a WhatsApp message or call to fix a time. For Vastu, a site visit in and around Rohini is easier to arrange.',
     heading: ['Visiting the', 'Rohini office.'],
     paragraphs: [
       'Visits are by appointment. Send a WhatsApp message or call to fix a time, and bring the full name you use, your date of birth and your current mobile number. If you are coming for Vastu, bring the floor plan.',
@@ -79,6 +82,7 @@ export const locations = [
     title: 'One numerologist for',
     accent: 'all of Delhi NCR.',
     lede: 'One practitioner for the whole region: consult Adarshh Panndey from home by video or phone, meet him at the Rohini office, or book a Vastu visit anywhere in Delhi NCR.',
+    ledeMore: 'Numerology needs only your name, date of birth and mobile number, so an online session works anywhere. Every consultation is one-to-one, in Hindi or English.',
     heading: ['Distance matters less', 'than you think.'],
     paragraphs: [
       'Delhi NCR is spread out, so the format matters as much as the reading. Numerology needs only your name, your date of birth and, if you want it reviewed, your mobile number, so an online session works from Faridabad as well as it does from Rohini.',
@@ -107,6 +111,7 @@ export const locations = [
     title: 'Numerologist for Noida,',
     accent: 'online or in person.',
     lede: 'Adarshh Panndey consults from Rohini, Delhi. Clients in Noida and Greater Noida can choose a video or phone session, meet him at the office, or book a Vastu site visit when a space needs to be seen.',
+    ledeMore: 'For a flat or an office, share the floor plan and photos on WhatsApp to begin.',
     heading: ['New homes, new businesses,', 'new questions.'],
     paragraphs: [
       'Noida’s new apartments, offices and start-ups shape the questions people bring: the direction of a flat’s entrance, a company or brand name, a date to open, or the right mobile number for a growing business.',
@@ -136,6 +141,7 @@ export const locations = [
     title: 'Numerologist for Gurugram,',
     accent: 'around your working day.',
     lede: 'A video or phone session with Adarshh Panndey fits around a Gurugram working day. You can also meet him at the Rohini office in Delhi, or book an office or home Vastu visit.',
+    ledeMore: 'The Career Growth Precision Session and the Business Destiny Mapping Consultation suit questions about timing, jobs and new businesses.',
     heading: ['Decisions about work,', 'and when to make them.'],
     paragraphs: [
       'Questions from professionals and founders often centre on timing: whether to change jobs, when to start a business, which name to register, or whether a mobile number suits the person using it. The Career Growth Precision Session and the Business Destiny Mapping Consultation are built for those questions.',
@@ -164,6 +170,7 @@ export const locations = [
     title: 'A numerologist for',
     accent: 'North India.',
     lede: 'From Lucknow to Chandigarh and Jaipur to Dehradun, consult Delhi-based numerologist Adarshh Panndey by video or phone, in Hindi or English, without travelling.',
+    ledeMore: 'Sessions use the plain language and methods Adarshh explains on YouTube and podcasts: Mulank and Bhagyank, the Lo Shu grid, Vedic numerology and name numerology. Vastu outside Delhi NCR starts online from your floor plan.',
     heading: ['The same plain Hindi', 'you hear on his podcasts.'],
     paragraphs: [
       'Adarshh explains numerology in Hindi on YouTube, Instagram and podcasts such as Podcast Baba. Sessions use the same plain language and the methods he talks about there: Mulank and Bhagyank, the Lo Shu grid, Vedic numerology, name numerology and mobile number compatibility.',
@@ -193,6 +200,7 @@ export const locations = [
     title: 'Online numerology consultation,',
     accent: 'wherever you live.',
     lede: 'Consult Adarshh Panndey by video or phone from India or abroad. Visitors outside India see every fee in US dollars and can pay securely with PayPal.',
+    ledeMore: 'Sessions are in Hindi or English, and the time is agreed with you on WhatsApp. A reading needs only your full name, your date of birth and, for a mobile number reading, the number.',
     heading: ['An Indian perspective,', 'in your time zone.'],
     paragraphs: [
       'NRIs and international clients often want an Indian, Vedic perspective on a name, a baby’s name, a marriage or a career move abroad. Sessions are in Hindi or English, and the time is agreed with you on WhatsApp.',
@@ -223,6 +231,7 @@ export const locations = [
     title: 'Vastu consultant in',
     accent: 'Delhi NCR.',
     lede: 'Adarshh Panndey combines traditional Vaastu with Numeric Vaastu, the study of numbers in directions and spaces. Start online with your floor plan, or book a site visit anywhere in Delhi NCR.',
+    ledeMore: 'A consultation reads the main entrance, kitchen, bedrooms, puja space and seating against the directions, and focuses on practical changes where walls cannot move.',
     heading: ['Your space, read', 'direction by direction.'],
     paragraphs: [
       'A Vastu consultation looks at how a home or workplace is laid out: the main entrance, the kitchen, the bedrooms, the puja space, and where people sit and work, read against the directions. In apartments, where walls cannot easily move, the focus is on practical changes to placement and use.',
