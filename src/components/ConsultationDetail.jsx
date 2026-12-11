@@ -2,7 +2,7 @@
 import LocalizedContent from '../i18n/LocalizedContent';
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowUpRight, CalendarCheck, Check, ClipboardList, CreditCard, Languages, MessageCircleQuestion, Plus, Sparkles, Star, Video} from 'lucide-react';
+import {ArrowUpRight, CalendarCheck, Check, ClipboardList, CreditCard, Languages, MessageCircleQuestion, Plus, Sparkles, Star, Video, Clock, FileText, MessageCircle} from 'lucide-react';
 import {SiteFooter} from './SiteChrome';
 import StickyBuy from './StickyBuy';
 import ReviewCards from './ReviewCards';
@@ -58,8 +58,11 @@ export default function ConsultationDetail({offer}) {
             <p className="csd-hero__lede">{offerSeo[offer.id]?.answer ?? <>{offer.summary} {offer.outcome}</>}</p>
             <ul className="csd-hero__facts">
               <li><Check size={16}/>One-to-one with Adarshh Panndey</li>
-              <li><Video size={16}/>{offer.id.endsWith('vastu') ? 'Online or site visit' : 'Video, phone or in person'}</li>
-              <li><Languages size={16}/>Hindi or English</li>
+              <li><Video size={16}/>{offer.session.format}</li>
+              <li><Languages size={16}/>{offer.session.language}</li>
+              {offer.session.duration && <li><Clock size={16}/>{offer.session.duration}</li>}
+              {offer.session.deliverable && <li><FileText size={16}/>{offer.session.deliverable}</li>}
+              {offer.session.responseTime && <li><MessageCircle size={16}/>{offer.session.responseTime}</li>}
             </ul>
             <div className="csd-hero__buy" id="buy-anchor">
               <div className="cd-price is-dark"><strong><Price offer={offer}/></strong><span>Consultation fee</span></div>
@@ -125,7 +128,7 @@ export default function ConsultationDetail({offer}) {
         </div>
       </section>}
       <StickyBuy name={offer.name} price={<Price offer={offer}/>} href={checkout} label="Book now"/>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml({'@context': 'https://schema.org', '@type': 'Service', name: offer.name, serviceType: offer.id.endsWith('vastu') ? 'Vastu consultation' : 'Numerology consultation', description: `${offer.summary} ${offer.outcome}`, provider: {'@id': ids.business}, areaServed: serviceAreas, url: `${origin}/consultations/${offer.slug}`, offers: offerPrices(offer, `${origin}/checkout?offer=${offer.id}`)})}/>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml({'@context': 'https://schema.org', '@type': 'Service', name: offer.name, serviceType: offer.id.endsWith('vastu') ? 'Vastu consultation' : 'Numerology consultation', description: offerSeo[offer.id]?.answer ?? `${offer.summary} ${offer.outcome}`, provider: {'@id': ids.business}, availableChannel: {'@type': 'ServiceChannel', name: offer.session.format, availableLanguage: ['Hindi', 'English']}, ...(offer.session.deliverable && {serviceOutput: offer.session.deliverable}), areaServed: serviceAreas, url: `${origin}/consultations/${offer.slug}`, offers: offerPrices(offer, `${origin}/checkout?offer=${offer.id}`)})}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbs([['Consultations', '/consultations'], [offer.name, `/consultations/${offer.slug}`]]))}/>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(faqPage(faqs(offer)))}/>
     </main>
