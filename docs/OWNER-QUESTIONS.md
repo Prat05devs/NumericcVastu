@@ -26,7 +26,11 @@ The post was written in the back office, so it lives in the database, not in the
    - Make each "Mulank 1" … "Mulank 9" line a Heading 3, not bold text.
    - Headings appear in the contents box and help search engines.
 7. **Tags.** Add 3–5 tags, for example Mulank, manifestation, life purpose, numerology remedies.
-8. **Cover image.**
+8. **A different angle from the 2027 post.**
+   - "The 2027 numerology blueprint" covers what 2027 holds for each Mulank.
+   - Keep this post on what does not change from year to year: each Mulank's nature, how to set and pursue goals, and life purpose.
+   - Cut the 2027 predictions from it. Both posts are in the Predictions category, so each now links to the other under "Related reading".
+9. **Cover image.**
    - Keep a copy of the cover image on your computer.
    - Images uploaded in the back office are stored on the API server's disk, and a redeploy can remove them. If the cover disappears, upload it again.
 

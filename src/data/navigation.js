@@ -143,5 +143,6 @@ for (const group of navigationGroups) {
   if (!index.has(group.footer.href)) index.set(group.footer.href, {...group.footer, group: group.id, category: group.label});
 }
 for (const location of locations) index.set(`/${location.slug}`, {label: location.eyebrow, href: `/${location.slug}`, description: location.card, group: 'consultations', category: 'Consultations', icon: 'compass'});
-for (const post of posts) index.set(`/blog/${post.slug}`, {label: post.title, href: `/blog/${post.slug}`, description: post.description, group: 'media', category: 'Watch & read', icon: 'book'});
+// A post shows its own category everywhere (search, /blog, the post itself), even when a menu also links to it.
+for (const post of posts) index.set(`/blog/${post.slug}`, {...index.get(`/blog/${post.slug}`), label: post.title, href: `/blog/${post.slug}`, description: post.description, group: 'media', category: post.category, icon: index.get(`/blog/${post.slug}`)?.icon ?? 'book'});
 export const navigationPages = [...index.values()];

@@ -25,7 +25,7 @@ export const numerology2027 = {
   slug: '2027-numerology-predictions-mulank-1-to-9',
   date: '2026-11-19',
   category: 'Predictions',
-  cover: {title: '2027 Numerology Blueprint', subtitle: 'Predictions for Mulank 1 to 9', image: '/images/gallery/media-podcast-portrait.webp'},
+  cover: {title: 'The 2027 Numerology Blueprint', subtitle: 'Predictions for Mulank 1 to 9', image: '/images/gallery/media-podcast-portrait.webp', alt: 'Adarshh Panndey seated at a podcast microphone, looking at the camera'},
   title: 'The 2027 numerology blueprint: predictions for Mulank 1 to 9',
   seoTitle: '2027 Numerology Predictions for Mulank 1 to 9 | Adarshh Panndey',
   description: 'What 2027, a Master Number 11 year ruled by the Moon, holds for each Mulank from 1 to 9: career, money, marriage and remedies, from Adarshh Panndey’s podcast.',

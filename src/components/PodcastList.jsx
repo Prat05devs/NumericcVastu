@@ -5,8 +5,8 @@ import {useState} from 'react';
 import {ArrowUpRight, CalendarDays, Clock, Eye} from 'lucide-react';
 import YouTubeInline from './YouTubeInline';
 import {formatCount} from '../lib/formatCount';
+import {formatDate} from '../lib/formatDate';
 
-const formatDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
 
 /** Filterable podcast episodes, each playable in place with what Adarshh discussed. */
 export default function PodcastList({episodes, topics}) {

@@ -30,7 +30,7 @@
 .loc-story .hv-link{margin-top:24px}
 .loc-areas{background:var(--lavender);border:1px solid var(--line);border-radius:22px;padding:28px}
 .loc-areas h3{font-size:19px;font-weight:800;color:var(--purple-deep);margin-bottom:16px}
-.loc-areas ul,.loc-places ul,.contact-places ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.loc-areas ul,.loc-places ul,.contact-places ul,.blog-related ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .loc-areas li{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;color:var(--purple-deep)}
 .loc-fees{margin-top:40px;overflow-x:auto}
 .loc-fees h3{font-size:22px;font-weight:800;color:var(--purple-deep);margin-bottom:14px}
@@ -47,8 +47,8 @@
 .loc-contact a{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--purple)}
 .loc-places{padding-bottom:24px}
 .loc-places h2{font-size:clamp(28px,3vw,38px);margin-bottom:18px}
-.loc-places a,.contact-places a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:14.5px;color:var(--purple);background:#fff;transition:border-color .2s,background .2s}
-.loc-places a:hover,.contact-places a:hover{border-color:var(--gold);background:var(--cream)}
+.loc-places a,.contact-places a,.blog-related a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line);border-radius:999px;font-weight:700;font-size:14.5px;color:var(--purple);background:#fff;transition:border-color .2s,background .2s}
+.loc-places a:hover,.contact-places a:hover,.blog-related a:hover{border-color:var(--gold);background:var(--cream)}
 .loc-places svg{color:var(--gold-text)}
 
 .loc .inner-cta h2{color:#fff}
@@ -77,8 +77,8 @@
 .about-facts dd a{color:var(--wine);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 /* Contact: local pages */
-.contact-places{margin:44px 0 0}
-.contact-places h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:18px}
+.contact-places,.blog-related{margin:44px 0 0}
+.contact-places h2,.blog-related h2{font-size:clamp(30px,3.4vw,42px);margin-bottom:18px}
 
 @media (min-width:901px){.footer-top{grid-template-columns:1.5fr 1fr 1fr 1fr}}
 @media (max-width:1100px){

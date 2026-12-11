@@ -35,6 +35,7 @@ import {crop} from './lib/crop';
 import GoogleBusinessCard from './components/GoogleBusinessCard';
 import {locations} from './data/locations';
 import {store} from './data/shop';
+import {formatDate} from './lib/formatDate';
 
 const featuredConsultations = [
   ['consult-blueprint', Sparkles], ['consult-career', Briefcase], ['consult-relationship', HeartHandshake],
@@ -53,7 +54,6 @@ const steps = [
   ['Meet Adarshh', 'A one-to-one conversation about your question and the patterns in your numbers.'],
 ];
 
-const formatShortDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
 
 function SectionHead({eyebrow, title, accent, text, id, children, center = false}) {
   return <LocalizedContent><div className={center ? 'hv-head is-center' : 'hv-head'}>
@@ -181,7 +181,7 @@ export default async function HomePage() {
             <Link href={`/predictions#${p.id}`}>
               <span className="hv-preds__badge"><Check size={14}/> Came true · {p.area}</span>
               <strong>{p.title}</strong>
-              <span className="hv-preds__when">Said {formatShortDate(p.date)} · happened {formatShortDate(p.outcome.date)}</span>
+              <span className="hv-preds__when">Said {formatDate(p.date)} · happened {formatDate(p.outcome.date)}</span>
             </Link>
           </li>)}
         </ul>

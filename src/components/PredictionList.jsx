@@ -4,8 +4,8 @@ import LocalizedContent from '../i18n/LocalizedContent';
 import {useEffect, useState} from 'react';
 import {ArrowUpRight, Check, Hourglass} from 'lucide-react';
 import YouTubeInline from './YouTubeInline';
+import {formatDate} from '../lib/formatDate';
 
-const formatDate = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'});
 const daysBetween = (a, b) => Math.round((new Date(`${b}T00:00:00`) - new Date(`${a}T00:00:00`)) / 86400000);
 const gap = (days) => (days < 45 ? `${days} days later` : days < 365 ? `${Math.round(days / 30)} months later` : `${(days / 365).toFixed(1)} years later`);
 
