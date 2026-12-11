@@ -489,7 +489,7 @@ a.hv-video__platform:hover{background:var(--gold)}
 .nv-calc-method li{counter-increment:step;position:relative;padding-left:52px;font-size:17px;line-height:1.7;color:var(--muted)}
 .nv-calc-method li:before{content:counter(step);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--purple);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
 .nv-calc-method li b{color:var(--purple-deep)}
-.nv-calc-note{margin-top:32px;max-width:880px;padding:18px 22px;border-left:3px solid var(--gold);background:var(--cream);border-radius:0 14px 14px 0}
+.nv-calc-note{margin-top:32px;max-width:880px;padding:18px 22px;border-left:3px solid var(--gold);background:var(--cream);border-radius:0 14px 14px 0}.nv-calc-faq{margin:56px 0 0;max-width:880px}.nv-calc-faq h2{margin-bottom:18px}
 .nv-calc-note a{color:var(--purple);font-weight:700;display:inline-flex;align-items:center;gap:4px}
 @media(max-width:1080px){.hv-loshu{grid-template-columns:1fr;padding:32px}.hv-loshu__gridwrap{order:-1}}
 @media(max-width:800px){.nv-report__pair,.nv-planes,.nv-numbers,.nv-report__split{grid-template-columns:1fr}.nv-report__split{gap:28px}.nv-report__block{padding:24px 20px}}

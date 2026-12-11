@@ -6,10 +6,16 @@ import LocalizedContent from '../i18n/LocalizedContent';
 import Breadcrumbs from './Breadcrumbs';
 import {SiteFooter} from './SiteChrome';
 import LoShuCalculator from './home/LoShuCalculator';
+import {calculatorFaqs} from '../data/seo';
+import {faqPage, ids} from '../lib/schema';
+import {siteUrl, jsonLdHtml} from '../lib/site';
 
 /** Separate free journeys share only their input/calculation engine and combined report. */
 export default function NumerologyToolPage({system}) {
   const vedic=system==='vedic';
+  const faqs=calculatorFaqs[vedic?'vedic':'loshu'];
+  const path=vedic?'/vedic-numerology-calculator':'/numerology-calculator';
+  const app={'@context':'https://schema.org','@type':'WebApplication',name:vedic?'Free Vedic numerology calculator':'Free Lo Shu grid calculator',url:`${siteUrl}${path}`,applicationCategory:'LifestyleApplication',operatingSystem:'Any',browserRequirements:'Requires JavaScript',isAccessibleForFree:true,inLanguage:['en','hi'],offers:{'@type':'Offer',price:0,priceCurrency:'INR'},provider:{'@id':ids.business},author:{'@id':ids.person}};
   return <LocalizedContent><>
     <main id="main" className="hv nv-calc-page">
       <section className="hv-section hv-cream"><div className="hv-wrap">
@@ -40,8 +46,11 @@ export default function NumerologyToolPage({system}) {
           <li><b>Personal year.</b> Your birth day + birth month + the year in question, reduced to one digit.</li>
         </ol>
         {vedic && <p className="nv-calc-note">Vedic grid reference: <a href="https://www.adityavastu.co.in/tools/vedic-numerology-calculator" target="_blank" rel="noopener noreferrer">Published Vedic calculator method</a>. This provisional convention uses the short birth year; Adarshh can review the method.</p>}
+        <section className="faq-page nv-calc-faq" aria-labelledby="calc-faq"><h2 id="calc-faq">Common <em>questions.</em></h2>{faqs.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>
         <p className="nv-calc-note">These are traditional interpretive practices for reflection. For a personal review, <Link href="/consultations/personal-numerology-blueprint">book a personal session with Adarshh <ArrowUpRight size={15}/></Link>.</p>
       </section>
     </main><SiteFooter/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(app)}/>
+    <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(faqPage(faqs))}/>
   </></LocalizedContent>;
 }

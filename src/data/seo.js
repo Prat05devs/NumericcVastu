@@ -138,6 +138,26 @@ export const pageSeo = {
 };
 
 /** One record per offer: what people search for that this consultation or course answers, and its own questions. */
+/** Questions under each free calculator (visible on the page and in its FAQPage data). Answers restate the page's own method. */
+export const calculatorFaqs = {
+  loshu: [
+    ['What is a Lo Shu grid?', 'The Lo Shu grid is a three-by-three square of the digits 1 to 9, arranged 4-9-2 / 3-5-7 / 8-1-6. In numerology the digits of your date of birth are placed in it, and the repeated and missing numbers are read as a pattern.'],
+    ['How do I calculate my Mulank and Bhagyank?', 'Your Mulank (driver number) is your birth day reduced to one digit: born on the 23rd, 2 + 3 = 5. Your Bhagyank (destiny number) adds every digit of the full date: 23-05-1990 gives 29, then 11, then 2.'],
+    ['Why is my Mulank sometimes added to the grid?', 'When your birth day has two digits (11 to 31, except 20 and 30), the Mulank is added to the grid, because it is not already among the digits of the date. The Bhagyank is always added.'],
+    ['How is the Kua number calculated?', 'Add the last two digits of the birth year and reduce to one digit. Born before 2000, men take 10 minus that number and women add 5; born in 2000 or later, men take 9 minus it and women add 6. A result of 5 becomes 2 for men and 8 for women.'],
+    ['What are planes and the Raj Yog?', 'Each row, column and diagonal of the grid is read as a plane. A plane is active when all three of its numbers are present. 4-5-6 is the Golden (Raj) Yog and 2-5-8 the Silver (Rajat) Yog.'],
+    ['Is the Lo Shu calculator free?', 'Yes. The grid, Kua number, planes, yogs, name number and phone compatibility are free. The complete PDF report with Lo Shu and Vedic readings, remedies and your Maha Dasha is optional and paid; its price is shown above the calculator.'],
+  ],
+  vedic: [
+    ['What is a Vedic numerology kundli?', 'It is a three-by-three chart of planetary numbers in the order 3-1-9 / 6-7-5 / 2-8-4, filled from your date of birth. It is a numerology chart, not an astronomical birth chart.'],
+    ['Which digits go into the Vedic grid?', 'The day, the month and the last two digits of the birth year, plus your Bhagyank and, when eligible, your Mulank. The century and the Kua number are left out.'],
+    ['How is the Vedic grid different from the Lo Shu grid?', 'The Lo Shu grid places every non-zero digit of the full date in a 4-9-2 / 3-5-7 / 8-1-6 square and can add a Kua number. The Vedic grid uses the short year, arranges the numbers in planetary order and leaves out the century and Kua.'],
+    ['How are my name number and phone compatibility worked out?', 'Your name number comes from the Chaldean letter table. Your national phone digits are totalled and compared with your Mulank and Bhagyank using a friend and enemy chart. Neither number is added to the grid.'],
+    ['What is my personal year number?', 'Add your birth day, your birth month and the year in question, then reduce the total to one digit.'],
+    ['Is the Vedic calculator free?', 'Yes. The Vedic kundli, planetary number readings, name number and phone compatibility are free. The complete PDF report with Lo Shu and Vedic readings, remedies and your Maha Dasha is optional and paid; its price is shown above the calculator.'],
+  ],
+};
+
 export const offerSeo = {
   'course-launchpad': {
     answer: 'The Numerology Career Launchpad is the beginner course, the first of three NumericcVaastu courses taught by Adarshh Panndey. In 45 lessons with weekly live practice you learn driver, conductor and Kua numbers, the Lo Shu grid, name correction and remedies, then a 5-step client analysis. No prior knowledge is needed, and it ends with a Level 1 certificate ceremony.',
