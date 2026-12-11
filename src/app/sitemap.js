@@ -4,7 +4,7 @@ import {locations} from '../data/locations';
 import {siteUrl} from '../lib/site';
 
 /** Date of the last substantial site-wide content update. Change it when page content changes, not on every deploy. */
-const UPDATED='2026-11-02';
+const UPDATED='2026-12-11';
 const portraits=['/images/gallery/media-podcast-studio.webp','/images/gallery/portrait-standing.webp','/images/adarshh/adarshh-pandey-with-book.webp'].map(src=>`${siteUrl}${src}`);
 
 export default async function sitemap(){
@@ -30,6 +30,8 @@ export default async function sitemap(){
     entry('/gallery',0.6),
     entry('/faq',0.7),
     entry('/blog',0.6),
+    // Each post's own date: back-office posts carry their last edit, code posts their `updated` (or publish) date.
+    // Renamed posts appear under their new address only; the old one redirects (lib/journal.js).
     ...posts.map(x=>entry(`/blog/${x.slug}`,0.6,{lastModified:x.updated||x.date})),
     entry('/sitemap',0.3),
   ];
