@@ -34,6 +34,8 @@ const googleBusiness = {
 
 export const contact = {
   legalName: 'NumericcVaastu Training and Consultancy LLP',
+  /** First year of the copyright notice (the footer has always said 2020). The founding year is in docs/OWNER-QUESTIONS.md. */
+  copyrightSince: 2020,
   email: offerCatalog.contactEmail,
   phone: '+91 98701 97315',
   phoneHref: 'tel:+919870197315',

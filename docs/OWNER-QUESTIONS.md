@@ -39,3 +39,4 @@ The post was written in the back office, so it lives in the database, not in the
 | # | Question | Where it is used | Your answer |
 |---|---|---|---|
 | B1 | Do you hold a doctorate? If not, "Dr." stays off the site. | Journal post above | |
+| B2 | In what year was NumericcVaastu founded? The footer now reads "© 2020–2026" because it already said 2020. If you started in another year, give the year. Once confirmed, it can also go in the business's structured data (`foundingDate`). | Footer, Google structured data | |
