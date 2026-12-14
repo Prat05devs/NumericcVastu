@@ -9,7 +9,7 @@ import {REPORT_CHAPTERS, REPORT_PARTS} from '../../components/report/ReportDocum
 import {reportOffer} from '../../data/offers';
 import {pageMetadata, reportAnswer, reportFaqs} from '../../data/seo';
 import {faqPage, ids} from '../../lib/schema';
-import {siteUrl, jsonLdHtml} from '../../lib/site';
+import {absoluteUrl, siteUrl, jsonLdHtml} from '../../lib/site';
 
 export const metadata = pageMetadata('/numerology-report');
 
@@ -25,7 +25,7 @@ const tools = [
 
 export default function NumerologyReportPage() {
   const product = {
-    '@context': 'https://schema.org', '@type': 'Product', name: reportOffer.name, description: reportAnswer, url: `${siteUrl}/numerology-report`,
+    '@context': 'https://schema.org', '@type': 'Product', name: reportOffer.name, description: reportAnswer, url: `${siteUrl}/numerology-report`, image: absoluteUrl(reportOffer.image),
     brand: {'@id': ids.business}, category: 'Numerology report (PDF)',
     offers: [['INR', reportOffer.pricePaise], ['USD', reportOffer.priceUsdCents]].map(([priceCurrency, minor]) => ({'@type': 'Offer', price: minor / 100, priceCurrency, availability: 'https://schema.org/InStock', url: `${siteUrl}/numerology-report#order`})),
   };
