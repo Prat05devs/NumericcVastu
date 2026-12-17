@@ -146,8 +146,8 @@ route(r, {method: 'get', path: '/site/sale', access: 'PUBLIC', tag: 'Content', s
   res.setHeader('Cache-Control', 'public, max-age=30');
   send(res, sales.map((c) => {
     const rule = c.ruleJson as SaleRule;
-    const theme = (c.themeJson ?? {}) as {bannerText?: string; showCountdown?: boolean};
-    return {name: c.name, endsAt: c.endsAt, startsAt: c.startsAt, priority: c.priority, rule: {type: rule.type, percentBp: rule.percentBp ?? null, amountPaise: rule.amountPaise ?? null, maxDiscountPaise: rule.maxDiscountPaise ?? null, minOrderPaise: rule.minOrderPaise ?? null, families: (rule.appliesTo?.families ?? []).map((f) => f.toUpperCase())}, bannerText: theme.bannerText ?? '', showCountdown: Boolean(theme.showCountdown)};
+    const theme = (c.themeJson ?? {}) as {bannerText?: string; showCountdown?: boolean; decoration?: string};
+    return {name: c.name, endsAt: c.endsAt, startsAt: c.startsAt, priority: c.priority, rule: {type: rule.type, percentBp: rule.percentBp ?? null, amountPaise: rule.amountPaise ?? null, maxDiscountPaise: rule.maxDiscountPaise ?? null, minOrderPaise: rule.minOrderPaise ?? null, families: (rule.appliesTo?.families ?? []).map((f) => f.toUpperCase())}, bannerText: theme.bannerText ?? '', showCountdown: Boolean(theme.showCountdown), decoration: theme.decoration ?? 'none'};
   }));
 });
 

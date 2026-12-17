@@ -31,7 +31,8 @@ const listJoin = (parts) => (parts.length > 1 ? `${parts.slice(0, -1).join(', ')
 function SaleStrip({sale, now}) {
   const r = sale.rule || {};
   // Fixed-amount sales apply to rupee payments only, so they are announced as such.
-  const off = r.type === 'PERCENT' ? `${r.percentBp / 100}% off` : `₹${Number(r.amountPaise || 0) / 100} off (payments in India)`;
+  // With a maximum discount, the costliest offers get less than the headline percentage, so it reads "up to".
+  const off = r.type === 'PERCENT' ? `${r.maxDiscountPaise ? 'up to ' : ''}${r.percentBp / 100}% off` : `₹${Number(r.amountPaise || 0) / 100} off (payments in India)`;
   const fam = r.families || [];
   const web = fam.length ? fam.filter((f) => WEBSITE_KINDS[f]).map((f) => WEBSITE_KINDS[f]) : [WEBSITE_KINDS.COURSE, WEBSITE_KINDS.CONSULTATION];
   // The crystal shop is being renovated; its line returns when NEXT_PUBLIC_CRYSTAL_SHOP_OPEN=true.

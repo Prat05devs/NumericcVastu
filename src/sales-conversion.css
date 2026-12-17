@@ -26,3 +26,10 @@
 @media (prefers-reduced-motion: reduce) {
   .offer-announcement__signal { animation: none; }
 }
+
+/* Festive decoration chosen for a running sale (FestiveDecoration.jsx): light snowfall over the page. */
+.festive-snow{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;contain:strict}
+.festive-snow span{position:absolute;top:-24px;color:#7fa3d6;text-shadow:0 0 4px #fff,0 0 8px rgba(255,255,255,.8);animation:festive-fall linear infinite;will-change:transform}
+@keyframes festive-fall{from{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(var(--drift),52vh,0) rotate(180deg)}to{transform:translate3d(0,calc(100vh + 48px),0) rotate(360deg)}}
+@media (max-width:720px){.festive-snow span:nth-child(2n){display:none}}
+@media (prefers-reduced-motion:reduce){.festive-snow{display:none}}

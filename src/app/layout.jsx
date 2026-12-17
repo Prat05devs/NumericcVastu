@@ -19,6 +19,7 @@ import '../i18n/locale.css';
 import { ViewTransition } from 'react';
 import { SiteHeader } from '../components/SiteChrome';
 import Ambient from '../components/Ambient';
+import FestiveDecoration from '../components/FestiveDecoration';
 import SiteGuide from '../components/SiteGuide';
 import AgentTools from '../components/AgentTools';
 import CurrencyPreview from '../components/CurrencyPreview';
@@ -61,5 +62,5 @@ export const viewport = { themeColor: '#4A1F7A' };
 export default async function RootLayout({ children }) {
   // Running sales (back office → Sales & festive themes) reach every price and the top strip; refreshed each minute.
   const sales = await getWebsiteSales();
-  return <html lang="en" className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:currencyScript}}/><link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/></head><body><LocaleProvider><SaleProvider sales={sales}><SiteHeader/><ViewTransition default="nv-page">{children}</ViewTransition><Ambient/><SiteGuide/><AgentTools/><CurrencyPreview/><OfferToast/><VisitTracker/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteGraph())}/></SaleProvider></LocaleProvider></body></html>;
+  return <html lang="en" className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:currencyScript}}/><link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/></head><body><LocaleProvider><SaleProvider sales={sales}><SiteHeader/><ViewTransition default="nv-page">{children}</ViewTransition><Ambient/><SiteGuide/><AgentTools/><CurrencyPreview/><OfferToast/><FestiveDecoration/><VisitTracker/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteGraph())}/></SaleProvider></LocaleProvider></body></html>;
 }

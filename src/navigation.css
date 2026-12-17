@@ -243,3 +243,40 @@ a.sale-strip__item:hover { color: var(--gold); }
 html.vb-focus .ot,html.vb-focus .ot-tab{opacity:0;pointer-events:none;transition:opacity .3s}
 @media (max-width:620px){.ot{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:14px 14px 12px}.ot-title{font-size:16px}.ot-price{font-size:19px}.ot-tab{left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:9px 14px}}
 @media (prefers-reduced-motion:reduce){.ot,.ot-tag{animation:none}}
+
+/* Festive sale pop-up (OfferToast.jsx → FestivePopup), shown when a running sale's decoration is festive. */
+.fx{padding:0;border:0;background:transparent;max-width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:visible;color:#fff;font-family:var(--font-manrope),sans-serif}
+.fx::backdrop{background:rgba(28,12,30,.62);backdrop-filter:blur(3px)}
+.fx[open]{animation:fx-in .45s cubic-bezier(.22,.8,.24,1)}
+@keyframes fx-in{from{opacity:0;transform:translateY(18px) scale(.95)}}
+.fx-card{position:relative;display:grid;justify-items:center;text-align:center;gap:12px;padding:44px 26px 22px;border-radius:26px;overflow:auto;max-height:calc(100dvh - 28px);background:radial-gradient(120% 80% at 50% 0%,#c8283c 0%,#9e1528 55%,#7a0f21 100%);box-shadow:0 0 0 6px #fff,0 0 0 12px #c8283c,0 30px 70px -20px rgba(0,0,0,.6);border:6px solid transparent;border-image:repeating-linear-gradient(45deg,#fff 0 10px,#d42a3f 10px 20px) 6}
+.fx-lights{position:absolute;inset:12px 46px auto 18px;display:flex;justify-content:space-between}
+.fx-lights i{width:9px;height:14px;border-radius:50% 50% 45% 45%;background:#ffd36b;box-shadow:0 0 10px 2px currentColor;color:#ffd36b;animation:fx-twinkle 1.6s ease-in-out infinite alternate}
+.fx-lights i:nth-child(3n+2){background:#7fc6ff;color:#7fc6ff;animation-delay:.4s}
+.fx-lights i:nth-child(3n){background:#ff9fb7;color:#ff9fb7;animation-delay:.8s}
+@keyframes fx-twinkle{to{opacity:.35;box-shadow:none}}
+.fx-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.fx-x:hover,.fx-x:focus-visible{background:rgba(0,0,0,.45)}
+.fx-badge{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#fff8ea;color:#c8283c;font-size:30px;box-shadow:0 0 0 4px #e9b949}
+.fx-tag{padding:6px 14px;border-radius:999px;background:#1f6b47;font-size:11.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase}
+.fx-title{margin:0;font-family:var(--font-cormorant),serif;font-size:clamp(30px,7vw,40px);line-height:1.05;font-weight:700;color:#fff}
+.fx-deal{display:flex;align-items:center;justify-content:center;gap:14px;width:100%;padding:14px 16px;border:2px dashed #e9b949;border-radius:16px;background:rgba(80,0,14,.35)}
+.fx-amount{font-size:46px;line-height:1;font-weight:800;color:#ffd36b;white-space:nowrap}
+.fx-amount small{font-size:.55em}
+.fx-amount .fx-upto{display:block;font-size:.3em;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.fx-amount span{font-size:.7em}
+.fx-on{display:grid;gap:3px;text-align:left;font-weight:800;font-size:14px;line-height:1.3}
+.fx-on small{font-weight:600;font-size:12px;opacity:.85}
+.fx-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.fx-chips a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#fff8ea;color:#9e1528;font-weight:800;font-size:13.5px;text-decoration:none;box-shadow:0 0 0 2px #e9b949}
+.fx-chips a:hover,.fx-chips a:focus-visible{background:#fff}
+.fx-chips .nv-price-was{color:#8a6f6f;font-weight:600}
+.fx-chips .nv-price-sale{color:#1f6b47}
+.fx-foot{display:grid;gap:9px;width:calc(100% + 52px);margin:6px -26px -22px;padding:18px 26px 20px;background:#fff8ea;color:#3d1236;border-radius:0 0 20px 20px}
+.fx-ends{font-size:14px}
+.fx-cta{display:block;padding:15px;border-radius:999px;background:#1f6b47;color:#fff;font-weight:800;font-size:15px;letter-spacing:.4px;text-transform:uppercase;text-decoration:none;box-shadow:0 0 0 3px #e9b949}
+.fx-cta:hover,.fx-cta:focus-visible{background:#185a3b}
+.fx-alt{color:#9e1528;font-weight:800;text-decoration:none}
+.fx-no{border:0;background:none;color:#6b5a68;text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+@media (max-width:420px){.fx-deal{flex-direction:column;gap:8px}.fx-on{text-align:center}.fx-amount{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.fx[open]{animation:none}.fx-lights i{animation:none}}

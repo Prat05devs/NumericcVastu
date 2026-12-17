@@ -91,12 +91,13 @@ export const reportOffer: Offer = {
   summary:'Your personal PDF report: Lo Shu and Vedic grids, name and phone numbers, missing numbers with remedies, six years ahead and an action plan.',
   audience:'Anyone who has tried the free calculator',outcome:'A 19-chapter PDF in English or Hindi, ready the moment the payment is confirmed.',
   inclusions:['19-chapter PDF report','English and Hindi','Clickable contents','Missing numbers with remedies'],
-  pricePaise:49900,priceUsdCents:1000,priceVerified:true,checkoutEnabled:true,active:true,
+  pricePaise:69900,priceUsdCents:1000,priceVerified:true,checkoutEnabled:true,active:true,
   // Google's merchant listings need a product image. The site's share photo until there is a picture of the report itself.
   image:'/images/share/adarshh-panndey-numericcvaastu.jpg',
-  // Deepawali presentation chosen by the client on 7 November 2026: ₹699 shown struck out, ₹399 as the Deepawali special, until 10 Nov 11:59 PM IST.
-  wasPaise:69900,wasUsdCents:1600,promoLabel:'Deepawali special',promoUntil:'2026-11-10T18:29:59Z',
-  source:'₹499 set by the client, 11 December 2026 (was ₹399 from 4 November 2026); US price kept at $10 for now at the client’s request',
+  // Christmas & New Year presentation chosen by the client on 17 December 2026: ₹999 shown struck out, ₹699 as the price,
+  // until 10 Jan 2027 11:59 PM IST (the end of the Christmas & New Year sale, which does not discount the report).
+  wasPaise:99900,wasUsdCents:1600,promoLabel:'Christmas & New Year special',promoUntil:'2027-01-10T18:29:59Z',
+  source:'₹699 set by the client, 17 December 2026 (₹499 from 11 December, ₹399 from 4 November 2026); US price kept at $10 for now at the client’s request',
 };
 
 export const courses = offerCatalog.offers.filter((offer) => offer.kind === 'course' && offer.active);
