@@ -7,6 +7,7 @@ import Link from 'next/link';
 import {ArrowLeft, ArrowRight, Check, CreditCard, Lock, Pencil, ShieldCheck} from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 import {whatsappUrl} from '../lib/whatsapp';
+import {track} from '../lib/analytics';
 
 const stepsFor = (kind) => ['Your details', kind === 'course' ? 'Enrolment details' : 'Reading details', 'Review & pay'];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -63,6 +64,10 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
   }, [storeKey]);
   // Save only after the draft has been restored, so the empty first render never overwrites it.
   useEffect(() => { if (ready) try { sessionStorage.setItem(storeKey, JSON.stringify(values)); } catch {} }, [values, ready, storeKey]);
+  // Visitor counts: which booking was started, and how far the visitor got (lib/analytics.js).
+  const funnel = offer.kind === 'course' ? 'course' : 'consultation';
+  const item = offer.href.split('/').pop();
+  useEffect(() => { track(funnel, ['checkout', 'details', 'review'][step], item); }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
   // On step changes (not the first load), bring the new step into view and give it keyboard focus.
   const shownStep = useRef(0);
   useEffect(() => {
@@ -103,6 +108,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
   };
 
   function done({paymentId, orderId, verified}) {
+    track(funnel, 'paid', item);
     try { sessionStorage.setItem('nv-last-booking', JSON.stringify({offer: offer.name, kind: offer.kind, price: coupon?.total || offer.priceLabel, paymentId, orderId, verified, message: summaryText(paymentId)})); sessionStorage.removeItem(storeKey); } catch {}
     window.location.href = `/checkout/success?status=${verified ? 'paid' : 'check'}`;
   }
@@ -127,6 +133,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
           const res = await fetch('/api/paypal/order', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({offerId: offer.id})});
           const order = await res.json();
           if (!res.ok) { setStatus({state: 'error', message: order.error || 'Could not start the payment.'}); throw new Error(order.error); }
+          track(funnel, 'pay', item);
           return order.orderId;
         },
         onApprove: async ({orderID}) => {
@@ -165,6 +172,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
       });
       rzp.on('payment.failed', (e) => setStatus({state: 'error', message: `Payment failed: ${e.error?.description || 'please try again or use another method.'} No money was taken for a failed payment.`}));
       rzp.open();
+      track(funnel, 'pay', item);
       setStatus({state: 'idle', message: ''});
     } catch (e) {
       setStatus({state: 'error', message: e.message});
@@ -204,7 +212,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
       {razorpay.enabled && <button type="button" className={paypal?.enabled ? 'hv-button co-pay' : 'hv-button hv-button--gold co-pay'} onClick={pay} disabled={status.state === 'busy'}><Lock size={18}/> {status.state === 'busy' ? 'Please wait…' : usd ? `Pay ${payLabel} by card` : `Pay ${payLabel} securely`}</button>}
       {!razorpay.enabled && !paypal?.enabled && <div className="co-offline">
           <p><b>{usd ? 'Online payment in US dollars is being set up.' : razorpay.reason}</b> Send this booking to Adarshh on WhatsApp and the team will confirm your slot and share a payment link.</p>
-          <a className="hv-button hv-button--whatsapp co-pay" href={agreed ? whatsappUrl(whatsapp, summaryText()) : undefined} onClick={(e) => { if (!agreed) { e.preventDefault(); setStatus({state: 'error', message: 'Please accept the terms to continue.'}); } }} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={20}/> Confirm booking on WhatsApp</a>
+          <a className="hv-button hv-button--whatsapp co-pay" href={agreed ? whatsappUrl(whatsapp, summaryText()) : undefined} onClick={(e) => { if (!agreed) { e.preventDefault(); setStatus({state: 'error', message: 'Please accept the terms to continue.'}); } else track(funnel, 'whatsapp', item); }} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={20}/> Confirm booking on WhatsApp</a>
         </div>}
       {razorpay.mode === 'test' && razorpay.enabled && <p className="co-test">Test mode: use Razorpay test card 4111 1111 1111 1111{usd ? '' : ' or UPI ID success@razorpay'}. No real money is charged.</p>}
       {paypal?.mode === 'test' && paypal.enabled && <p className="co-test">PayPal sandbox: sign in with a sandbox buyer account from developer.paypal.com. No real money is charged.</p>}

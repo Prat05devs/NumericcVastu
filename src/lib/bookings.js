@@ -6,7 +6,7 @@ import 'server-only';
  * the working list. It never blocks or fails a payment: errors are logged and the webhook repeats the update.
  * Needs SITE_BOOKINGS_SECRET (the same value as the API app's) and optionally COMMERCE_API_URL.
  */
-const apiUrl = () => (process.env.COMMERCE_API_URL || 'https://api.numericcvaastu.com').replace(/\/+$/, '');
+export const apiUrl = () => (process.env.COMMERCE_API_URL || 'https://api.numericcvaastu.com').replace(/\/+$/, '');
 
 export async function recordBooking(booking) {
   const secret = process.env.SITE_BOOKINGS_SECRET;

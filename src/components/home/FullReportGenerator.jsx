@@ -10,6 +10,7 @@ import ReportRecovery from '../ReportRecovery';
 import CouponBox from '../CouponBox';
 import {reportOffer} from '../../data/offers';
 import {money} from '../../lib/saleMath';
+import {track} from '../../lib/analytics';
 import {reportStyles} from '../../lib/reportStyles';
 import {useCurrency} from '../../lib/useCurrency';
 import {partnerDobProblem} from '../../lib/report/access-rules';
@@ -67,6 +68,8 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
   const inputs = {dob: `${chart.year}-${String(chart.month).padStart(2, '0')}-${String(chart.day).padStart(2, '0')}`, gender: gender || '', name, phone, partnerDob, relationshipStatus};
   const key = keyFor(inputs);
   useEffect(() => { setPass(savedPasses()[key] || null); }, [key]);
+  // Visitor counts: this box appears once the visitor's details are in.
+  useEffect(() => { track('report', 'details'); }, []);
 
   // Visitors abroad: PayPal buttons (and Razorpay in dollars only once it is enabled for international cards).
   const [abroad, setAbroad] = useState(null);
@@ -98,6 +101,7 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
           const order = await res.json();
           if (!res.ok) { setStatus({state: 'error', message: order.error || 'Could not start the payment.'}); throw new Error(order.error); }
           binding = order.binding;
+          track('report', 'pay');
           return order.orderId;
         },
         onApprove: async ({orderID}) => {
@@ -106,7 +110,7 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
           const check = await fetch('/api/report/paypal/capture', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({orderId: orderID, binding, inputs: v.inputs, email: v.email, whatsapp: v.whatsapp, updates: v.updates})}).then((r) => r.json()).catch(() => ({}));
           if (!check.pass) { setStatus({state: 'error', message: check.error || `We could not confirm the payment. Contact us with PayPal order ${orderID} and we will send your report.`}); return; }
           const value = {pass: check.pass, paymentId: check.paymentId};
-          savePass(keyFor(v.inputs), value); setPass(value);
+          savePass(keyFor(v.inputs), value); setPass(value); track('report', 'paid');
           setStatus({state: 'done', message: 'Payment received. Your report is ready: open it below in English or Hindi.'});
         },
         onCancel: () => setStatus({state: 'idle', message: 'Payment window closed. You can try again whenever you are ready.'}),
@@ -118,7 +122,10 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
   }, [pass, currency, abroad?.paypal?.clientId]); // eslint-disable-line react-hooks/exhaustive-deps
   const razorpayHere = currency !== 'USD' || abroad?.razorpayUsd;
 
-  const open = (lang) => window.open(`/my-report/open?pass=${encodeURIComponent(pass.pass)}&lang=${lang}`, '_blank', 'noopener');
+  const open = (lang) => {
+    track('report', 'opened');
+    window.open(`/my-report/open?pass=${encodeURIComponent(pass.pass)}&lang=${lang}`, '_blank', 'noopener');
+  };
 
   async function pay(event) {
     event.preventDefault();
@@ -139,12 +146,13 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
           const check = await fetch('/api/report/access', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...payment, binding: order.binding, currency: order.currency, inputs})}).then((r) => r.json()).catch(() => ({}));
           if (!check.pass) { setStatus({state: 'error', message: check.error || `We could not confirm the payment. Contact us with payment ID ${payment.razorpay_payment_id} and we will send your report.`}); return; }
           const value = {pass: check.pass, paymentId: check.paymentId};
-          savePass(key, value); setPass(value);
+          savePass(key, value); setPass(value); track('report', 'paid');
           setStatus({state: 'done', message: 'Payment received. Your report is ready: open it below in English or Hindi.'});
         },
       });
       rzp.on('payment.failed', (e) => setStatus({state: 'error', message: `Payment failed: ${e.error?.description || 'please try again or use another method.'} If money was deducted, the bank either confirms the payment or refunds it automatically within 3 days. If it is confirmed, open numericcvaastu.com/my-report with the payment ID from Razorpay’s SMS or email.`}));
       rzp.open();
+      track('report', 'pay');
       setStatus({state: 'idle', message: ''});
     } catch (error) {
       setStatus({state: 'error', message: error.message});
