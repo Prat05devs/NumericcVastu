@@ -11,6 +11,7 @@ import {submitRefund} from './refunds.js';
 import {syncShipments} from './shipping.js';
 import type {OrderStatus} from '@sc/contracts';
 import {customerBookingMail, teamBookingMail} from './site-mail.js';
+import {purgeOldEvents} from './analytics.js';
 
 /**
  * Finite, UTC, idempotent jobs (ADR-0007). Hostinger Cron runs `node dist/scripts/run-jobs.js` (or calls
@@ -167,14 +168,15 @@ export async function runOutbox(now = new Date()) {
 /** Housekeeping: expired idempotency keys, OTPs, sessions, carts, old mock-provider state and finished outbox rows. */
 export async function cleanup(now = new Date()) {
   const day = 86_400_000;
-  const [keys, otps, sessions, carts, outbox] = await Promise.all([
+  const [keys, otps, sessions, carts, outbox, visits] = await Promise.all([
     prisma.idempotencyKey.deleteMany({where: {expiresAt: {lt: now}}}),
     prisma.otpChallenge.deleteMany({where: {expiresAt: {lt: new Date(now.getTime() - day)}}}),
     prisma.session.deleteMany({where: {OR: [{expiresAt: {lt: now}}, {revokedAt: {lt: new Date(now.getTime() - 7 * day)}}]}}),
     prisma.cart.deleteMany({where: {expiresAt: {lt: now}}}),
     prisma.jobOutbox.deleteMany({where: {status: 'DONE', completedAt: {lt: new Date(now.getTime() - 30 * day)}}}),
+    purgeOldEvents(now),
   ]);
-  return {idempotencyKeys: keys.count, otps: otps.count, sessions: sessions.count, carts: carts.count, outbox: outbox.count};
+  return {idempotencyKeys: keys.count, otps: otps.count, sessions: sessions.count, carts: carts.count, outbox: outbox.count, analyticsEvents: visits.count};
 }
 
 type JobDef = {ttl: number; run: () => Promise<unknown>};

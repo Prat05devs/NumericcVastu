@@ -24,6 +24,7 @@ export const PERMISSIONS = {
   'cms.write': ['OWNER', 'CATALOG_MANAGER', 'MARKETING'],
   'marketing.write': ['OWNER', 'MARKETING'],
   'reports.read': ['OWNER', 'FINANCE'],
+  'analytics.read': ['OWNER', 'MARKETING'],
   'settings.read': ['OWNER', 'FINANCE'],
   'settings.write': ['OWNER'],
   'payments.mode': ['OWNER'],

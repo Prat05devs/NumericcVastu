@@ -15,6 +15,7 @@ import {partnerRouter} from './routes/partner.js';
 import {opsRouter} from './routes/ops.js';
 import {siteBookingsRouter} from './routes/site-bookings.js';
 import {journalRouter} from './routes/journal.js';
+import {analyticsRouter} from './routes/analytics.js';
 
 export function createApp() {
   const app = express();
@@ -28,7 +29,8 @@ export function createApp() {
   const v1 = express.Router();
   // Webhooks need the raw bytes for HMAC verification: they are mounted before the JSON parser and never use cookies.
   v1.use((req, res, next) => (req.path.startsWith('/webhooks/') ? next() : express.json({limit: '100kb'})(req, res, next)));
-  v1.use((req, res, next) => (req.path.startsWith('/webhooks/') || req.path.startsWith('/internal/') ? next() : csrf(req, res, next)));
+  // Anonymous visitor counts change nothing for a signed-in user, so the shop's beacons need no CSRF token.
+  v1.use((req, res, next) => (req.path.startsWith('/webhooks/') || req.path.startsWith('/internal/') || req.path === '/analytics/collect' ? next() : csrf(req, res, next)));
   v1.use(loadAuth);
   v1.use(publicRouter);
   v1.use(staffAuthRouter);
@@ -37,6 +39,7 @@ export function createApp() {
   v1.use(opsRouter);
   v1.use(siteBookingsRouter);
   v1.use(journalRouter);
+  v1.use(analyticsRouter);
   app.use('/api/v1', v1);
   app.use(notFoundHandler);
   app.use(errorHandler);
