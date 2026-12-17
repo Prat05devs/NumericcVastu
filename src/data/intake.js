@@ -26,8 +26,9 @@ export const sessionFields = (offerId) => [
     ? ['Online, with floor plan and photos', 'Site visit (Delhi NCR; travel confirmed separately)']
     : ['Video call (Google Meet / Zoom)', 'Phone call', 'In person at the Rohini, Delhi office']},
   {name: 'language', label: 'Preferred language', type: 'select', required: true, half: true, options: ['Hindi', 'English', 'Either']},
-  {name: 'preferredDate', label: 'Preferred date', type: 'date', required: true, half: true, future: true, hint: 'The team confirms the exact slot.'},
-  {name: 'preferredTime', label: 'Preferred time', type: 'select', required: true, half: true, options: ['Morning (10 am to 1 pm)', 'Afternoon (1 pm to 5 pm)', 'Evening (5 pm to 8 pm)', 'Any time']},
+  {name: 'slotNote', type: 'note', label: 'Adarshh’s calendar also has consultations booked outside the website, so the date and time below are your preference. His team will message you on WhatsApp to confirm the final slot.'},
+  {name: 'preferredDate', label: 'Preferred date', type: 'date', required: true, half: true, future: true, hint: 'Your preference. The final date is confirmed on WhatsApp.'},
+  {name: 'preferredTime', label: 'Preferred time', type: 'select', required: true, half: true, hint: 'Your preference. The final time is confirmed on WhatsApp.', options: ['Morning (10 am to 1 pm)', 'Afternoon (1 pm to 5 pm)', 'Evening (5 pm to 8 pm)', 'Any time']},
 ];
 
 export const intake = {

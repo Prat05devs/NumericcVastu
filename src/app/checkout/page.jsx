@@ -6,6 +6,7 @@ import {notFound} from 'next/navigation';
 import {Check, Clock, ShieldCheck} from 'lucide-react';
 import {SiteFooter} from '../../components/SiteChrome';
 import CheckoutFlow from '../../components/CheckoutFlow';
+import {CheckoutCouponProvider, SummaryPrice} from '../../components/CheckoutCoupon';
 import {offerCatalog, formatPrice, getPrice} from '../../data/offers';
 import {getWebsiteSales} from '../../lib/sale';
 import {bestSale, money} from '../../lib/saleMath';
@@ -29,7 +30,7 @@ export default async function Page({searchParams}) {
   const payment = {currency, razorpay: onlinePayment(found, currency), paypal: currency === 'USD' ? paypalPayment(found) : null};
   return <LocalizedContent><>
     <main id="main" className="hv co-page">
-      <div className="hv-wrap co-layout">
+      <CheckoutCouponProvider><div className="hv-wrap co-layout">
         <div>
           <p className="co-crumb"><Link href={offer.href}>{offer.kind === 'course' ? 'Course' : 'Consultation'}</Link> / Checkout</p>
           <CheckoutFlow offer={offer} intake={intakeFor(found)} sessionFields={sessionFields(found.id)} payment={payment} whatsapp={contact.whatsapp} termsHref={{terms: '/terms-and-conditions', refund: '/refund-policy', disclaimer: '/disclaimer'}}/>
@@ -39,15 +40,15 @@ export default async function Page({searchParams}) {
           <h2>{offer.name}</h2>
           <p>{offer.summary}</p>
           <ul>{offer.inclusions.slice(0, 5).map((i) => <li key={i}><Check size={16}/>{i}</li>)}</ul>
-          {offer.sale && <div className="co-summary__sale"><span>{offer.sale.name}</span><span><s>{offer.listPriceLabel}</s> −{offer.sale.discountLabel}</span></div>}
-          <div className="co-summary__total"><span>Amount payable</span><strong>{offer.priceLabel}</strong></div>
+          {/* Coupons are priced in rupees through Razorpay, so the box shows where Razorpay takes the payment. */}
+          <SummaryPrice offer={offer} couponEnabled={payment.razorpay.enabled}/>
           <p className="co-summary__fine">{found.priceVerified ? 'Fee confirmed by NumericcVaastu.' : offerCatalog.priceNote}</p>
           <ul className="co-summary__next">
             <li><Clock size={16}/>{offer.kind === 'course' ? 'The team shares batch dates and access.' : 'The team confirms your slot on WhatsApp.'}</li>
             <li><ShieldCheck size={16}/>Your details are shared only with Adarshh and his team.</li>
           </ul>
         </aside>
-      </div>
+      </div></CheckoutCouponProvider>
     </main>
     <SiteFooter/>
   </></LocalizedContent>;

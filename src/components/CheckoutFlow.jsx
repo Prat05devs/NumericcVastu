@@ -1,5 +1,5 @@
 'use client';
-import CouponBox from './CouponBox';
+import {useCheckoutCoupon} from './CheckoutCoupon';
 import LocalizedContent from '../i18n/LocalizedContent';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
@@ -46,7 +46,8 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
   const [step, setStep] = useState(0);
   const [values, setValues] = useState({});
   const [agreed, setAgreed] = useState(false);
-  const [coupon, setCoupon] = useState(null);
+  // Entered in the order summary (CheckoutCoupon.jsx); the server prices it again when the order is made.
+  const {coupon, setPhone} = useCheckoutCoupon();
   const payLabel = coupon?.total || offer.priceLabel;
   const [status, setStatus] = useState({state: 'idle', message: ''});
   const panel = useRef(null);
@@ -78,6 +79,8 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
   }, [step]);
 
   const set = (name, v) => setValues((s) => ({...s, [name]: v}));
+  // The coupon check uses the number to enforce "once per customer".
+  useEffect(() => { setPhone((values.phone || '').trim()); }, [values.phone, setPhone]);
   const contactFields = [
     {name: 'name', label: 'Your name', type: 'text', required: true, half: true, placeholder: 'Full name'},
     {name: 'phone', label: 'Your WhatsApp number', type: 'tel', required: true, half: true, placeholder: '+91 98xxxxxxxx', hint: 'So the team can reach you. Booking for someone else? Give your own number here; their details come in the next step.'},
@@ -99,11 +102,23 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
     setStep((s) => s + 1);
   }
 
+  /**
+   * The message the visitor sends Adarshh on WhatsApp. Plain text and WhatsApp *bold* only: emoji in pre-filled
+   * wa.me messages often arrive as "�". The amount is what was actually paid (after any sale and coupon).
+   */
   const summaryText = (paymentId) => {
-    const lines = ['Namaste Adarshh ji 🙏', '', paymentId ? `I have booked the *${offer.name}* (${offer.priceLabel}). Payment ID: ${paymentId}` : `I would like to book the *${offer.name}* (${offer.priceLabel}).`, ''];
-    lines.push(`*Name:* ${values.name}`, `*Phone:* ${values.phone}`, `*Email:* ${values.email}`, `*City:* ${values.city}`, '');
-    for (const f of allFields) if (!contactFields.some((c) => c.name === f.name) && values[f.name]) lines.push(`*${f.label.replace(/\?$/, '')}:* ${show(f, values[f.name])}`);
-    lines.push('', '— Sent from numericcvaastu.com');
+    const paid = coupon?.total || offer.priceLabel;
+    const line = (f) => `${f.label.replace(/\?$/, '').replace(/^Your (\w)/, (_, c) => c.toUpperCase())}: ${show(f, values[f.name])}`;
+    const filled = (fields) => fields.filter((f) => f.type !== 'heading' && f.type !== 'note' && f.type !== 'checkbox' && !contactFields.some((c) => c.name === f.name) && values[f.name]);
+    const lines = ['Namaste Adarshh ji,', ''];
+    if (paymentId) lines.push(`I have booked the *${offer.name}*.`, `Amount paid: ${paid}${coupon?.code ? ` (coupon ${coupon.code})` : ''}`, `Payment ID: ${paymentId}`);
+    else lines.push(`I would like to book the *${offer.name}* (${paid}).`);
+    lines.push('', '*My details*', `Name: ${values.name}`, `WhatsApp: ${values.phone}`, `Email: ${values.email}`, `City: ${values.city}`);
+    const session = filled(offer.kind === 'consultation' ? sessionFields : []);
+    if (session.length) lines.push('', '*Session preference* (please confirm the final slot)', ...session.map(line));
+    const reading = filled(intake.fields);
+    if (reading.length) lines.push('', `*${intake.title.replace(/^Your (\w)/, (_, c) => c.toUpperCase())}*`, ...reading.map(line));
+    lines.push('', 'Sent from numericcvaastu.com');
     return lines.join('\n');
   };
 
@@ -205,7 +220,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
           <dl>{stepFields[s].filter((f) => values[f.name] && f.type !== 'heading' && f.type !== 'note').map((f) => <div key={f.name}><dt>{f.label}</dt><dd>{show(f, values[f.name])}</dd></div>)}</dl>
         </section>)}
       </div>
-      {razorpay.enabled && <CouponBox offerId={offer.id} phone={values.phone} applied={coupon} onChange={setCoupon}/>}
+      {razorpay.enabled && coupon && <p className="co-msg" role="status">Coupon <b translate="no">{coupon.code}</b> applied: you pay <b translate="no">{coupon.total}</b>.</p>}
       <label className="co-agree"><input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setStatus({state: 'idle', message: ''}); }}/> <span>I agree to the <Link href={termsHref.terms} target="_blank">terms</Link>, <Link href={termsHref.refund} target="_blank">refund policy</Link> and <Link href={termsHref.disclaimer} target="_blank">disclaimer</Link>, and understand that numerology offers guidance, not guaranteed outcomes.</span></label>
       {status.message && <p className={status.state === 'error' ? 'co-msg is-error' : 'co-msg'} role="status">{status.message}</p>}
       {paypal?.enabled && <div className="co-paypal" ref={paypalBox}/>}
