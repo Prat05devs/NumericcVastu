@@ -9,6 +9,7 @@ import {orderToken, tokenHeader} from '@/lib/orders';
 import {Pay} from '@/components/checkout/Pay';
 import type {TrackingView} from '@/components/store/Tracking';
 import {Art, Icon, artFor, cleanTitle, waLink, WhatsAppIcon} from '@/components/store/ui';
+import {track} from '@/lib/analytics';
 
 type Order = {id: string; publicCode: string; status: string; paymentStatus: string; totalPaise: string; subtotalPaise: string; discountPaise: string; shippingPaise: string; taxPaise: string; refundedPaise: string; paymentDueAt: string; createdAt?: string; lines: {id: string; title: string; qty: number; totalPaise: string}[]; verifyingPayment: boolean};
 const PAID = ['PAID', 'PAID_REVIEW', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
@@ -36,6 +37,9 @@ function OrderPageInner({params}: {params: Promise<{id: string}>}) {
     const t = setTimeout(() => { setPolls((p) => p + 1); void load(token); }, 3000);
     return () => clearTimeout(t);
   }, [order, polls, token, load]);
+
+  // Visitor counts: the shop funnel's last step.
+  useEffect(() => { if (order && PAID.includes(order.status)) track('paid'); }, [order?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (order === undefined) return <div className="w" style={{padding: '40px 0'}}><p className="muted">Loading your order…</p></div>;
   if (order === null) return <div className="w" style={{paddingTop: 24}}><div className="card empty"><span className="pic"><Art name="cluster" /></span><h1 className="disp">We couldn’t open this order</h1><p className="muted">Open the link in your confirmation email, or sign in with the email you used.</p><Link className="btn" href="/account">Sign in</Link></div></div>;

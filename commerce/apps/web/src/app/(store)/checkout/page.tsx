@@ -10,6 +10,7 @@ import {preview, saveCoupon, savedCoupon, type Preview} from '@/lib/preview';
 import {CouponBox} from '@/components/store/CouponBox';
 import type {Offer} from '@/components/store/Ticker';
 import {Art, Icon, artFor, cleanTitle} from '@/components/store/ui';
+import {track} from '@/lib/analytics';
 
 const STATES = ['Andaman and Nicobar Islands', 'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu and Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Ladakh', 'Lakshadweep', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Puducherry', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal'];
 /** Indian mobile for delivery: +91 and spaces are accepted; the API stores the 10 digits. */
@@ -37,6 +38,8 @@ export default function CheckoutPage() {
   const shipping = pv?.shippingOptions[0]?.id ?? '';
   const inputsKey = `${form.coupon}|${shipping}|${form.postalCode}`;
 
+  // Visitor counts: the shop funnel's checkout step.
+  useEffect(() => { track('checkout'); }, []);
   useEffect(() => {
     const c = cartId();
     setId(c);

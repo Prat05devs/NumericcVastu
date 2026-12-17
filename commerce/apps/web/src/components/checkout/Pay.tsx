@@ -3,6 +3,7 @@ import {useEffect, useRef, useState} from 'react';
 import {call, newKey, post} from '@/lib/client';
 import {inr, usd} from '@/lib/format';
 import {tokenHeader} from '@/lib/orders';
+import {track} from '@/lib/analytics';
 
 type Option = {provider: 'razorpay' | 'paypal'; label: string; currency: string; charge: {amountMinor: string; currency: string; exchangeRate: string | null} | null};
 type Checkout = {provider: 'razorpay' | 'paypal' | 'mock'; orderId: string; keyId?: string; clientId?: string; amount: string; currency: string; description?: string; prefill?: {email: string}; simulator?: string | null};
@@ -60,11 +61,13 @@ export function Pay({orderId, token, totalPaise, onDone, autoStart = false}: {or
       if (c.provider === 'razorpay') {
         await loadScript('https://checkout.razorpay.com/v1/checkout.js');
         new window.Razorpay!({key: c.keyId, order_id: c.orderId, amount: c.amount, currency: c.currency, name: 'NumericcVaastu Crystal', description: c.description, prefill: c.prefill, theme: {color: '#2b211b'}, handler: () => void sync(), modal: {ondismiss: () => void sync()}}).open();
+        track('pay');
       } else if (c.provider === 'paypal') {
         await loadScript(`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(c.clientId!)}&currency=${c.currency}&intent=capture`);
         if (paypalRef.current) {
           paypalRef.current.innerHTML = '';
           await window.paypal!.Buttons({createOrder: () => c.orderId, onApprove: () => sync(), onCancel: () => sync(), onError: () => setError('PayPal could not complete the payment. You can try again.')}).render(paypalRef.current);
+          track('pay');
         }
       }
     } catch (e) { setError((e as Error).message); }

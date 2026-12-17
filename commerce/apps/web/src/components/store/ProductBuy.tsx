@@ -5,6 +5,7 @@ import {call} from '@/lib/client';
 import {cartId, setQty, type CartView} from '@/lib/cart';
 import {inr} from '@/lib/format';
 import {announceAdded} from './CartDrawer';
+import {track} from '@/lib/analytics';
 
 type V = {id: string; title: string; pricePaise: string; compareAtPaise: string | null; available: boolean; uniqueSpecimen: boolean};
 
@@ -30,6 +31,7 @@ export function ProductBuy({variants, title, image, art, optionLabel}: {variants
     const r = await setQty(v.id, want);
     setBusy('');
     if (!r.ok) return setError(r.error.message);
+    track('cart');
     if (then === 'checkout') return router.push('/checkout');
     announceAdded({title, variant: variants.length > 1 ? v.title : '', pricePaise: v.pricePaise, qty: want - existing || qty, image, art, subtotalPaise: r.data.breakdown.subtotalPaise, count: r.data.items.reduce((s, i) => s + i.qty, 0)});
   }

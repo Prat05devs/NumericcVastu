@@ -7,6 +7,7 @@ import {CartDrawer} from '@/components/store/CartDrawer';
 import {Ticker, type Offer} from '@/components/store/Ticker';
 import {Renovation} from '@/components/store/Renovation';
 import './store.css';
+import {VisitTracker} from '@/components/store/VisitTracker';
 
 const display = Noto_Serif_Display({subsets: ['latin'], weight: ['400', '500', '600', '700'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap'});
 const body = Lora({subsets: ['latin'], weight: ['400', '500', '600', '700'], style: ['normal', 'italic'], variable: '--font-body', display: 'swap'});
@@ -32,6 +33,7 @@ export default async function StoreLayout({children}: {children: React.ReactNode
       <main id="content">{children}</main>
       <Footer />
       <CartDrawer />
+      <VisitTracker />
     </div>
   );
 }
