@@ -42,11 +42,17 @@ export default function OfferToast() {
     let closed = false;
     try { closed = sessionStorage.getItem(SEEN) === 'closed'; } catch {}
     if (closed) { setState('tab'); return; }
-    const open = () => setState((s) => (s === 'hidden' ? 'open' : s));
+    // Someone filling in a form (calculator, report, booking) is never interrupted: from their first field on,
+    // this page shows only the small Offers tab.
+    const FIELD = 'input, select, textarea';
+    let busy = document.activeElement?.matches?.(FIELD) ?? false;
+    const open = () => { if (!busy) setState((s) => (s === 'hidden' ? 'open' : s)); };
+    const onFocus = (e) => { if (e.target?.matches?.(FIELD)) { busy = true; setState((s) => (s === 'hidden' ? 'tab' : s)); } };
     const timer = setTimeout(open, 6000);
     const onScroll = () => { if (window.scrollY > document.documentElement.scrollHeight * 0.33 - window.innerHeight) open(); };
     window.addEventListener('scroll', onScroll, {passive: true});
-    return () => { clearTimeout(timer); window.removeEventListener('scroll', onScroll); };
+    document.addEventListener('focusin', onFocus);
+    return () => { clearTimeout(timer); window.removeEventListener('scroll', onScroll); document.removeEventListener('focusin', onFocus); };
   }, [hidden, offers.length]);
   useEffect(() => {
     if (state !== 'open' || offers.length < 2) return;
