@@ -129,6 +129,29 @@ describe('gift reports from the back office', () => {
     expect(JSON.stringify(logged?.changesRedactedJson)).not.toContain('1992');
   });
 
+  it('makes each report in Tools with its own details, and records which one', async () => {
+    const site = website(() => Response.json({link: 'https://www.numericcvaastu.com/my-report/open?pass=gift-pass_2&lang=en'}));
+    const support = await staff('SUPPORT');
+    const {name, dob, phone} = details;
+    const requests = [
+      {report: 'year-2027', ...details},
+      {report: 'name', name, dob, otherNames: 'Meeraa Gupta, Mira Gupta'},
+      {report: 'mobile', name, dob, phone, otherPhones: '9812345678'},
+      {report: 'compatibility', name, dob, gender: 'female', partnerName: 'Arjun Rao', partnerDob: '1990-05-23', partnerGender: 'male', stage: 'married'},
+    ];
+    for (const body of requests) {
+      expect((await support.post('/admin/bookings/gift-report', body)).status, body.report).toBe(200);
+      const [, init] = site.mock.calls.filter(([url]) => String(url).endsWith('/api/report/staff-gift')).at(-1)!;
+      expect(JSON.parse(String(init?.body))).toMatchObject(body);
+      const logged = await prisma.auditLog.findFirst({where: {action: 'report.gift'}, orderBy: {id: 'desc'}});
+      expect(JSON.stringify(logged?.changesRedactedJson)).toContain(body.report);
+    }
+    // Each report needs its own details, and only known reports are made.
+    expect((await support.post('/admin/bookings/gift-report', {report: 'mobile', name, dob})).status).toBe(422);
+    expect((await support.post('/admin/bookings/gift-report', {report: 'compatibility', name, dob})).status).toBe(422);
+    expect((await support.post('/admin/bookings/gift-report', {report: 'horoscope', ...details})).status).toBe(422);
+  });
+
   it('passes on the website\'s reason when the details cannot make a report', async () => {
     website(() => Response.json({error: 'Please enter a valid date of birth.'}, {status: 400}));
     const r = await (await staff('SUPPORT')).post('/admin/bookings/gift-report', details);

@@ -252,26 +252,31 @@ route(r, {method: 'get', path: '/admin/bookings/:id/report', access: 'STAFF:requ
 });
 
 /**
- * A free report the owner gives as a gift: staff enter the person's details and download the PDF. Nothing is
- * charged and no booking is created, so sales figures stay true; the audit log records who made each gift.
+ * Free reports made with the back office's Tools: staff enter the person's details and download the PDF. Nothing is
+ * charged and no booking is created, so sales figures stay true; the audit log records who made each one and which report.
+ * The website (src/lib/report/models) does the calculations; `report` chooses which.
  */
-const GiftReport = z.object({
-  name: text(80).min(1),
-  phone: text(20).regex(/^\+?[\d\s-]{6,20}$/, 'Enter a phone number using digits only.'),
-  dob: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the date of birth.'),
-  gender: z.enum(['male', 'female', '']).default(''),
-  partnerDob: z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).default(''),
-  relationshipStatus: z.enum(['unspecified', 'single', 'developing', 'committed']).default('unspecified'),
-});
-route(r, {method: 'post', path: '/admin/bookings/gift-report', access: 'STAFF:requests.write', tag: 'Admin requests', summary: 'Make a free gift report and get its PDF links (audited)', body: GiftReport}, requireStaff('requests.write'), async (req, res) => {
+const birthday = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter the date of birth.');
+const person = {name: text(80).min(1), dob: birthday};
+const mobile = text(20).regex(/^\+?[\d\s-]{6,20}$/, 'Enter a phone number using digits only.');
+const gender = z.enum(['male', 'female', '']).default('');
+const fullDetails = {...person, phone: mobile, gender, partnerDob: z.union([z.literal(''), birthday]).default(''), relationshipStatus: z.enum(['unspecified', 'single', 'developing', 'committed']).default('unspecified')};
+const GiftReport = z.discriminatedUnion('report', [
+  z.object({report: z.literal('complete'), ...fullDetails}),
+  z.object({report: z.literal('year-2027'), ...fullDetails}),
+  z.object({report: z.literal('name'), ...person, otherNames: text(300).default('')}),
+  z.object({report: z.literal('mobile'), ...person, phone: mobile, otherPhones: text(300).default('')}),
+  z.object({report: z.literal('compatibility'), ...person, gender, partnerName: text(80).min(1), partnerDob: birthday, partnerGender: gender, stage: z.enum(['considering', 'married']).default('considering')}),
+]);
+route(r, {method: 'post', path: '/admin/bookings/gift-report', access: 'STAFF:requests.write', tag: 'Admin requests', summary: 'Make a free report with one of the Tools and get its PDF links (audited)', body: GiftReport}, requireStaff('requests.write'), async (req, res) => {
   noStore(res);
-  const details = parse(GiftReport, req.body);
+  const details = parse(GiftReport, {report: 'complete', ...req.body});
   if (!env().SITE_BOOKINGS_SECRET) throw new AppError('SERVICE_UNAVAILABLE', 503, 'Gift reports need SITE_BOOKINGS_SECRET to be set.');
   const r2 = await fetch(`${env().SITE_URL}/api/report/staff-gift`, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${env().SITE_BOOKINGS_SECRET}`}, body: JSON.stringify(details), signal: AbortSignal.timeout(20000)}).catch(() => null);
   const out = r2 ? ((await r2.json().catch(() => ({}))) as {link?: string; error?: string}) : {};
   if (r2?.status === 400) throw new AppError('VALIDATION_FAILED', 422, out.error || 'Please check the details.');
   if (!out.link) throw new AppError('SERVICE_UNAVAILABLE', 503, 'The report could not be prepared. Try again in a minute.');
-  await audit(prisma, auditCtx(req, res), 'report.gift', 'report', null, {});
+  await audit(prisma, auditCtx(req, res), 'report.gift', 'report', null, {report: details.report});
   send(res, reportLinks(out.link));
 });
 

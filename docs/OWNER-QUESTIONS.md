@@ -50,3 +50,18 @@ The post was written in the back office, so it lives in the database, not in the
 | B10 | Course pages say **1,500+ students trained**. Is that current, and where does it come from? | Course pages (`studentsTrained` in `src/data/stats.js`) | |
 | B11 | Is there an Amazon Author Central page for Adarshh, or a Wikidata item? Paste the links; they will be added to his profile data (`sameAs`). | Person structured data (`amazonAuthor`, `wikidata` in `src/data/seo.js`) | |
 | B12 | Hindi pages for Google: do you approve separate Hindi addresses (`/hi/...`, with the same English slugs), and who will review the Hindi titles and descriptions? Details and effort: `docs/HINDI-SEO-PLAN.md`. | Whole site | |
+
+## C. The four new reports (Back office → Tools)
+
+These are not on sale. Please read a sample of each, then answer here.
+
+| # | Question | Where it is used | Your answer |
+|---|---|---|---|
+| C1 | Do you approve the text of each report: 2027, Name, Mobile, Marriage? Mark anything to change on the PDF. | All four reports | |
+| C2 | Month-by-month: do you use a personal month? If yes, how is it calculated, and what does each month number mean? It is left out for now. | 2027 report | |
+| C3 | Mobile numbers: do you judge digit pairs, repeated digits, zeros or the last digits? If yes, please send the rules. Now only the total is read. | Mobile report | |
+| C4 | Do you use meanings for compound numbers (such as 33 or 45)? If yes, please send the list. | Name and Mobile reports | |
+| C5 | Marriage: the overall result comes from Mulank with Mulank and Bhagyank with Bhagyank. Both friendly is "strong"; one difficult and one friendly is "mixed"; a difficult one without a friendly one is "needs care". Is this right? Do you want a score, and if so, how is it counted? | Marriage report | |
+| C6 | Your sample gives detailed remedies for 2, 3, 4 and 6, and for Mulank 8. For 5, 7 and 9 the reports use the website's shorter ones, and 1 has only simple daily suggestions, with no prayer or item. Please send your remedies for those numbers. | All four reports | |
+| C7 | Which remedy items will you sell, and at what price? The reports now ask people to order on WhatsApp, with no prices. | "Get your remedy items" box | |
+| C8 | What price should each report have when it goes on sale? | Website, after approval | |

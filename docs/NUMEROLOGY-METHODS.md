@@ -67,3 +67,18 @@ The public references below were checked on 1 November 2026. Matching a traditio
 - [J C Chaudhry's mobile-number lecture](https://www.youtube.com/watch?v=OVi6bDhCioY) discusses phone-total compatibility against name, psychic and destiny numbers. The site now shows all three comparisons using the client's supplied compatibility chart. It does not invent adjacent-pair scores or automatic name/phone changes.
 
 Full practitioner review remains necessary for a different Vedic method, missing-number direction recommendations, detailed compound-number meanings, and any paid report release. The two separate free tools share one combined report product; report generation remains free for testing as requested.
+
+## Back-office reports (Tools), awaiting approval
+
+Back office → Tools makes five reports. Only the complete report is sold on the website. The other four are marked "In review" and stay in the back office until Adarshh approves them. Each has a model in `src/lib/report/models/`, a layout in `src/components/report/` and Hindi in `src/i18n/hi-reports.json`.
+
+| Report | Calculations used (all from the rules above) |
+|---|---|
+| How your 2027 will be | Universal year 2, personal year, Maha Dasha periods running in 2027 (split at the birthday), and Mulank, Bhagyank, name, phone and personal year compared with 2. The Mulank outlooks are Adarshh's own, from the 2027 article (`src/data/yearOutlooks.js`). |
+| Name numerology | Chaldean first-name and full-name totals against Mulank, Bhagyank and the combined rule; other spellings compared the same way; the total after adding one letter. |
+| Mobile number numerology | Digit total against Mulank, Bhagyank, the combined rule and the name number; other numbers compared the same way. |
+| Marriage compatibility | Mulank, Bhagyank, both cross pairs and name numbers on the friend/enemy chart; shared and filled missing numbers; personal years for five years. |
+
+Every problem is followed by its remedy: a habit, prayer or service, and items to wear or place. An item whose number is difficult for the person is marked for a check before buying. Remedy items are ordered through WhatsApp.
+
+Left out because the client's material gives no rule: month-by-month predictions, digit-pair scoring for mobile numbers, compound-number meanings, a percentage match score, and an exact "best" spelling. The questions are in `docs/OWNER-QUESTIONS.md`, section C.

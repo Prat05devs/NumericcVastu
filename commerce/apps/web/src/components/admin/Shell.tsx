@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {usePathname, useRouter} from 'next/navigation';
 import {createContext, useCallback, useContext, useEffect, useState} from 'react';
-import {Award, Bell, CalendarCheck, ChartColumn, ChartLine, ChevronsUpDown, Cog, CreditCard, FileText, FolderTree, House, Layers, LayoutGrid, LockKeyhole, LogOut, Menu, MessageCircle, NotebookPen, Package, Search, ShieldCheck, ShoppingBag, Sparkles, Tag, Truck, Undo2, UserCog, Users, Wallet, Watch, Settings, type LucideIcon} from 'lucide-react';
+import {Award, Bell, CalendarCheck, ChartColumn, ChartLine, ChevronsUpDown, Cog, CreditCard, FileText, FolderTree, House, Layers, LayoutGrid, LockKeyhole, LogOut, Menu, MessageCircle, NotebookPen, Package, Search, ShieldCheck, ShoppingBag, Sparkles, Tag, Truck, Undo2, UserCog, Users, Wallet, Watch, Settings, WandSparkles, type LucideIcon} from 'lucide-react';
 import {get, post} from '@/lib/client';
 import {cn} from '@/lib/utils';
 import {Button} from '@/components/ui/button';
@@ -28,6 +28,7 @@ const NAV: [string, NavItem[]][] = [
     {href: '/admin/delivery', text: 'Delivery feedback', perm: 'orders.read', icon: Truck},
     {href: '/admin/requests', text: 'Wristwatch requests', perm: 'requests.read', icon: Watch, count: 'openCustomRequests'},
     {href: '/admin/consultations', text: 'Consultation enquiries', perm: 'requests.read', icon: MessageCircle, count: 'newConsultationLeads'},
+    {href: '/admin/tools', text: 'Tools', perm: 'requests.write', icon: WandSparkles},
   ]],
   ['Catalogue', [
     {href: '/admin/products', text: 'Products', perm: 'catalogue.read', icon: Package},

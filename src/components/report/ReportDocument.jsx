@@ -1,9 +1,9 @@
 import LocalizedContent from '../../i18n/LocalizedContent';
 import KuaDirections from '../KuaDirections';
+import {Calc, ChapterSection, Facts, formatDay, list, Next, offerUrl, findOffer, RELATION} from './parts';
 import {KUA, MISSING, NUMBERS, REPEATS, reductionSteps} from '../../lib/numerology';
 import {contact} from '../../data/contact';
-import {offerCatalog, formatPrice} from '../../data/offers';
-import {absoluteUrl} from '../../lib/site';
+import {formatPrice} from '../../data/offers';
 import {ActionPlanReading, CareerReading, GrowthReading, InsightsReading, MoneyReading, NumberReading, PeriodsReading, ReflectionReading, RelationshipReading, StrengthsReading, WellbeingReading, YearsReading} from '../home/DetailedReportSections';
 import RemedyReading from '../home/RemedyReading';
 
@@ -39,27 +39,7 @@ const SERVICES = [
   ['consult-watch', 'The right wristwatch for your numbers'],
 ];
 
-const list = numbers => numbers.length ? numbers.join(', ') : 'None';
-const RELATION = {friend: 'Friendly', enemy: 'Enemy', neutral: 'Neutral', shortTerm: 'Short-term only', double: 'Repeated challenging pair'};
-const date = (iso, locale) => new Date(`${iso}T00:00:00`).toLocaleDateString(locale === 'hi' ? 'hi-IN' : 'en-IN', {day: 'numeric', month: 'long', year: 'numeric'});
-const offerUrl = offer => absoluteUrl(`/${offer.kind === 'course' ? 'courses' : 'consultations'}/${offer.slug}`);
-const findOffer = id => offerCatalog.offers.find(offer => offer.id === id);
-
-function Chapter({number, children}) {
-  return <LocalizedContent><section className="fr-page" id={`fr-chapter-${number}`} data-chapter={number}><h2>{REPORT_CHAPTERS[number - 1]}</h2>{children}</section></LocalizedContent>;
-}
-function Facts({rows}) {return <LocalizedContent><dl className="fr-facts">{rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></LocalizedContent>}
-function Calc({title = 'How it is calculated', rows}) {
-  return <LocalizedContent><div className="fr-calc"><h4>{title}</h4>{rows.map(([label, working]) => <div key={label}><p>{label}</p><p className="fr-eq" translate="no">{working}</p></div>)}</div></LocalizedContent>;
-}
-/** A consultation (or course) that takes the chapter further, with its fee in the buyer's currency. */
-function Next({id, label = 'Go deeper with Adarshh', currency, children}) {
-  const offer = findOffer(id);
-  if (!offer) return null;
-  const url = offerUrl(offer);
-  return <LocalizedContent><aside className="fr-offer"><p className="fr-offer-label">{label}</p><h4>{offer.name}</h4><p className="fr-offer-price" translate="no">{formatPrice(offer, undefined, currency)}</p><p>{children}</p><p className="fr-offer-link"><a href={url}>{offer.kind === 'course' ? 'See the course' : 'Book this session'}</a> <span translate="no">{url.replace('https://', '')}</span></p></aside></LocalizedContent>;
-}
-
+const Chapter = ({number, children}) => <ChapterSection number={number} title={REPORT_CHAPTERS[number - 1]}>{children}</ChapterSection>;
 const sumOf = digits => [...digits].reduce((sum, d) => sum + Number(d), 0);
 function coreWorkings(c) {
   const kua = c.kuaCalculation;
@@ -78,7 +58,7 @@ export function ReportDocument({report, locale, currency = 'INR'}) {
   return <LocalizedContent><article className="full-report" aria-label="Complete personal numerology report">
     <Chapter number={1}>
       <p>This reading brings together your birth date, name, grids, number relationships and personal cycles. Use it as a prompt for reflection and practical planning.</p>
-      <Facts rows={[["Date of birth", date(report.dob, locale)], ["Mulank · birth number", c.mulank], ["Bhagyank · destiny number", c.bhagyank], ["Full name number", `${n.total} / ${n.number}`], ["First name number", `${n.first.total} / ${n.first.number}`], ["Month number", c.monthNumber], ["Year number", c.yearNumber], ["Kua", c.kua || 'Not included']]}/>
+      <Facts rows={[["Date of birth", formatDay(report.dob, locale)], ["Mulank · birth number", c.mulank], ["Bhagyank · destiny number", c.bhagyank], ["Full name number", `${n.total} / ${n.number}`], ["First name number", `${n.first.total} / ${n.first.number}`], ["Month number", c.monthNumber], ["Year number", c.yearNumber], ["Kua", c.kua || 'Not included']]}/>
       <Calc title="How your core numbers are calculated" rows={coreWorkings(c)}/>
       <h3>How to read your report</h3><p>The opening chapters introduce each number. Later chapters apply the connections to work, love and practical choices. Each missing number is followed straight away by its remedies in chapter 8.</p>
       <Next id="consult-blueprint" currency={currency}>This report explains your numbers one by one. In a Blueprint Session, Adarshh reads them together with your actual situation and answers the questions you bring, from career and money to marriage and timing.</Next>

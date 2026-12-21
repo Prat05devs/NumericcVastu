@@ -9,7 +9,7 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Tabs, TabsList, TabsTrigger} from '@/components/ui/tabs';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
-import {GiftReport, waLink, type ReportLinks} from '@/components/admin/GiftReport';
+import {ReportTool, waLink, type ReportLinks} from '@/components/admin/ReportTool';
 
 type B = {id: string; offerName: string; kind: string; currency: string; amountMinor: string; environment: string; paymentStatus: string; status: string; providerOrderId: string; providerPaymentId: string | null; customerName: string; email: string; phone: string; createdAt: string; paidAt: string | null; couponCode: string | null; discountMinor: string; marketingConsent: boolean};
 type Opened = {customer: Record<string, string>; details: Record<string, string>};
@@ -64,7 +64,7 @@ export default function Bookings() {
         <Button variant="outline" asChild><a href="/api/v1/admin/bookings/export?consent=1" title="Only customers who agreed to hear about offers"><Users /> Opted-in customers</a></Button>
       </div>
     </div>
-    {gifting && <GiftReport onClose={() => setGifting(false)} />}
+    {gifting && <ReportTool report="complete" onClose={() => setGifting(false)} />}
     <div className="flex flex-wrap items-center gap-3">
       <Tabs value={filter} onValueChange={setFilter} className="min-w-0 max-w-full"><TabsList>{FILTERS.map(([value, text]) => <TabsTrigger key={value || 'all'} value={value}>{text}</TabsTrigger>)}</TabsList></Tabs>
       <label className="relative ml-auto w-full max-w-[320px] sm:w-[300px]"><span className="sr-only">Search bookings</span><Search className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground" aria-hidden="true" /><Input className="pl-9" placeholder="Name, phone or payment ID" value={q} onChange={(e) => setQ(e.target.value)} /></label>
