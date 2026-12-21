@@ -21,7 +21,7 @@ export const EDITIONS = {
   name: short('Name numerology report', ['Your name.', 'And its remedies.'], 'Name', NAME_CHAPTERS, NAME_PARTS,
     'Chaldean name number · match with your birth numbers · problems, remedies and spelling guide', (r) => [[r.names.number, 'Name number'], ...core(r)]),
   mobile: short('Mobile number report', ['Your mobile number.', 'And its remedies.'], 'Mobile', MOBILE_CHAPTERS, MOBILE_PARTS,
-    'Mobile total · match with your birth numbers and name · problems, remedies and choosing a number', (r) => [[r.mobile.number, 'Mobile total'], ...core(r)]),
+    'Mobile total · match with your birth numbers · every digit pair · problems, remedies and choosing a number', (r) => [[r.mobile.number, 'Mobile total'], ...core(r)]),
   compatibility: {
     ...short('Marriage compatibility report', ['Two charts.', 'One life together.'], 'Marriage', COMPATIBILITY_CHAPTERS, COMPATIBILITY_PARTS,
       'Mulank, Bhagyank and name match · both grids · problems, remedies and the years ahead', (r) => r.people.flatMap((p) => core({chart: p.chart}))),

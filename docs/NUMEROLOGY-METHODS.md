@@ -76,9 +76,23 @@ Back office → Tools makes five reports. Only the complete report is sold on th
 |---|---|
 | How your 2027 will be | Universal year 2, personal year, Maha Dasha periods running in 2027 (split at the birthday), and Mulank, Bhagyank, name, phone and personal year compared with 2. The Mulank outlooks are Adarshh's own, from the 2027 article (`src/data/yearOutlooks.js`). |
 | Name numerology | Chaldean first-name and full-name totals against Mulank, Bhagyank and the combined rule; other spellings compared the same way; the total after adding one letter. |
-| Mobile number numerology | Digit total against Mulank, Bhagyank, the combined rule and the name number; other numbers compared the same way. |
+| Mobile number numerology | Adarshh's master sheet (see below): the total for Mulank and Bhagyank together, every pair of neighbouring digits, repeated digits, the avoid list and the preferred totals. |
 | Marriage compatibility | Mulank, Bhagyank, both cross pairs and name numbers on the friend/enemy chart; shared and filled missing numbers; personal years for five years. |
 
 Every problem is followed by its remedy: a habit, prayer or service, and items to wear or place. An item whose number is difficult for the person is marked for a check before buying. Remedy items are ordered through WhatsApp.
 
-Left out because the client's material gives no rule: month-by-month predictions, digit-pair scoring for mobile numbers, compound-number meanings, a percentage match score, and an exact "best" spelling. The questions are in `docs/OWNER-QUESTIONS.md`, section C.
+Left out because the client's material gives no rule: month-by-month predictions, compound-number meanings, a percentage match score, and an exact "best" spelling. The questions are in `docs/OWNER-QUESTIONS.md`, section C.
+
+### Mobile number method (master sheet, 21 December 2026)
+
+Source: "MOBILE NUMBER NUMEROLOGY MASTER SHEET.pdf", sent by Adarshh. The rules are in `src/data/mobileMethod.js`.
+
+- **Total.** The sheet lists lucky, enemy, hard core enemy and neutral totals for each King number (Mulank). A total is lucky for a person only when it is lucky for both Mulank and Bhagyank; otherwise the harder result applies. The sheet itself names only the King number. The combined rule comes from two completed reports: 8 July 1999 gives lucky 5, 6, neutral 3, 7, 9 and unlucky 1, 2, 4, 8; 17 September 1977 gives lucky 3, 5, 6, neutral 7, 9 and avoid 1, 2, 4, 8. Both are tests. This settles, for mobile numbers, the difference noted under "Differences requiring practitioner review".
+- **Starred numbers.** 4 and 8 for King numbers 4 and 8 are listed as both lucky and enemy, so they are shown as "Short-term only". 7 for King number 3 is listed as both lucky and neutral, and is read as lucky.
+- **Pairs.** Every two neighbouring digits are read, in the sheet's groups (benefic, neutral, malefic). Pairs with a zero have no reading. Rules that depend on the birth date or the first letter of the name are applied; "many" or "multiple" is read as two or more.
+- **Repeated digits.** The effect is strong when a digit comes three or more times anywhere in the number.
+- **Avoid list.** Exactly the sheet's list. Offered numbers are ordered: enemy totals last, then numbers with nothing on the avoid list first, then lucky totals.
+- **Wording.** The sheet's health and intimate-life notes are not printed as predictions. They are written as care to take ("have your eyes tested once a year"), because a report cannot diagnose or foretell illness.
+- **Scope.** Only the mobile report uses this sheet. The free calculators, the complete report and the 2027 report keep the site's chart, which differs in places (for example, 6 for Mulank 1 is friendly there and neutral on the sheet).
+
+The second sample report was made with another company's software, so only its method was used; none of its text was copied. It also supplied remedies for missing 5, used in the four short reports only.

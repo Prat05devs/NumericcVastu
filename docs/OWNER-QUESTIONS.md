@@ -59,9 +59,10 @@ These are not on sale. Please read a sample of each, then answer here.
 |---|---|---|---|
 | C1 | Do you approve the text of each report: 2027, Name, Mobile, Marriage? Mark anything to change on the PDF. | All four reports | |
 | C2 | Month-by-month: do you use a personal month? If yes, how is it calculated, and what does each month number mean? It is left out for now. | 2027 report | |
-| C3 | Mobile numbers: do you judge digit pairs, repeated digits, zeros or the last digits? If yes, please send the rules. Now only the total is read. | Mobile report | |
-| C4 | Do you use meanings for compound numbers (such as 33 or 45)? If yes, please send the list. | Name and Mobile reports | |
+| C3 | Mobile numbers: your master sheet is now used. Please confirm: (a) a total must be lucky for both Mulank and Bhagyank, as in your completed reports; (b) "number repeats 3 or more times" means the same digit three times anywhere in the number; (c) "many 7" and "multiple 1" in the birth date mean two or more; (d) 7 for King number 3 is lucky; (e) your sample says to keep 7, 8 and 4 out of the number: is that for everyone or only for that person? (f) "Knowledge to conceive" for total 3: does it mean gaining knowledge? | Mobile report | |
+| C9 | Your master sheet differs from the chart used in the complete report and the free calculators (for example, 6 for Mulank 1). Should those change to the master sheet too? | Complete report, 2027 report, calculators | |
+| C4 | Do you use meanings for compound numbers (such as 33 or 45)? Your sample report has a paragraph for a mobile total of 46/1. If yes, please send the list for all totals. | Name and Mobile reports | |
 | C5 | Marriage: the overall result comes from Mulank with Mulank and Bhagyank with Bhagyank. Both friendly is "strong"; one difficult and one friendly is "mixed"; a difficult one without a friendly one is "needs care". Is this right? Do you want a score, and if so, how is it counted? | Marriage report | |
-| C6 | Your sample gives detailed remedies for 2, 3, 4 and 6, and for Mulank 8. For 5, 7 and 9 the reports use the website's shorter ones, and 1 has only simple daily suggestions, with no prayer or item. Please send your remedies for those numbers. | All four reports | |
+| C6 | Remedies: we have your detailed ones for 2, 3, 4, 5 and 6, and for Mulank 8. For 7 and 9 the reports use the website's shorter ones, and 1 has only simple daily suggestions, with no prayer or item. Please send your remedies for 1, 7 and 9. | All four reports | |
 | C7 | Which remedy items will you sell, and at what price? The reports now ask people to order on WhatsApp, with no prices. | "Get your remedy items" box | |
 | C8 | What price should each report have when it goes on sale? | Website, after approval | |

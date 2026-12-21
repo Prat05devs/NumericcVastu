@@ -1,6 +1,7 @@
 /**
  * Personal years 1–9 in detail, expanding the one-line meanings in lib/numerology.js (PERSONAL_YEAR). Written for the
  * yearly report; Adarshh reviews the wording before it is sold. plan: one aim for each quarter, January to December.
+ * points: the short explanations Adarshh asked for (personal year, relationship, career, business).
  */
 export const YEAR_READINGS = {
   1: {
@@ -11,6 +12,12 @@ export const YEAR_READINGS = {
     health: 'Energy runs high, and so does impatience. Morning sunlight, a walk and fixed sleep hours keep it steady.',
     opportunity: 'A fresh start that you lead yourself', caution: 'Starting too many things at once, or refusing help',
     plan: ['Choose the one thing you want this year to begin, and write down the first three steps.', 'Launch it, even in a small form, and tell the people who need to know.', 'Ask for honest feedback and correct your course before adding anything new.', 'Fix what worked into a routine that can carry on next year.'],
+    points: {
+      year: ['Personal year 1 opens a new nine-year cycle, so decisions made this year have a long effect.', 'The Sun rules it. Confidence, leadership and a clear identity are its themes.', 'Start one important thing, not five. The first step matters more than the size of the plan.'],
+      relation: ['Single: a new person is more likely to appear when you take the first step.', 'In a relationship: your focus on your own goals can look like distance, so share your plans early.', 'Ego is the main risk. Ask for an opinion before you announce a decision.'],
+      career: ['A good year to ask for a leading role or to apply for a new job.', 'Seniors and government offices notice clear, confident work.', 'Do not wait for permission on small matters. Decide, then report.'],
+      business: ['Suitable for launching a new business, brand or branch.', 'Keep ownership and decisions clear, above all if family members are involved.', 'Expect the first months to build your name. Profit follows later.'],
+    },
   },
   2: {
     title: 'A year of partnership and patience',
@@ -20,6 +27,12 @@ export const YEAR_READINGS = {
     health: 'Feelings run close to the surface. Quiet evenings, enough water and regular sleep help you stay balanced.',
     opportunity: 'A partnership that grows into lasting support', caution: 'Overthinking, or taking a delay as a refusal',
     plan: ['Decide which two or three relationships matter most this year and give them regular time.', 'Put one shared plan or agreement in writing.', 'Be patient with slow results and clear up one misunderstanding directly.', 'Thank the people who supported you and plan the next step together.'],
+    points: {
+      year: ['Personal year 2 follows the start made last year. What was planted now needs care.', 'The Moon rules it, so mood, mother, home and emotions have a stronger say.', '2027 is itself a 2 year, so cooperation and patience matter twice as much for you.'],
+      relation: ['Single: a gentle friendship can grow slowly into something serious.', 'In a relationship: closeness grows through small daily attention, not large gestures.', 'Say what hurt you on the same day. Silence turns into doubt this year.'],
+      career: ['Teamwork brings better results than working alone.', 'A supportive senior, often a woman, can open the next door.', 'Do not resign in an emotional week. Wait, then decide.'],
+      business: ['Partnerships are favoured, provided the terms are written down.', 'Old clients bring more work than new advertising.', 'Growth is slow but steady. Avoid sudden expansion.'],
+    },
   },
   3: {
     title: 'A year to grow and be seen',
@@ -29,6 +42,12 @@ export const YEAR_READINGS = {
     health: 'A full calendar tires you before you notice. Keep meals regular and go easy on sweets and late nights.',
     opportunity: 'Recognition for what you know', caution: 'Spreading yourself thin, or promising more than you can finish',
     plan: ['Choose one skill or subject for the year and book the time for it.', 'Share your work: teach, publish or present it once.', 'Say no to one commitment that scatters your attention.', 'Finish the course or project and put the result to use.'],
+    points: {
+      year: ['Personal year 3 brings visibility. What you know reaches more people.', 'Jupiter rules it, so learning, teachers, children and good advice are important.', 'Luck comes through knowledge and contacts. Keep both growing.'],
+      relation: ['Single: you may meet someone through studies, work or a family gathering.', 'In a relationship: travel, learning or a shared hobby brings back lightness.', 'Do not turn every talk into advice. Listen first.'],
+      career: ['Good for promotion through a new skill, certificate or presentation.', 'Teaching, consulting, media, law and finance work do well.', 'Finish what you promise. Your name spreads quickly, both ways.'],
+      business: ['Marketing, content and training bring customers.', 'Good for adding a course, a consultancy or a new service.', 'Keep credit under control. Growth can hide unpaid bills.'],
+    },
   },
   4: {
     title: 'A year to build foundations',
@@ -38,6 +57,12 @@ export const YEAR_READINGS = {
     health: 'Long hours and an unsettled mind need a fixed routine. Protect your sleep and take breaks before you are exhausted.',
     opportunity: 'A strong base in work, home or savings', caution: 'Shortcuts, sudden decisions and working without rest',
     plan: ['List what is unfinished in work, home and paperwork, and set an order.', 'Build one routine or system and keep to it for the full quarter.', 'Expect a change of plan and adjust calmly, without starting over.', 'Close pending papers and payments before the year ends.'],
+    points: {
+      year: ['Personal year 4 is for building. It asks for order before it gives results.', 'Rahu rules it, so plans can change suddenly. Keep a second option ready.', 'Hard work done honestly this year becomes your support for the next five.'],
+      relation: ['Single: check facts before you trust quickly, above all online.', 'In a relationship: work pressure can bring silence. Keep one meal a day together.', 'Outside opinions can create doubt. Settle matters between the two of you.'],
+      career: ['Technology, research, systems and operations work do well.', 'Your workload may rise before your position does.', 'Keep a record of what you finish. You will need it for your next step.'],
+      business: ['Put accounts, licences and contracts in order first.', 'Online work and technology can bring sudden gains. Save part of them.', 'Avoid shortcuts and partners who will not sign anything.'],
+    },
   },
   5: {
     title: 'A year of change and movement',
@@ -47,6 +72,12 @@ export const YEAR_READINGS = {
     health: 'A restless mind needs movement and breath. Keep fixed mealtimes even while you travel.',
     opportunity: 'A new contact, place or role that widens your life', caution: 'Changing everything at once, or leaving things half done',
     plan: ['Decide what must stay the same this year, then list what you are ready to change.', 'Meet new people in your field and follow up with three of them.', 'Make the one change you have compared and prepared for.', 'Settle into it and finish what the movement left open.'],
+    points: {
+      year: ['Personal year 5 is the middle of the cycle, where direction can change.', 'Mercury rules it, so communication, trade, travel and quick decisions are its themes.', 'Opportunities come through people. Answer messages and keep in touch.'],
+      relation: ['Single: many introductions are possible. Give one of them real time.', 'In a relationship: routine feels tight. Plan a change together, not separately.', 'Careless words travel fast. Think before you send a message.'],
+      career: ['One of the better years for a job change, a transfer or work abroad.', 'Sales, media, banking, travel and digital work do well.', 'Compare the full offer, not only the salary.'],
+      business: ['Strong for trade, sales, online selling and new markets.', 'Test a new product in a small quantity before a large order.', 'Money moves quickly. Check cash flow every week.'],
+    },
   },
   6: {
     title: 'A year of home and responsibility',
@@ -56,6 +87,12 @@ export const YEAR_READINGS = {
     health: 'Caring for everyone leaves little for yourself. Keep one part of the day that belongs only to you.',
     opportunity: 'A stronger home, marriage or family bond', caution: 'Doing everything for everyone and feeling unthanked',
     plan: ['Talk at home about what each person needs from this year.', 'Complete one improvement at home or in family matters.', 'Share responsibilities fairly, at home and at work.', 'Celebrate together and settle family expenses before year end.'],
+    points: {
+      year: ['Personal year 6 turns attention to home, family and responsibility.', 'Venus rules it, so love, marriage, comfort, vehicles and beauty are its themes.', 'What you give at home returns to you. Fair sharing keeps it from becoming a burden.'],
+      relation: ['Single: one of the more favourable years for engagement or marriage.', 'In a relationship: a home, a child or a family function can bring you closer.', 'Do not keep count of who did more. Ask for help directly.'],
+      career: ['Leadership that cares for people is noticed this year.', 'Design, beauty, hospitality, teaching and care work do well.', 'Balance office and home with fixed hours for each.'],
+      business: ['Good for luxury, food, fashion, interiors, beauty and family business.', 'Improve how your shop, office or website looks. Customers respond to it.', 'Do not give discounts only to please people.'],
+    },
   },
   7: {
     title: 'A year to look within',
@@ -65,6 +102,12 @@ export const YEAR_READINGS = {
     health: 'Rest is part of the work this year. Spend time in nature, reduce noise and keep up your regular check-ups.',
     opportunity: 'Clear understanding, a new study or a spiritual practice', caution: 'Withdrawing from people, or doubting everything',
     plan: ['Choose one subject or practice to study in depth.', 'Give it quiet time every day and keep notes.', 'Share what you are learning with one person you trust.', 'Decide, from what you have understood, what to pursue next year.'],
+    points: {
+      year: ['Personal year 7 slows the outer pace so that you can see clearly.', 'Ketu rules it, so study, research, faith and healing are its themes.', 'Delay is not failure this year. Use the time to prepare for year 8, when results come.'],
+      relation: ['Single: quality matters more than number. A thoughtful person suits you now.', 'In a relationship: you need quiet time. Say so, or it looks like coldness.', 'Do not test people with silence. Ask the question you are thinking about.'],
+      career: ['Research, analysis, healing, writing and specialist work do well.', 'Use the year for a deeper qualification.', 'Change jobs only with a confirmed offer in hand.'],
+      business: ['Improve quality and process before you expand.', 'Avoid new loans, unknown partners and quick-profit schemes.', 'Have contracts read by an expert before you sign.'],
+    },
   },
   8: {
     title: 'A year of results',
@@ -74,6 +117,12 @@ export const YEAR_READINGS = {
     health: 'Pressure settles in the body. Exercise, rest days and a lighter evening keep you able to carry the load.',
     opportunity: 'Recognition and reward for past work', caution: 'Judging everything by money, or being hard on people close to you',
     plan: ['Review money, property and dues honestly, and set one clear target.', 'Present your results and ask for what they are worth.', 'Strengthen savings and settle legal or tax matters.', 'Reward the people who helped you and plan long-term use of what you earned.'],
+    points: {
+      year: ['Personal year 8 brings the result of the last seven years of work.', 'Saturn rules it, so justice, discipline, property and position are its themes.', 'Honest work is rewarded, and unfinished duties come back. Settle them early.'],
+      relation: ['Single: work takes your time. Make space, or a good match may pass by.', 'In a relationship: money and duty can replace affection. Keep time that has no agenda.', 'Speak gently at home. Office firmness hurts there.'],
+      career: ['A strong year to ask for promotion, authority or fair pay.', 'Law, administration, finance, property and industry work do well.', 'Replies can come late. Follow up with patience and proof.'],
+      business: ['Good for large contracts, property and long-term investment.', 'Pay taxes, staff and suppliers on time. This year checks them.', 'Grow with systems and people, not only with your own hours.'],
+    },
   },
   9: {
     title: 'A year of completion',
@@ -83,5 +132,11 @@ export const YEAR_READINGS = {
     health: 'Emotion and anger can rise as things end. Physical activity and a pause before you reply protect your peace.',
     opportunity: 'Freedom from something that has run its course', caution: 'Holding on too long, or ending things in anger',
     plan: ['Write down what has run its course in work, home and habits.', 'Complete one long-pending project or duty.', 'Clear old accounts, papers and misunderstandings.', 'Let go with thanks and prepare quietly for a new beginning.'],
+    points: {
+      year: ['Personal year 9 closes the nine-year cycle. Complete, forgive and make room.', 'Mars rules it, so courage, energy, land and anger are its themes.', 'What ends this year has done its work. A new cycle begins in 2028.'],
+      relation: ['Single: close the old chapter fully before you begin a new one.', 'In a relationship: old hurts surface so that they can be settled.', 'Anger is the main risk. Do not end a bond in a heated moment.'],
+      career: ['Finish long projects and leave a good handover.', 'Medical, defence, sports, engineering, property and social work do well.', 'If a role ends, use the months to prepare for a fresh start in 2028.'],
+      business: ['Close what does not earn, and recover old payments.', 'Plan the next business now, and launch it in the next cycle.', 'Property and partnership disputes are best settled by talking.'],
+    },
   },
 };

@@ -8,6 +8,7 @@ import {REPORT_MODELS} from '../src/lib/report/models/index.js';
 import * as readings from '../src/data/reportReadings.js';
 import {YEAR_READINGS} from '../src/data/yearReadings.js';
 import {YEAR_OUTLOOKS} from '../src/data/yearOutlooks.js';
+import * as mobileMethod from '../src/data/mobileMethod.js';
 const today=new Date(2026,10,1,12);
 // Independently transcribed values from the supplied completed Biyyani report.
 const sample=readChart('1977-09-17','',today);
@@ -55,7 +56,32 @@ const named=REPORT_MODELS.name({...biyyani,otherNames:['Vikram Biyani']});
 assert.equal(named.current.total,33);assert.equal(named.current.status,'friend');assert.equal(named.alternatives.length,1);
 assert(named.additions.every(a=>a.total===33+a.value));
 const mobile=REPORT_MODELS.mobile(biyyani);
-assert.equal(mobile.mobile.total,45);assert.equal(mobile.mobile.number,9);assert.equal(mobile.mobile.status,'neutral');
+assert.equal(mobile.mobile.total,45);assert.equal(mobile.mobile.number,9);assert.equal(mobile.mobile.result,'neutral');
+// Adarshh's completed reports: which totals are lucky, neutral and to be avoided for a birth date, and the pairs of one number.
+const phoneFor=(dob,phone='1681715098',name='Asha Rao',otherPhones=[])=>REPORT_MODELS.mobile({dob,name,phone,otherPhones,today});
+const totalsOf=(dob)=>{const of=(kinds)=>phoneFor(dob).totals.filter(t=>kinds.includes(t.kind)).flatMap(t=>t.numbers).sort();return [of(['lucky']),of(['neutral']),of(['mixed','enemy','strongEnemy'])]};
+assert.deepEqual(totalsOf('1999-07-08'),[[5,6],[3,7,9],[1,2,4,8]]);
+assert.deepEqual(totalsOf('1977-09-17'),[[3,5,6],[7,9],[1,2,4,8]]);
+const sampled=phoneFor('1999-07-08').mobile;
+assert.deepEqual([sampled.total,sampled.number,sampled.result],[46,1,'strongEnemy']);
+assert.deepEqual(Object.fromEntries(sampled.pairs.flatMap(p=>p.pairs.map(pair=>[pair,p.kind]))),{98:'negative',81:'negative',16:'negative',68:'negative',17:'neutral',71:'neutral',15:'good'});
+// Every pair of different digits has a reading, and exactly the sheet's list is avoided.
+const {pairOf,KING_TOTALS,AVOID_DOUBLES}=await import('../src/data/mobileMethod.js');
+const digits=[1,2,3,4,5,6,7,8,9],avoided=[];
+for(const a of digits)for(const b of digits)if(a!==b){const p=pairOf(`${a}${b}`);assert(p,`${a}${b}`);if(p.kind==='negative'||p.avoid){avoided.push(a*10+b);assert(p.care,`${a}${b} needs a remedy`)}}
+assert.deepEqual(avoided,[14,41,16,61,18,81,23,32,26,62,27,72,28,82,34,43,45,54,46,64,48,84,67,76,68,86,89,98,36,63,49,94,58,85].sort((a,b)=>a-b));
+assert.deepEqual(AVOID_DOUBLES,[0,2,4,7,8,9]);
+for(const lists of Object.values(KING_TOTALS))assert.deepEqual(Object.values(lists).flat().sort(),digits);
+// Whoever asks, there is at least one preferred total to choose.
+for(let d=1;d<=31;d++)for(const month of ['01','03','05','07','08','10','12'])assert(phoneFor(`1990-${month}-${String(d).padStart(2,'0')}`).choose.length);
+// Rules that depend on the person, doubles, and the order of offered numbers.
+assert.equal(phoneFor('1990-05-29','9291010101').mobile.pairs.find(p=>p.pairs.includes('29')).avoid,true);
+assert.equal(phoneFor('1990-05-23','9291010101').mobile.pairs.find(p=>p.pairs.includes('29')).avoid,false);
+assert.equal(phoneFor('1990-05-23','9122131313',"Kavya Rao").mobile.repeats.find(r=>r.digit===2).conditions.length,1);
+assert.deepEqual(phoneFor('1990-05-23','5551300000').mobile.marked,['00000','555']);
+const offered=phoneFor('1999-07-08','1681715098','Asha Rao',['1681715098','1131578519','9131351315']);
+assert.equal(offered.alternatives[0].result,'lucky');assert.equal(offered.alternatives.at(-1).result,'strongEnemy');
+for(const y of Object.values(YEAR_READINGS))for(const topic of ['year','relation','career','business'])assert(y.points[topic].length>=3);
 const couple=REPORT_MODELS.compatibility({...biyyani,partnerName:'Priya Sharma',partnerDob:'1990-05-23'});
 assert.deepEqual(couple.layers.slice(0,2).map(l=>[l.one,l.two]),[[8,5],[5,2]]);
 assert.throws(()=>REPORT_MODELS.compatibility({...biyyani,partnerName:'Priya',partnerDob:'1990-02-31'}));
@@ -78,6 +104,7 @@ const dictionary=(file)=>JSON.parse(readFileSync(new URL(`../src/i18n/${file}.js
 const toHindi=createTranslator({...dictionary('hi'),...dictionary('hi-reports')});
 const texts=(value)=>typeof value==='string'?[value.replaceAll('**','')]:value&&typeof value==='object'?Object.values(value).flatMap(texts):[];
 const outlook=YEAR_OUTLOOKS[2027];
-const written=texts([readings,YEAR_READINGS,outlook.areas.map(a=>[a.area,a.focus]),Object.values(outlook.mulanks).map(m=>[m.outlook,m.watch,m.remedies])]).filter(t=>t.includes(' '));
+const sheetPairs=[...Array(100).keys()].map(n=>mobileMethod.pairOf(String(n).padStart(2,'0')));
+const written=texts([mobileMethod,sheetPairs,readings,YEAR_READINGS,outlook.areas.map(a=>[a.area,a.focus]),Object.values(outlook.mulanks).map(m=>[m.outlook,m.watch,m.remedies])]).filter(t=>t.includes(' '));
 assert.deepEqual(written.filter(t=>toHindi(t)===t),[]);
 console.log('Numerology verified against the supplied name/grid example, compatibility worked example, phone arithmetic and invalid inputs.');

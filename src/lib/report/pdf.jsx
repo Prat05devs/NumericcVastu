@@ -169,6 +169,8 @@ function lead(container, element, nodes) {
   if (nodes.has(element)) nodes.set(first, nodes.get(element));
   return first;
 }
+/** A problem with its remedy is kept on one page up to this many characters (about a third of a page). */
+const KEEP_WHOLE = 600;
 const HEADINGS = ['h3', 'h4', 'h5', 'summary'];
 /** What may be kept whole beside its heading: anything short. Long boxes and tables must stay free to split. */
 const isShort = (node) => !node || ['p', 'a'].includes(tag(node)) || ['fr-facts', 'fr-calc'].some((c) => has(node, c)) || (tag(node) === 'table' ? node.querySelectorAll('tr').length <= 6 : ['ul', 'ol', 'div'].includes(tag(node)) && textOf(node).length < 500);
@@ -313,8 +315,8 @@ function block(node, s) {
   if (has(node, 'fr-grid-pair')) return grids(node, s);
   if (has(node, 'fr-remedy-box')) return boxed(node, s, {marginTop: 8, backgroundColor: C.lavender, borderLeftWidth: 3, borderLeftColor: C.purple, borderRadius: 5, paddingTop: 2, paddingBottom: 9, paddingHorizontal: 12});
   if (has(node, 'fr-current')) return boxed(node, s, {marginTop: 10, backgroundColor: C.sindoorSoft, borderLeftWidth: 3, borderLeftColor: C.sindoor, borderRadius: 5, paddingBottom: 8, paddingHorizontal: 11});
-  // A divider line rather than a border: react-pdf mis-draws top borders on boxes that split across pages.
-  if (has(node, 'fr-missing')) return withId(node, <View key={k()} style={{marginTop: 14}}><View style={{height: 1.2, backgroundColor: C.sindoorLine, marginBottom: 2}}/>{children(node, s, s.p)}</View>);
+  // A short problem and its remedy stay on one page. A divider line rather than a border: react-pdf mis-draws top borders on boxes that split across pages.
+  if (has(node, 'fr-missing')) return withId(node, <View key={k()} wrap={textOf(node).length > KEEP_WHOLE} style={{marginTop: 14}}><View style={{height: 1.2, backgroundColor: C.sindoorLine, marginBottom: 2}}/>{children(node, s, s.p)}</View>);
   if (t === 'summary') return <Text key={k()} style={s.h5} minPresenceAhead={30}>{textOf(node)}</Text>;
   if (t === 'h3') return withId(node, <Text key={k()} style={s.h3} minPresenceAhead={60}>{children(node, s).flatMap((x) => x.props.children)}</Text>);
   if (t === 'h4') return withId(node, <Text key={k()} style={s.h4} minPresenceAhead={40}>{children(node, s).flatMap((x) => x.props.children)}</Text>);

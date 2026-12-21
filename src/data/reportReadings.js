@@ -20,20 +20,13 @@ export const YEAR_WITH_BIRTH = {
   shortTerm: 'This personal year helps your birth number for short tasks. Avoid long commitments made in a hurry.',
 };
 
-/** The overall verdict on a name or phone number, from Mulank and Bhagyank together. */
+/** The overall verdict on a name number, from Mulank and Bhagyank together. */
 export const NAME_VERDICTS = {
   friend: ['Your name supports your birth numbers', 'The full name number is friendly in your chart. The name carries your effort forward, so use it in full and keep one spelling everywhere.'],
   neutral: ['Your name is neutral to your birth numbers', 'The name neither lifts nor holds back your chart. Neutral does not mean unsuitable, and it is not a reason by itself to change a spelling.'],
   enemy: ['Your name works against one of your birth numbers', 'The full name number is an enemy of your Mulank or Bhagyank in the compatibility chart. You may feel that your effort is noticed late. This is the case in which a spelling review is most useful.'],
   shortTerm: ['Your name gives short-term support only', 'This number is accepted for short-term matters but not for long-term ones. A spelling review is worth considering before you use the name on something meant to last.'],
 };
-export const PHONE_VERDICTS = {
-  friend: ['This number supports you', 'The total is friendly in your chart. Keep it for your main calls, your bank and your work.'],
-  neutral: ['This number is neutral for you', 'The total neither helps nor harms. There is no need to change it for numerology alone.'],
-  enemy: ['This number works against your chart', 'The total is an enemy of your Mulank or Bhagyank. If you are choosing a new number, look for a friendly total. Until then, avoid using this one for important deals.'],
-  shortTerm: ['This number suits short-term use only', 'The total is accepted for short-term matters but not for long-term ones. Use it for travel, a project or a second line, not as your main number.'],
-};
-
 /** Name numbers 1–9: first = how the first name is received in daily life, full = how the full name works in formal life. */
 export const NAME_READINGS = {
   1: {first: 'People sense confidence and expect you to take the lead.', full: 'On papers, profiles and introductions, the name asks for authority. It suits founders, managers and independent professionals.'},
@@ -87,7 +80,7 @@ export const COUPLE_QUESTIONS = {
   married: ['Which responsibility feels unfair at the moment, and how can we divide it again?', 'What do we each need more of: time, help, appreciation or space?', 'Which money decision needs both of us this year?', 'Which old argument keeps returning, and what is it really about?', 'What will we do together every week that is only for us?'],
 };
 
-/** What goes wrong when a name or phone number clashes with a core number, and the practical fix. */
+/** What goes wrong when a name number clashes with a core number, and the practical fix. */
 export const ISSUES = {
   nameFull: {
     enemy: 'Your full name number is an enemy of this core number. Effort can go unnoticed, papers and approvals can take longer, and people may form the wrong first impression.',
@@ -98,16 +91,6 @@ export const ISSUES = {
     enemy: 'Your first name number is an enemy of this core number. It is the name you hear all day, so the strain shows in everyday dealings: small misunderstandings and tiredness around people.',
     shortTerm: 'Your first name number supports this core number for short tasks only. Daily contact begins warmly and needs effort to last.',
     steps: ['In introductions and work messages, use your full name if its number is friendlier than your first name.', 'Ask close people to call you by one fixed form of your name instead of many short forms.'],
-  },
-  phone: {
-    enemy: 'Your phone total is an enemy of this core number. Calls may bring delays, unclear promises or disputes more often than you would like.',
-    shortTerm: 'Your phone total suits this core number for short-term matters only. Talks start well and then stall.',
-    steps: ['For your main number, choose one whose digits add up to a friendly number. The chapter on choosing a number lists them.', 'Until you change it, confirm money, dates and terms in writing after every important call.', 'Move your most important contacts to the new number first and keep the old one active until every account is updated.'],
-  },
-  phoneName: {
-    enemy: 'Your phone total is an enemy of your name number. People may reach you easily and still misread you.',
-    shortTerm: 'Your phone total and your name number support each other for a short while only.',
-    steps: ['Begin calls with your full name and the reason for the call.', 'Save your full name, in one spelling, on your WhatsApp profile and caller ID.'],
   },
 };
 /** Practical fixes when one of a person's numbers is difficult in the year being read. */
@@ -132,3 +115,12 @@ export const COUPLE_ISSUES = {
 };
 export const COUPLE_REPEATED = 'Both of you carry the same heavy number here, so stubbornness and silence can double.';
 export const COUPLE_SHORT = 'This pair works well for short periods and then needs a fresh agreement.';
+/**
+ * Remedies for number 5 from the second sample report Adarshh sent (21 December 2026). Only the short reports use them;
+ * the complete report on sale keeps its approved list (REMEDY_PRACTICES in reportGuidance.js).
+ */
+export const FIVE_PRACTICES = [
+  {id: 'crystal-mala', title: 'Crystal mala or bracelet', kind: 'wear', triggers: [{number: 5}], how: 'Wear a crystal mala or a crystal bracelet. Let it remind you to finish one conversation or task before the next.', rhythm: 'Wear it daily.'},
+  {id: 'budh-yantra', title: 'Budh yantra placement', kind: 'place', triggers: [{number: 5}], how: 'Place a Budh Pyra yantra in the north of your home, or a Surya Budh yantra in the north or east. Keep the centre of the home open.', rhythm: 'A permanent placement. Adarshh can confirm the best spot from your floor plan.'},
+  {id: 'narayan-plants', title: 'Prayer to Lord Narayan and care for plants', kind: 'worship', triggers: [{number: 5}], how: 'Pray to Lord Narayan, water your plants, and help birds by giving them water and grain.', rhythm: 'Regularly, as you are able.'},
+];

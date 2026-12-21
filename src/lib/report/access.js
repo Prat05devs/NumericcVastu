@@ -33,7 +33,7 @@ export function reportInputs(body, {strict = false} = {}) {
   try { createFullReport(inputs); } catch (error) { throw Object.assign(new Error(error.message || 'Please check your details.'), {status: 400}); }
   return inputs;
 }
-const lines = (value, clean) => [...new Set(text(String(value ?? '').replace(/[\r\n]+/g, ','), 300).split(',').map(clean).filter(Boolean))].slice(0, 5);
+const lines = (value, clean, most = 5) => [...new Set(text(String(value ?? '').replace(/[\r\n]+/g, ','), 300).split(',').map(clean).filter(Boolean))].slice(0, most);
 const gender = (value) => (['male', 'female'].includes(value) ? value : '');
 /** A national number: spaces, a country code (+91) and a leading 0 are dropped, since the calculation leaves them out. */
 const phoneDigits = (value) => { const d = text(value, 20).replace(/\D/g, ''); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d.startsWith('0') ? d.slice(1) : d; };
@@ -42,7 +42,7 @@ const STAFF_INPUTS = {
   complete: (body) => reportInputs({...body, phone: phoneDigits(body.phone)}, {strict: true}),
   'year-2027': (body) => STAFF_INPUTS.complete(body),
   name: (body) => ({name: text(body.name, 80), dob: text(body.dob, 10), otherNames: lines(body.otherNames, (n) => n.trim().slice(0, 80))}),
-  mobile: (body) => ({name: text(body.name, 80), dob: text(body.dob, 10), phone: phoneDigits(body.phone), otherPhones: lines(body.otherPhones, phoneDigits)}),
+  mobile: (body) => ({name: text(body.name, 80), dob: text(body.dob, 10), phone: phoneDigits(body.phone), otherPhones: lines(body.otherPhones, phoneDigits, 10)}),
   compatibility: (body) => ({name: text(body.name, 80), dob: text(body.dob, 10), gender: gender(body.gender), partnerName: text(body.partnerName, 80), partnerDob: text(body.partnerDob, 10), partnerGender: gender(body.partnerGender), stage: text(body.stage, 20)}),
 };
 /** Checks a staff request by building the report once; throws with the reason to show. */

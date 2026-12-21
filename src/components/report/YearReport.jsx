@@ -6,6 +6,8 @@ import {Calc, Closing, CoreRemedy, Facts, formatDay, Next, RELATION, RemedyCase,
 const plain = text => text.replace(/\*\*/g, '');
 const planetOf = n => `${n} · ${NUMBERS[n].planet}`;
 
+const Points = ({items}) => <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>;
+
 /** "How your 2027 will be": the year read through a person's own numbers, with a remedy for everything the year may disturb. */
 export const YEAR_PARTS = [
   {title: 'Your year', chapters: [1, 2, 3, 4]},
@@ -38,7 +40,7 @@ export const YEAR_CHAPTERS = [
   </>],
   ['Your personal year and Maha Dasha', (r, {locale}) => <>
     <h3>{`Personal year ${r.personal.number}`}</h3>
-    <p>{r.personal.title}</p><p>{YEAR_WITH_BIRTH[r.personal.withBirth]}</p>
+    <p>{r.personal.title}</p><Points items={r.personal.points.year}/><p>{YEAR_WITH_BIRTH[r.personal.withBirth]}</p>
     <h3>Your Maha Dasha in 2027</h3>
     <p>{r.periods.length > 1 ? 'Your Maha Dasha changes on your birthday in 2027, so the year has two different halves.' : 'One Maha Dasha runs through the whole of 2027.'}</p>
     {r.periods.map(p => <div className="fr-period" key={p.from}><h4>{planetOf(p.n)}</h4><p className="fr-label" translate="no">{formatDay(p.starts, locale)} – {formatDay(p.ends, locale)}</p><p>{p.theme}</p>
@@ -52,7 +54,8 @@ export const YEAR_CHAPTERS = [
   </>],
   ['Your 2027 remedy kit', (r, {currency}) => <RemedyKit kit={r.kit} colours={r.colours} person={r.names.name} currency={currency}/>],
   ['Career, business and money', (r, {currency}) => <>
-    <h3>Career and business</h3><p>{r.personal.career}</p><p>{r.work.birth[1]}</p>
+    <h3>Career in 2027</h3><p>{r.personal.career}</p><Points items={r.personal.points.career}/><p>{r.work.birth[1]}</p>
+    <h3>Business in 2027</h3><Points items={r.personal.points.business}/>
     <h3>Money</h3><p>{r.personal.money}</p><p>{r.profiles.birth.money[0]}</p>
     <h3>Health and energy</h3><p>{r.personal.health}</p>
     <Next id="consult-career" currency={currency}>Facing a job change, a new business or a large purchase in 2027? Adarshh compares your real options with your numbers and helps you choose the timing.</Next>
@@ -63,6 +66,7 @@ export const YEAR_CHAPTERS = [
       <h3>{love.heading}</h3>
       {['single', 'unspecified'].includes(status) && <><h4>If you are single</h4><p>{love.single}</p></>}
       {status !== 'single' && <><h4>{status === 'developing' ? 'If a connection is developing' : 'If you are already in a relationship'}</h4><p>{love.committed}</p></>}
+      <h3>Your relationships in 2027</h3><Points items={r.personal.points.relation}/>
       <h3>What could go wrong, and how to mend it</h3><p>{r.profiles.birth.relationship.friction}</p><p>{r.profiles.birth.relationship.repair}</p>
       {r.partner && <><h3>The second person’s 2027</h3><p>Date of birth: <span translate="no">{formatDay(r.partner.dob, locale)}</span></p>
         <Facts rows={[['Your personal year', r.personal.number], ['Their personal year', r.partner.personal.number]]}/>

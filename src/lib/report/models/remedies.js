@@ -1,6 +1,7 @@
 import {NUMBERS, relation} from '../../numerology.js';
 import {REVIEW} from './shared.js';
 import {MISSING_REMEDIES} from '../../../data/remedies.js';
+import {FIVE_PRACTICES} from '../../../data/reportReadings.js';
 import {REMEDY_FOCUS, REMEDY_PRACTICES} from '../../../data/reportGuidance.js';
 
 /** Items a person wears or places, which NumericcVaastu can supply; the rest are practices that cost nothing. */
@@ -11,7 +12,7 @@ export const isItem = (practice) => ['wear', 'place'].includes(practice.kind);
  * An item whose number is difficult for this chart is marked for a check with Adarshh before buying.
  */
 export function remedySet(chart, number) {
-  const practices = REMEDY_PRACTICES.filter((p) => p.triggers.some((t) => t.number === number));
+  const practices = [...REMEDY_PRACTICES, ...FIVE_PRACTICES].filter((p) => p.triggers.some((t) => t.number === number));
   const review = [chart.mulank, chart.bhagyank].some((core) => REVIEW.includes(relation(core, number)));
   return {
     number, planet: NUMBERS[number].planet, day: NUMBERS[number].day, habit: REMEDY_FOCUS[number].how,
