@@ -1,6 +1,6 @@
 import {fetchPaymentWithOrder} from '../../../../lib/razorpay';
 import {issuePass} from '../../../../lib/report/access';
-import {inputsFromOrder} from '../../../../lib/report/fromOrder';
+import {inputsFromOrder, orderHasReport} from '../../../../lib/report/fromOrder';
 
 /**
  * "Already paid?" — reissues the report pass from Razorpay's own record, for a buyer on another device or after the
@@ -26,9 +26,8 @@ export async function POST(request) {
   const found = await fetchPaymentWithOrder(paymentId);
   if (!found) return notFound;
   const {payment, order} = found;
-  const notes = order.notes || {};
   const paid = payment.status === 'captured' || order.status === 'paid';
-  if (!paid || notes.offer_id !== 'report-full') return notFound;
+  if (!paid || !orderHasReport(order)) return notFound;
   try {
     const {inputs, numbers} = inputsFromOrder(order);
     // Either number works: the buyer's WhatsApp (notes, Razorpay contact) or the phone analysed in the report.

@@ -6,7 +6,8 @@
  * page strengthens the same entity. Only visible, verifiable facts belong here: no self-written star ratings.
  */
 import {contact} from '../data/contact';
-import {book, social, stat} from '../data/media';
+import {book, social} from '../data/media';
+import {stat} from '../data/stats';
 import {highlights} from '../data/achievements';
 import {brand, person, serviceAreas} from '../data/seo';
 import {offerCatalog, consultations, courses, getPrice} from '../data/offers';
@@ -93,7 +94,7 @@ export function siteGraph() {
         alternateName: person.alternateNames,
         disambiguatingDescription: person.disambiguation,
         jobTitle: person.jobTitles,
-        description: [person.description, stat('Consultations') && `${stat('Consultations')} consultations and ${stat('Years of practice')} years of practice.`].filter(Boolean).join(' '),
+        description: [person.description, `${stat('consultations')} consultations and ${stat('years')} years of practice.`].filter(Boolean).join(' '),
         url: absoluteUrl('/about'),
         image: absoluteUrl('/images/gallery/media-podcast-studio.webp'),
         worksFor: ref(ids.business),

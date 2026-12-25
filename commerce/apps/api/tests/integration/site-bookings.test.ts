@@ -49,6 +49,23 @@ describe('main-website bookings', () => {
     expect((await site.post('/internal/bookings', {environment: 'live', providerOrderId: `order_${ulid()}`, paymentStatus: 'PAID'}, auth)).status).toBe(422);
   });
 
+  it('a report added to a consultation reaches the customer email and staff', async () => {
+    const site = await new Client().init();
+    const orderId = `order_${ulid()}`;
+    const name = 'Personal Numerology Blueprint Session + Complete Numerology Report';
+    const link = 'https://www.numericcvaastu.com/my-report/open?pass=addon-pass&lang=en';
+    const {body} = await site.post('/internal/bookings', booking(orderId, 'CREATED', {offerName: name, customer: {name: 'Bump Test', email: 'bump@example.test'}, details: {addOn: 'Complete Numerology Report', reportName: 'Bump Test'}}), auth);
+    await site.post('/internal/bookings', {environment: 'live', providerOrderId: orderId, providerPaymentId: 'pay_bump', paymentStatus: 'PAID', reportUrl: link}, auth);
+    await runOutbox();
+    const mail = devMailbox().find((m) => m.to === 'bump@example.test')!;
+    expect(mail.text).toContain(link);
+    const support = await staff('SUPPORT');
+    expect((await support.get(`/admin/bookings/${body.data.id}/report`)).body.data.customerLink).toBe(link);
+    // A consultation booked without the report has none to open.
+    const plain = await site.post('/internal/bookings', booking(`order_${ulid()}`, 'PAID'), auth);
+    expect((await support.get(`/admin/bookings/${plain.body.data.id}/report`)).status).toBe(404);
+  });
+
   it('a webhook that arrives before the order call still creates the booking with its details', async () => {
     const site = await new Client().init();
     const orderId = `order_${ulid()}`;

@@ -196,8 +196,6 @@ a.sale-strip__item:hover { color: var(--gold); }
 /* sale prices */
 .nv-price-was { opacity: .55; font-weight: 500; margin-right: 2px; }
 .nv-price-sale { color: inherit; }
-.co-summary__sale { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; font-weight: 700; color: #1d7a4d; margin-top: 8px; }
-.co-summary__sale s { color: var(--muted); font-weight: 500; margin-right: 6px; }
 
 /* Offer flash: the report's Deepawali special (components/Price.jsx, PromoBadge.jsx) */
 .nv-price-flash{display:inline-block;color:#b4232f;font-weight:800;animation:nv-flash 1.6s ease-in-out infinite}

@@ -3,10 +3,10 @@ import {getCourseDetail} from './courseDetails';
 import {consultScenarios, consultShortNames} from './consultScenarios';
 import {faqs, googleReviews} from './content';
 import {contact} from './contact';
-import {book, social, stat} from './media';
+import {book, social} from './media';
+import {stat} from './stats';
 import {highlights, achievementCount} from './achievements';
 import {predictionStats} from './predictions';
-import {PODCAST_CONVERSATIONS} from './podcasts';
 import {locations} from './locations';
 import {buildMessage, whatsappUrl} from '../lib/whatsapp';
 import {store, shopCategories, wristwatches} from './shop';
@@ -173,7 +173,7 @@ export function guideEntries(posts) {
     ...courses.flatMap(courseEntries),
     {
       id: 'about', label: 'About Adarshh Panndey',
-      text: ['Adarshh Panndey is the founder of NumericcVaastu. He began his career in the pharmaceutical industry before moving into numerology and education, and now runs a consulting practice and an academy.', `${stat('Years of practice')} years of practice, ${stat('Consultations')} consultations, and author of ${book.fullTitle}.`],
+      text: ['Adarshh Panndey is the founder of NumericcVaastu. He began his career in the pharmaceutical industry before moving into numerology and education, and now runs a consulting practice and an academy.', `${stat('years')} years of practice, ${stat('consultations')} consultations, and author of ${book.fullTitle}.`],
       links: [['Read his story', '/about'], ['See his achievements', '/achievements']],
       next: ['achievements', 'book', 'find-consult'],
       keys: 'adarshh adarsh aadarsh panndey pandey founder who numerologist experience story background guru sir',
@@ -203,7 +203,7 @@ export function guideEntries(posts) {
     },
     {
       id: 'podcasts', label: 'Podcasts',
-      text: [`Watch ${PODCAST_CONVERSATIONS}+ podcast conversations with Adarshh on mobile numbers, names and birth dates, the Lo Shu grid, career, karma and remedies.`],
+      text: [`Watch ${stat('podcasts')} podcast conversations with Adarshh on mobile numbers, names and birth dates, the Lo Shu grid, career, karma and remedies.`],
       links: [['Watch the podcasts', '/podcasts'], ['YouTube channel', social.youtube]],
       next: ['predictions', 'videos'],
       keys: 'podcast podcasts interview episode show youtube watch listen',

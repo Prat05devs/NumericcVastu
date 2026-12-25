@@ -237,9 +237,11 @@ function reportLinks(link: string) {
 route(r, {method: 'get', path: '/admin/bookings/:id/report', access: 'STAFF:requests.read', tag: 'Admin requests', summary: 'Report PDF links for a paid report booking (audited)'}, requireStaff('requests.read'), async (req, res) => {
   noStore(res);
   const booking = await prisma.serviceBooking.findUnique({where: {id: param(req, 'id')}});
-  if (!booking || booking.kind !== 'report') throw notFound('Report booking');
-  if (booking.paymentStatus !== 'PAID' && booking.paymentStatus !== 'REFUNDED') throw new AppError('CONFLICT', 409, 'This report has not been paid.');
+  if (!booking) throw notFound('Report booking');
   const stored = JSON.parse(decrypt(booking.contactRef)) as {customer: Record<string, string>; details: Record<string, string>; links?: Record<string, string>};
+  // A report bought on its own, or added to a course or consultation at checkout.
+  if (booking.kind !== 'report' && !stored.details.addOn) throw notFound('Report booking');
+  if (booking.paymentStatus !== 'PAID' && booking.paymentStatus !== 'REFUNDED') throw new AppError('CONFLICT', 409, 'This report has not been paid.');
   let link = stored.links?.report;
   if (!link && booking.providerPaymentId && env().SITE_BOOKINGS_SECRET) {
     const r2 = await fetch(`${env().SITE_URL}/api/report/staff-link`, {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: `Bearer ${env().SITE_BOOKINGS_SECRET}`}, body: JSON.stringify({paymentId: booking.providerPaymentId}), signal: AbortSignal.timeout(20000)}).catch(() => null);

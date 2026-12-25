@@ -8,7 +8,9 @@ import {SiteFooter} from '../../components/SiteChrome';
 import WhatsAppIcon from '../../components/WhatsAppIcon';
 import FloatingNumbers from '../../components/FloatingNumbers';
 import {achievementCount, bookLaunch, groups, highlights, moments, press} from '../../data/achievements';
-import {book, bookVideo, stat} from '../../data/media';
+import {book, bookVideo} from '../../data/media';
+import {stat} from '../../data/stats';
+import {loadFigures} from '../../lib/figures';
 import LocalVideo from '../../components/LocalVideo';
 import {contact} from '../../data/contact';
 import {pageMetadata} from '../../data/seo';
@@ -34,7 +36,8 @@ function Photo({src, w, h, caption, sizes}) {
   </figure></LocalizedContent>;
 }
 
-export default function Page() {
+export default async function Page() {
+  await loadFigures();
   const [lead, ...rest] = highlights;
   return <LocalizedContent><>
     <main id="main" className="hv ac-page">
@@ -47,8 +50,8 @@ export default function Page() {
             <p>Awards, honours and press for Adarshh Panndey, founder of NumericcVaastu Training &amp; Consultancy LLP, author and numerology career coach.</p>
             <ul className="pc-stats">
               <li><strong data-count>{achievementCount}+</strong>awards, honours and certificates</li>
-              <li><strong data-count>{stat('Consultations')}</strong>consultations</li>
-              <li><strong data-count>{stat('Years of practice')}</strong>years of practice</li>
+              <li><strong data-count>{stat('consultations')}</strong>consultations</li>
+              <li><strong data-count>{stat('years')}</strong>years of practice</li>
             </ul>
           </div>
           <figure className="ac-hero__media">

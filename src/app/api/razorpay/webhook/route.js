@@ -1,7 +1,8 @@
 import {fetchPaymentWithOrder, findOffer, paymentMode, verifyWebhook, summariseEvent} from '../../../../lib/razorpay';
+import {bumpDetails, readBumpNote} from '../../../../lib/orderBump';
 import {reportLinkFromOrder} from '../../../../lib/report/fromOrder';
 import {customerKey} from '../../../../lib/coupons';
-import {recordBooking} from '../../../../lib/bookings';
+import {bookingOffer, recordBooking} from '../../../../lib/bookings';
 import {notifyBooking} from '../../../../lib/notify';
 
 /**
@@ -41,12 +42,13 @@ export async function POST(request) {
   // Only website offers: the crystal shop's orders on the same Razorpay account are recorded by the shop itself.
   const offer = findOffer(summary.offerId);
   if (status && summary.orderId && offer) {
-    const {offer: _o, offer_id: _id, name: _n, phone: _p, email: _e, city: _c, coupon, discount, ...details} = summary.details || {};
+    const {offer: _o, offer_id: _id, name: _n, phone: _p, email: _e, city: _c, coupon, discount, add_on: addOn, report, ...details} = summary.details || {};
+    const bump = addOn ? findOffer(addOn) : null;
+    if (bump) Object.assign(details, bumpDetails(bump, readBumpNote(report)));
     // A report bought by someone who closed the tab still gets its link in the confirmation email.
-    const reportUrl = status === 'PAID' && offer.kind === 'report' && summary.paymentId ? reportLinkFromOrder((await fetchPaymentWithOrder(summary.paymentId))?.order, summary.paymentId) : null;
+    const reportUrl = status === 'PAID' && (offer.kind === 'report' || bump) && summary.paymentId ? reportLinkFromOrder((await fetchPaymentWithOrder(summary.paymentId))?.order, summary.paymentId) : null;
     await recordBooking({
-      offerId: offer.id, offerName: offer.name, kind: offer.kind,
-      currency: summary.currency === 'USD' ? 'USD' : 'INR', amountMinor: Math.round(summary.amount * 100),
+      ...bookingOffer(offer, summary.currency === 'USD' ? 'USD' : 'INR', Math.round(summary.amount * 100), bump),
       provider: 'razorpay', environment: paymentMode() === 'test' ? 'test' : 'live', providerOrderId: summary.orderId,
       ...(summary.paymentId && {providerPaymentId: summary.paymentId}), paymentStatus: status,
       ...(status === 'FAILED' && summary.error && {failureReason: summary.error.slice(0, 300)}),

@@ -1,5 +1,7 @@
 import {appearances, ownShow} from './podcasts';
 import {contact} from './contact';
+import {figure, stat} from './stats';
+import {formatTotal} from '../lib/formatCount';
 
 /**
  * Homepage proof, social and video content.
@@ -17,21 +19,19 @@ export const social = {
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_URL || `https://wa.me/${contact.whatsapp}?text=` + encodeURIComponent('Namaste Adarshh ji 🙏 I found you on numericcvaastu.com and would like to know more.'),
 };
 
-/** Public Instagram profile snapshot, copied from instagram.com/numerologybyaadarshh on 10 October 2026; followers
- *  updated to 25K+ by the client on 2 November 2026. Update the counts from time to time; the photo is Instagram's 150px version (ask for a larger original). */
+/** Public Instagram profile snapshot, copied from instagram.com/numerologybyaadarshh on 10 October 2026. Its
+ *  numbers come from the back office (data/stats.js); the photo is Instagram's 150px version (ask for a larger original). */
 export const instagramProfile = {
   handle: 'numerologybyaadarshh',
   verified: true,
   name: 'Adarshh Panndey | India Leading Numerology Career Coach',
   category: 'Astrologist and psychic',
   avatar: '/images/reels/profile-numerologybyaadarshh.webp',
-  counts: [['1,382', 'posts'], ['25K+', 'followers'], ['410', 'following']],
-  bio: ['🎓 India’s Leading Numerologist & Vastu Expert', '🔮 Crystals | Rudraksha', '✨ 7+ Years | 20K+ Consultations', '🚀 Learn Now! 👇'],
+  get counts() { return [[figure('instagramPosts').toLocaleString('en-US'), 'posts'], [formatTotal(figure('followers')), 'followers'], [figure('instagramFollowing').toLocaleString('en-US'), 'following']]; },
+  get bio() { return ['🎓 India’s Leading Numerologist & Vastu Expert', '🔮 Crystals | Rudraksha', `✨ ${stat('years')} Years | ${formatTotal(figure('consultations'))} Consultations`, '🚀 Learn Now! 👇']; },
   link: {label: 'learn.numericcvaastu.com', href: 'https://learn.numericcvaastu.com/'},
   asOf: '10 October 2026',
 };
-
-export {stats, stat, studentsTrained} from './stats';
 
 export const book = {
   title: 'Numerology: Numbers That Speak',

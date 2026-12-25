@@ -4,6 +4,7 @@ import {usePathname} from 'next/navigation';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import LocalizedContent from '../i18n/LocalizedContent';
 import {promoFor, reportOffer} from '../data/offers';
+import {timeLeft} from '../lib/timeLeft';
 import {useSales} from './SaleProvider';
 import Price from './Price';
 
@@ -11,11 +12,6 @@ const SEEN = 'nv-offer-toast'; // per browser session: 'closed' once dismissed
 const HIDE_ON = ['/checkout', '/my-report', '/book-consultation'];
 /** Decorations (back office → Sales & festive themes) that also turn the corner card into a centred festive pop-up. */
 const FESTIVE = ['snow'];
-const left = (end, now) => {
-  const ms = Math.max(0, new Date(end).getTime() - now);
-  const d = Math.floor(ms / 86_400_000), h = Math.floor((ms % 86_400_000) / 3_600_000), m = Math.floor((ms % 3_600_000) / 60_000);
-  return d ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`;
-};
 
 /**
  * Corner offer card, the way large stores announce a running sale: slides in after a short pause or a third of the
@@ -70,7 +66,7 @@ export default function OfferToast() {
     <span className="ot-tag">{o.tag}</span>
     <b className="ot-title">{o.title}</b>
     {o.price && <span className="ot-price"><Price offer={reportOffer}/></span>}
-    {o.ends && <span className="ot-ends">Ends in <strong>{left(o.ends, now)}</strong></span>}
+    {o.ends && <span className="ot-ends">Ends in <strong>{timeLeft(o.ends, now)}</strong></span>}
     <Link className="ot-cta" href={o.href} onClick={close}>{o.cta} →</Link>
     {offers.length > 1 && <span className="ot-dots" aria-hidden="true">{offers.map((x, k) => <i key={x.key} className={k === i % offers.length ? 'on' : ''}/>)}</span>}
   </aside></LocalizedContent>;
@@ -109,7 +105,7 @@ function FestivePopup({sale, now, onClose}) {
         <Link href="/numerology-report#order" onClick={onClose}><span>Complete report</span> <Price offer={reportOffer}/></Link>
       </nav>
       <div className="fx-foot">
-        {sale.showCountdown && <span className="fx-ends">Ends in <strong>{left(sale.endsAt, now)}</strong></span>}
+        {sale.showCountdown && <span className="fx-ends">Ends in <strong>{timeLeft(sale.endsAt, now)}</strong></span>}
         <Link className="fx-cta" href="/consultations" onClick={onClose}>Book a consultation</Link>
         <Link className="fx-alt" href="/courses" onClick={onClose}>Explore courses</Link>
         <button type="button" className="fx-no" onClick={onClose}>No thanks</button>

@@ -6,9 +6,6 @@
  * Thumbnails are saved locally (public/images/podcasts) so nothing loads from YouTube until a visitor presses play.
  */
 
-/** Total podcast conversations, as given by the client on 3 November 2026. The lists below are a selection of them. */
-export const PODCAST_CONVERSATIONS = 80;
-
 export const TOPICS = ['Predictions', 'Mobile numbers', 'Name & birth date', 'Lo Shu grid', 'Career & business', 'Karma & remedies'];
 
 /** Appearances as a guest on other shows, most viewed first. */

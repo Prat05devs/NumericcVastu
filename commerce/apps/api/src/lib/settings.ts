@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {AffiliateSettings, InternationalSettings, ShippingSettings, TaxSettings} from '@sc/contracts';
+import {AffiliateSettings, InternationalSettings, ShippingSettings, SiteFigures, TaxSettings} from '@sc/contracts';
 import {prisma, type Tx} from './db.js';
 import {toPlain} from './http.js';
 
@@ -28,6 +28,7 @@ export const SETTINGS = {
   ai: AiSettings,
   navigation: NavigationSettings,
   siteEvents: SiteEventsSettings,
+  siteFigures: SiteFigures,
   affiliates: AffiliateSettings,
   international: InternationalSettings,
 } as const;
@@ -40,6 +41,7 @@ const DEFAULTS: {[K in SettingKey]?: SettingValue<K>} = {
   ai: {},
   navigation: {highlights: []},
   siteEvents: {events: []},
+  siteFigures: {},
 };
 
 export async function getSetting<K extends SettingKey>(key: K, db: Tx | typeof prisma = prisma): Promise<SettingValue<K> | null> {

@@ -1,5 +1,6 @@
 'use client';
-import {useCheckoutCoupon} from './CheckoutCoupon';
+import {BumpOffer, useCheckoutOrder} from './CheckoutOrder';
+import ReviewCards from './ReviewCards';
 import LocalizedContent from '../i18n/LocalizedContent';
 
 import {useEffect, useMemo, useRef, useState} from 'react';
@@ -8,8 +9,9 @@ import {ArrowLeft, ArrowRight, Check, CreditCard, Lock, Pencil, ShieldCheck} fro
 import WhatsAppIcon from './WhatsAppIcon';
 import {whatsappUrl} from '../lib/whatsapp';
 import {track} from '../lib/analytics';
+import {rememberReport} from '../lib/reportPasses';
 
-const stepsFor = (kind) => ['Your details', kind === 'course' ? 'Enrolment details' : 'Reading details', 'Review & pay'];
+const stepsFor = (kind) => ['Your details', kind === 'course' ? 'Enrolment details' : 'Session details', 'Review & pay'];
 const today = () => new Date().toISOString().slice(0, 10);
 const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
 const fmtDate = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}) : '');
@@ -34,21 +36,21 @@ function Field({f, value, onChange}) {
 }
 
 /**
- * Checkout: contact + session preferences, the reading details numerologists need, then review and payment.
+ * Checkout: contact details, the session and reading details numerologists need, then review, add-on and payment.
  * Payment runs through Razorpay Standard Checkout: the server creates the order (price from the catalogue),
  * the visitor pays in Razorpay's window, and the server verifies the signature before confirming.
  * Visitors outside India pay in US dollars with PayPal (and by card through Razorpay once it accepts USD);
  * the PayPal order is created and captured on the server, which checks the amount before confirming.
  */
-export default function CheckoutFlow({offer, intake, sessionFields, payment, whatsapp, termsHref}) {
+export default function CheckoutFlow({offer, intake, sessionFields, payment, review, whatsapp, termsHref}) {
   const STEPS = stepsFor(offer.kind);
   const storeKey = `nv-checkout-${offer.id}`;
   const [step, setStep] = useState(0);
   const [values, setValues] = useState({});
   const [agreed, setAgreed] = useState(false);
-  // Entered in the order summary (CheckoutCoupon.jsx); the server prices it again when the order is made.
-  const {coupon, setPhone} = useCheckoutCoupon();
-  const payLabel = coupon?.total || offer.priceLabel;
+  // The coupon, add-on and total (CheckoutOrder.jsx); the server prices them again when the order is made.
+  const {coupon, setPhone, bump, report, total} = useCheckoutOrder();
+  const itemName = report ? `${offer.name} + ${bump.name}` : offer.name;
   const [status, setStatus] = useState({state: 'idle', message: ''});
   const panel = useRef(null);
   const [ready, setReady] = useState(false);
@@ -89,11 +91,16 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
   ];
   // Optional, recorded with the booking: the client may contact only people who agreed about new offers.
   const consentField = {name: 'updates', label: 'Send me new courses, sessions and offers on WhatsApp or email', type: 'checkbox'};
-  const stepFields = [[...contactFields, consentField, ...(offer.kind === 'consultation' ? sessionFields : [])], intake.fields, []];
+  const stepFields = [[...contactFields, consentField], offer.kind === 'consultation' ? [{name: 'sessionHeading', type: 'heading', label: 'Your session'}, ...sessionFields, {name: 'readingHeading', type: 'heading', label: intake.title}, ...intake.fields] : intake.fields, []];
   const allFields = [...stepFields[0], ...stepFields[1]].filter((f) => f.type !== 'heading' && f.type !== 'note');
   const details = useMemo(() => Object.fromEntries(allFields.filter((f) => !contactFields.some((c) => c.name === f.name) && values[f.name]).map((f) => [f.name, show(f, values[f.name])])), [values]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  latest.current = {values, details, agreed};
+  latest.current = {values, details, agreed, report, reportProblem: reportProblem()};
+
+  /** What is missing from the add-on's details, if it was ticked. The server checks them fully. */
+  function reportProblem() {
+    return report && (!report.name.trim() || !report.dob || !report.phone.trim()) ? 'Please complete the name, date of birth and phone number for your report, or untick it.' : '';
+  }
 
   function next(event) {
     event.preventDefault();
@@ -107,12 +114,11 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
    * wa.me messages often arrive as "�". The amount is what was actually paid (after any sale and coupon).
    */
   const summaryText = (paymentId) => {
-    const paid = coupon?.total || offer.priceLabel;
     const line = (f) => `${f.label.replace(/\?$/, '').replace(/^Your (\w)/, (_, c) => c.toUpperCase())}: ${show(f, values[f.name])}`;
     const filled = (fields) => fields.filter((f) => f.type !== 'heading' && f.type !== 'note' && f.type !== 'checkbox' && !contactFields.some((c) => c.name === f.name) && values[f.name]);
     const lines = ['Namaste Adarshh ji,', ''];
-    if (paymentId) lines.push(`I have booked the *${offer.name}*.`, `Amount paid: ${paid}${coupon?.code ? ` (coupon ${coupon.code})` : ''}`, `Payment ID: ${paymentId}`);
-    else lines.push(`I would like to book the *${offer.name}* (${paid}).`);
+    if (paymentId) lines.push(`I have booked the *${itemName}*.`, `Amount paid: ${total}${coupon?.code ? ` (coupon ${coupon.code})` : ''}`, `Payment ID: ${paymentId}`);
+    else lines.push(`I would like to book the *${itemName}* (${total}).`);
     lines.push('', '*My details*', `Name: ${values.name}`, `WhatsApp: ${values.phone}`, `Email: ${values.email}`, `City: ${values.city}`);
     const session = filled(offer.kind === 'consultation' ? sessionFields : []);
     if (session.length) lines.push('', '*Session preference* (please confirm the final slot)', ...session.map(line));
@@ -122,16 +128,17 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
     return lines.join('\n');
   };
 
-  function done({paymentId, orderId, verified}) {
+  function done({paymentId, orderId, verified, pass}) {
+    if (pass) rememberReport({pass, paymentId});
     track(funnel, 'paid', item);
-    try { sessionStorage.setItem('nv-last-booking', JSON.stringify({offer: offer.name, kind: offer.kind, price: coupon?.total || offer.priceLabel, paymentId, orderId, verified, message: summaryText(paymentId)})); sessionStorage.removeItem(storeKey); } catch {}
+    try { sessionStorage.setItem('nv-last-booking', JSON.stringify({offer: itemName, kind: offer.kind, price: total, report: report ? {pass} : null, paymentId, orderId, verified, message: summaryText(paymentId)})); sessionStorage.removeItem(storeKey); } catch {}
     window.location.href = `/checkout/success?status=${verified ? 'paid' : 'check'}`;
   }
 
   // PayPal buttons for visitors paying in dollars, drawn when the review step opens.
   useEffect(() => {
     if (step !== 2 || !paypal?.enabled || !paypalBox.current) return;
-    let buttons, gone = false;
+    let buttons, ordered = {}, gone = false;
     const src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(paypal.clientId)}&currency=USD&intent=capture&components=buttons`;
     const load = window.paypal ? Promise.resolve() : new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('Could not load PayPal. Check your connection and try again.')); document.body.appendChild(s); });
     load.then(() => {
@@ -139,23 +146,26 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
       buttons = window.paypal.Buttons({
         style: {layout: 'vertical', shape: 'pill', color: 'gold', label: 'pay'},
         onClick: (_, actions) => {
-          if (latest.current.agreed) return actions.resolve();
-          setStatus({state: 'error', message: 'Please accept the terms to continue.'});
+          const problem = latest.current.reportProblem || (latest.current.agreed ? '' : 'Please accept the terms to continue.');
+          if (!problem) return actions.resolve();
+          setStatus({state: 'error', message: problem});
           return actions.reject();
         },
         createOrder: async () => {
           setStatus({state: 'idle', message: ''});
-          const res = await fetch('/api/paypal/order', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({offerId: offer.id})});
+          const res = await fetch('/api/paypal/order', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({offerId: offer.id, report: latest.current.report})});
           const order = await res.json();
           if (!res.ok) { setStatus({state: 'error', message: order.error || 'Could not start the payment.'}); throw new Error(order.error); }
+          // The report's details are fixed when the order is made; the capture must send the same ones.
+          ordered = {report: latest.current.report, binding: order.binding};
           track(funnel, 'pay', item);
           return order.orderId;
         },
         onApprove: async ({orderID}) => {
           setStatus({state: 'busy', message: 'Confirming your payment…'});
           const {values: v, details: d} = latest.current;
-          const r = await fetch('/api/paypal/capture', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({orderId: orderID, customer: {name: v.name, email: v.email, phone: v.phone, city: v.city}, details: d})}).then((x) => x.json()).catch(() => ({verified: false}));
-          done({paymentId: r.captureId || orderID, orderId: orderID, verified: r.verified});
+          const r = await fetch('/api/paypal/capture', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({orderId: orderID, customer: {name: v.name, email: v.email, phone: v.phone, city: v.city}, details: d, ...ordered})}).then((x) => x.json()).catch(() => ({verified: false}));
+          done({paymentId: r.captureId || orderID, orderId: orderID, verified: r.verified, pass: r.pass});
         },
         onCancel: () => setStatus({state: 'idle', message: 'Payment window closed. Your details are saved; you can try again.'}),
         onError: () => setStatus((s) => (s.state === 'error' ? s : {state: 'error', message: 'PayPal could not complete the payment. No money was taken; please try again or use another method.'})),
@@ -166,23 +176,24 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
   }, [step, paypal?.enabled, paypal?.clientId, offer.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function pay() {
+    if (reportProblem()) { setStatus({state: 'error', message: reportProblem()}); return; }
     if (!agreed) { setStatus({state: 'error', message: 'Please accept the terms to continue.'}); return; }
     setStatus({state: 'busy', message: 'Opening secure payment…'});
     try {
       if (!window.Razorpay) await new Promise((resolve, reject) => { const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = resolve; s.onerror = () => reject(new Error('Could not load Razorpay. Check your connection and try again.')); document.body.appendChild(s); });
-      const res = await fetch('/api/checkout/order', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({offerId: offer.id, customer: {name: values.name, email: values.email, phone: values.phone, city: values.city}, details, couponCode: coupon?.code})});
+      const res = await fetch('/api/checkout/order', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({offerId: offer.id, customer: {name: values.name, email: values.email, phone: values.phone, city: values.city}, details, report, couponCode: coupon?.code})});
       const order = await res.json();
       if (!res.ok) throw new Error(order.error || 'Could not start the payment.');
       const rzp = new window.Razorpay({
         key: order.keyId, order_id: order.orderId, amount: order.amount, currency: order.currency,
-        name: 'NumericcVaastu', description: offer.name, image: '/images/logo-nv.png',
+        name: 'NumericcVaastu', description: itemName.slice(0, 255), image: '/images/logo-nv.png',
         prefill: {name: values.name, email: values.email, contact: values.phone.replace(/\s/g, '')},
         notes: {offer: offer.name}, theme: {color: '#4a1f7a'},
         modal: {ondismiss: () => setStatus({state: 'idle', message: 'Payment window closed. Your details are saved; you can try again.'})},
         handler: async (r) => {
           setStatus({state: 'busy', message: 'Confirming your payment…'});
-          const v = await fetch('/api/checkout/verify', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(r)}).then((x) => x.json()).catch(() => ({verified: false}));
-          done({paymentId: r.razorpay_payment_id, orderId: r.razorpay_order_id, verified: v.verified});
+          const v = await fetch('/api/checkout/verify', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...r, report: Boolean(report)})}).then((x) => x.json()).catch(() => ({verified: false}));
+          done({paymentId: r.razorpay_payment_id, orderId: r.razorpay_order_id, verified: v.verified, pass: v.pass});
         },
       });
       rzp.on('payment.failed', (e) => setStatus({state: 'error', message: `Payment failed: ${e.error?.description || 'please try again or use another method.'} No money was taken for a failed payment.`}));
@@ -202,7 +213,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
     </ol>
 
     {step < 2 && <form className="co-panel" ref={panel} tabIndex={-1} onSubmit={next}>
-      <h2>{step === 0 ? (offer.kind === 'consultation' ? 'Your contact details and session' : 'Your contact details') : intake.title}</h2>
+      <h2>{step === 0 ? 'Your contact details' : offer.kind === 'consultation' ? 'Your session and reading details' : intake.title}</h2>
       {step === 1 && <p className="co-lede">{offer.kind === 'consultation' ? 'Adarshh prepares your reading from these details before you meet. They are shared only with him and his team.' : 'This helps Adarshh place you in the right batch.'}</p>}
       <div className="co-grid">{stepFields[step].map((f) => <Field key={f.name} f={f} value={values[f.name]} onChange={set}/>)}</div>
       {status.message && <p className={status.state === 'error' ? 'co-msg is-error' : 'co-msg'} role="status">{status.message}</p>}
@@ -220,11 +231,12 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
           <dl>{stepFields[s].filter((f) => values[f.name] && f.type !== 'heading' && f.type !== 'note').map((f) => <div key={f.name}><dt>{f.label}</dt><dd>{show(f, values[f.name])}</dd></div>)}</dl>
         </section>)}
       </div>
-      {razorpay.enabled && coupon && <p className="co-msg" role="status">Coupon <b translate="no">{coupon.code}</b> applied: you pay <b translate="no">{coupon.total}</b>.</p>}
+      {razorpay.enabled && coupon && <p className="co-msg" role="status">Coupon <b translate="no">{coupon.code}</b> applied: you pay <b translate="no">{total}</b>.</p>}
+      {bump && <BumpOffer values={values}/>}
       <label className="co-agree"><input type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); if (e.target.checked) setStatus({state: 'idle', message: ''}); }}/> <span>I agree to the <Link href={termsHref.terms} target="_blank">terms</Link>, <Link href={termsHref.refund} target="_blank">refund policy</Link> and <Link href={termsHref.disclaimer} target="_blank">disclaimer</Link>, and understand that numerology offers guidance, not guaranteed outcomes.</span></label>
       {status.message && <p className={status.state === 'error' ? 'co-msg is-error' : 'co-msg'} role="status">{status.message}</p>}
       {paypal?.enabled && <div className="co-paypal" ref={paypalBox}/>}
-      {razorpay.enabled && <button type="button" className={paypal?.enabled ? 'hv-button co-pay' : 'hv-button hv-button--gold co-pay'} onClick={pay} disabled={status.state === 'busy'}><Lock size={18}/> {status.state === 'busy' ? 'Please wait…' : usd ? `Pay ${payLabel} by card` : `Pay ${payLabel} securely`}</button>}
+      {razorpay.enabled && <button type="button" className={paypal?.enabled ? 'hv-button co-pay' : 'hv-button hv-button--gold co-pay'} onClick={pay} disabled={status.state === 'busy'}><Lock size={18}/> {status.state === 'busy' ? 'Please wait…' : usd ? `Pay ${total} by card` : `Pay ${total} securely`}</button>}
       {!razorpay.enabled && !paypal?.enabled && <div className="co-offline">
           <p><b>{usd ? 'Online payment in US dollars is being set up.' : razorpay.reason}</b> Send this booking to Adarshh on WhatsApp and the team will confirm your slot and share a payment link.</p>
           <a className="hv-button hv-button--whatsapp co-pay" href={agreed ? whatsappUrl(whatsapp, summaryText()) : undefined} onClick={(e) => { if (!agreed) { e.preventDefault(); setStatus({state: 'error', message: 'Please accept the terms to continue.'}); } else track(funnel, 'whatsapp', item); }} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={20}/> Confirm booking on WhatsApp</a>
@@ -236,6 +248,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, wha
         <li><CreditCard size={16}/> {usd ? 'PayPal, debit and credit cards, in US dollars' : 'UPI, cards, net banking and wallets'}</li>
         <li><Lock size={16}/> We never see or store your card details</li>
       </ul>
+      {review && <ReviewCards reviews={[review]} className="is-single"/>}
       <div className="co-actions"><button type="button" className="hv-link" onClick={() => setStep(1)}><ArrowLeft size={16}/> Back</button></div>
     </div>}
   </div></LocalizedContent>;

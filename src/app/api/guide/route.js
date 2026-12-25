@@ -1,4 +1,5 @@
 import {guideEntries, guidePrices} from '../../../data/guide';
+import {loadFigures} from '../../../lib/figures';
 import {getAllPosts} from '../../../lib/journal';
 
 /**
@@ -9,5 +10,6 @@ export const dynamic = 'force-static';
 export const revalidate = 60;
 
 export async function GET() {
-  return Response.json({entries: guideEntries(await getAllPosts()), prices: guidePrices()}, {headers: {'Cache-Control': 'public, max-age=300, stale-while-revalidate=86400'}});
+  const [posts] = await Promise.all([getAllPosts(), loadFigures()]);
+  return Response.json({entries: guideEntries(posts), prices: guidePrices()}, {headers: {'Cache-Control': 'public, max-age=300, stale-while-revalidate=86400'}});
 }

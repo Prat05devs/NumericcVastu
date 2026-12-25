@@ -1,4 +1,6 @@
-import {instagramProfile, stats} from '../data/media';
+import {instagramProfile} from '../data/media';
+import {homeStats} from '../data/stats';
+import {loadFigures} from './figures';
 
 /** How often the counts are fetched again from Instagram: every five days. */
 export const INSTAGRAM_REFRESH_SECONDS = 60 * 60 * 24 * 5;
@@ -9,7 +11,7 @@ export const INSTAGRAM_REFRESH_SECONDS = 60 * 60 * 24 * 5;
  * The answer is kept in Next.js's data cache for five days, so Instagram is asked at most once every five days and
  * pages stay fast. Set INSTAGRAM_ACCESS_TOKEN (and INSTAGRAM_USER_ID for a Facebook Page token) in the hosting
  * environment; docs/INSTAGRAM.md explains how to get them. Without a token, or if Instagram does not answer,
- * the counts typed into src/data/media.js are shown instead.
+ * the counts in src/data/stats.js are shown instead. A follower number saved in the back office always wins.
  */
 async function fetchCounts() {
   const token = process.env.INSTAGRAM_ACCESS_TOKEN;
@@ -39,16 +41,17 @@ const short = (n) => (n >= 1e4 ? `${Math.floor(n / 100) / 10}K` : number(n));
 
 /** The homepage stats and Instagram card, with live counts when the API is configured. */
 export async function getInstagramData() {
-  const live = await fetchCounts();
-  if (!live) return {stats, instagramProfile};
+  const [saved, live] = await Promise.all([loadFigures(), fetchCounts()]);
+  const stats = homeStats(), {counts, bio} = instagramProfile;
+  if (!live || saved.followers) return {stats, instagramProfile: {...instagramProfile, counts, bio}};
   return {
-    stats: stats.map((s) => (s.label === 'Instagram followers' ? {...s, value: roundedDown(live.followers), source: 'Instagram API'} : s)),
+    stats: stats.map((s) => (s.key === 'followers' ? {...s, value: roundedDown(live.followers)} : s)),
     instagramProfile: {
       ...instagramProfile,
       counts: [
-        [Number.isFinite(live.posts) ? number(live.posts) : instagramProfile.counts[0][0], 'posts'],
+        [Number.isFinite(live.posts) ? number(live.posts) : counts[0][0], 'posts'],
         [short(live.followers), 'followers'],
-        [Number.isFinite(live.following) ? number(live.following) : instagramProfile.counts[2][0], 'following'],
+        [Number.isFinite(live.following) ? number(live.following) : counts[2][0], 'following'],
       ],
     },
   };

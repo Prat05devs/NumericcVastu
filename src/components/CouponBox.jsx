@@ -25,7 +25,7 @@ export default function CouponBox({offerId, phone, applied, onChange, compact = 
   </div></LocalizedContent>;
   if (applied) return <LocalizedContent><div className="nv-coupon is-applied" role="status">
     <p><Tag size={16} aria-hidden="true"/> <b>Coupon <span translate="no">{applied.code}</span> applied.</b> You save <span translate="no">{applied.discount}</span>.</p>
-    <dl><div><dt>Price</dt><dd translate="no">{applied.list}</dd></div><div><dt>Discount</dt><dd translate="no">−{applied.discount}</dd></div><div className="is-total"><dt>You pay</dt><dd translate="no">{applied.total}</dd></div></dl>
+    <dl><div><dt>Price</dt><dd translate="no">{applied.list}</dd></div>{applied.sale && <div><dt>{applied.sale.name}</dt><dd translate="no">−{applied.sale.discount}</dd></div>}<div><dt>Discount</dt><dd translate="no">−{applied.discount}</dd></div><div className="is-total"><dt>You pay</dt><dd translate="no">{applied.total}</dd></div></dl>
     <button type="button" className="hv-link" onClick={remove}><X size={14} aria-hidden="true"/> Remove coupon</button>
   </div></LocalizedContent>;
   return <LocalizedContent><div className={compact ? 'nv-coupon is-compact' : 'nv-coupon'}>

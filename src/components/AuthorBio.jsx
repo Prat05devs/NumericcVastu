@@ -2,9 +2,9 @@ import LocalizedContent from '../i18n/LocalizedContent';
 import Image from 'next/image';
 import Link from 'next/link';
 import {ArrowUpRight} from 'lucide-react';
-import {book, social, stat} from '../data/media';
+import {book, social} from '../data/media';
+import {stat} from '../data/stats';
 import {highlights} from '../data/achievements';
-import {PODCAST_CONVERSATIONS} from '../data/podcasts';
 
 /**
  * Who stands behind the guidance on this site: Adarshh Panndey's credentials, with links to verify them.
@@ -18,7 +18,7 @@ export default function AuthorBio() {
     <div>
       <span className="eyebrow">About the numerologist</span>
       <h2 id="author-bio-name" translate="no">Adarshh Panndey</h2>
-      <p>{`Numerologist and Vastu consultant in Rohini, Delhi, and founder of NumericcVaastu. ${stat('Years of practice')} years of practice, ${stat('Consultations')} consultations and ${PODCAST_CONVERSATIONS}+ podcast conversations. Author of ${book.title}; recognised with ${top}.`}</p>
+      <p>{`Numerologist and Vastu consultant in Rohini, Delhi, and founder of NumericcVaastu. ${stat('years')} years of practice, ${stat('consultations')} consultations and ${stat('podcasts')} podcast conversations. Author of ${book.title}; recognised with ${top}.`}</p>
       <p className="author-bio__links">
         <Link href="/about">Full profile <ArrowUpRight size={15}/></Link>
         <Link href="/achievements">Awards <ArrowUpRight size={15}/></Link>

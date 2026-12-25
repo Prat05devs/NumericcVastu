@@ -100,6 +100,16 @@ export const reportOffer: Offer = {
   source:'₹699 set by the client, 17 December 2026 (₹499 from 11 December, ₹399 from 4 November 2026); US price kept at $10 for now at the client’s request',
 };
 
+/**
+ * The order bump: one add-on offered on the last checkout step, never ticked in advance. Today every course and
+ * consultation offers the complete report for ₹499 instead of its normal price (client, 25 December 2026; the US price
+ * is unchanged). Return null for an offer that should have none.
+ */
+const reportBump: Offer = {...reportOffer, pricePaise: 49900};
+export function bumpFor(offer: Offer): Offer | null {
+  return offer.kind !== 'report' && canCheckout(reportBump) ? reportBump : null;
+}
+
 export const courses = offerCatalog.offers.filter((offer) => offer.kind === 'course' && offer.active);
 export const consultations = offerCatalog.offers.filter((offer) => offer.kind === 'consultation' && offer.active);
 export function getOffer(kind: Offer['kind'], slug: string): Offer | undefined {
@@ -155,6 +165,7 @@ export function assertOfferCatalog(): void {
     if (offer.checkoutEnabled && !offer.priceVerified) throw new Error(`Unverified checkout: ${offer.id}`);
   }
   if (!Number.isSafeInteger(reportOffer.pricePaise) || reportOffer.pricePaise <= 0 || !Number.isSafeInteger(reportOffer.priceUsdCents) || reportOffer.priceUsdCents <= 0) throw new Error('Invalid report price');
+  if (!Number.isSafeInteger(reportBump.pricePaise) || reportBump.pricePaise <= 0 || reportBump.pricePaise > reportOffer.pricePaise) throw new Error('The report must not cost more as an add-on than on its own');
   if (!offerCatalog.offers.some((offer) => offer.id === offerCatalog.featuredOfferId && offer.active && offer.kind === 'course')) throw new Error(`Invalid featured offer: ${offerCatalog.featuredOfferId}`);
   for (const promotion of offerCatalog.promotions) {
     if (Date.parse(promotion.startsAt) >= Date.parse(promotion.endsAt) || promotion.discountPaise <= 0 || !Number.isSafeInteger(promotion.discountPaise)) throw new Error(`Invalid promotion: ${promotion.id}`);

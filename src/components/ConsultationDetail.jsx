@@ -9,6 +9,7 @@ import ReviewCards from './ReviewCards';
 import WhatsAppIcon from './WhatsAppIcon';
 import {consultations, offerCatalog} from '../data/offers';
 import Price from './Price';
+import SaleEnds from './SaleEnds';
 import {consultScenarios} from '../data/consultScenarios';
 import {intakeFor, sessionFields} from '../data/intake';
 import {googleReviews} from '../data/content';
@@ -65,7 +66,7 @@ export default function ConsultationDetail({offer}) {
               {offer.session.responseTime && <li><MessageCircle size={16}/>{offer.session.responseTime}</li>}
             </ul>
             <div className="csd-hero__buy" id="buy-anchor">
-              <div className="cd-price is-dark"><strong><Price offer={offer}/></strong><span>Consultation fee</span></div>
+              <div className="cd-price is-dark"><strong><Price offer={offer}/></strong><span>Consultation fee</span><SaleEnds offer={offer}/></div>
               <Link className="hv-button hv-button--gold" href={checkout}>Book this session <ArrowUpRight size={18}/></Link>
               <Link className="hv-button hv-button--ghost" href={ask}><WhatsAppIcon size={18}/> Ask first</Link>
             </div>

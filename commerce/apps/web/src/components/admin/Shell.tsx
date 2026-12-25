@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import {usePathname, useRouter} from 'next/navigation';
 import {createContext, useCallback, useContext, useEffect, useState} from 'react';
-import {Award, Bell, CalendarCheck, ChartColumn, ChartLine, ChevronsUpDown, Cog, CreditCard, FileText, FolderTree, House, Layers, LayoutGrid, LockKeyhole, LogOut, Menu, MessageCircle, NotebookPen, Package, Search, ShieldCheck, ShoppingBag, Sparkles, Tag, Truck, Undo2, UserCog, Users, Wallet, Watch, Settings, WandSparkles, type LucideIcon} from 'lucide-react';
+import {Award, Bell, CalendarCheck, ChartColumn, ChartLine, ChevronsUpDown, Cog, CreditCard, FileText, FolderTree, Hash, House, Layers, LayoutGrid, LockKeyhole, LogOut, Menu, MessageCircle, NotebookPen, Package, Search, ShieldCheck, ShoppingBag, Sparkles, Tag, Truck, Undo2, UserCog, Users, Wallet, Watch, Settings, WandSparkles, type LucideIcon} from 'lucide-react';
 import {get, post} from '@/lib/client';
 import {cn} from '@/lib/utils';
 import {Button} from '@/components/ui/button';
@@ -44,6 +44,7 @@ const NAV: [string, NavItem[]][] = [
     {href: '/admin/payouts', text: 'Partner payouts', perm: 'reports.read', icon: Wallet},
     {href: '/admin/journal', text: 'Journal (website blog)', perm: 'cms.write', icon: NotebookPen},
     {href: '/admin/content', text: 'Pages, guides & reviews', perm: 'cms.write', icon: FileText},
+    {href: '/admin/numbers', text: 'Website numbers', perm: 'cms.write', icon: Hash},
   ]],
   ['Run', [
     {href: '/admin/analytics', text: 'Visitors & funnels', perm: 'analytics.read', icon: ChartLine},

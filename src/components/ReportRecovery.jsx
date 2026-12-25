@@ -1,11 +1,9 @@
 'use client';
 import LocalizedContent from '../i18n/LocalizedContent';
 import {useState} from 'react';
-import {ArrowUpRight} from 'lucide-react';
+import {rememberReport} from '../lib/reportPasses';
+import ReportButtons from './ReportButtons';
 
-const STORE = 'nv-report-passes';
-const remember = (value) => { try { const all = JSON.parse(localStorage.getItem(STORE) || '{}'); localStorage.setItem(STORE, JSON.stringify({...all, [`recovered|${value.paymentId}`]: value})); } catch {} };
-export const openReport = (pass, lang) => window.open(`/my-report/open?pass=${encodeURIComponent(pass)}&lang=${lang}`, '_blank', 'noopener');
 
 /** "Already paid? Get your report": payment ID + phone number → the report, on any device. */
 export default function ReportRecovery({compact = false}) {
@@ -20,13 +18,13 @@ export default function ReportRecovery({compact = false}) {
     const data = res ? await res.json().catch(() => ({})) : {};
     if (!res?.ok || !data.pass) { setStatus({state: 'error', message: data.error || 'Something went wrong. Please try again.'}); return; }
     const value = {pass: data.pass, paymentId: data.paymentId};
-    remember(value); setFound({...value, name: data.name});
+    rememberReport(value); setFound({...value, name: data.name});
     setStatus({state: 'done', message: ''});
   }
   return <LocalizedContent><div className={compact ? 'fr-recover is-compact' : 'fr-recover'}>
     {found ? <div className="fr-ready" role="status">
       <p><b>Report found for</b> <span translate="no">{found.name}</span>. It opens in a new tab, where you can read it and download the PDF.</p>
-      <div className="fr-toolbar"><button className="hv-button hv-button--gold" type="button" onClick={() => openReport(found.pass, 'en')}>Open my report (English PDF) <ArrowUpRight size={18}/></button><button className="hv-button" type="button" onClick={() => openReport(found.pass, 'hi')}><span lang="hi" translate="no">हिंदी PDF खोलें</span> <ArrowUpRight size={18}/></button></div>
+      <ReportButtons pass={found.pass}/>
     </div> : <form onSubmit={submit}>
       <label htmlFor="nv-recover-payment">Payment ID</label>
       <input id="nv-recover-payment" value={paymentId} onChange={(e) => setPaymentId(e.target.value)} placeholder="pay_…" autoComplete="off" required aria-describedby="nv-recover-hint"/>

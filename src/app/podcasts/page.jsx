@@ -9,10 +9,12 @@ import {ChannelMarquee} from '../../components/ChannelMarquee';
 import YouTubeInline from '../../components/YouTubeInline';
 import WhatsAppIcon from '../../components/WhatsAppIcon';
 import FloatingNumbers from '../../components/FloatingNumbers';
-import {appearances, ownShow, TOPICS, PODCAST_CONVERSATIONS} from '../../data/podcasts';
+import {appearances, ownShow, TOPICS} from '../../data/podcasts';
 import {contact} from '../../data/contact';
 import {formatCount, formatTotal} from '../../lib/formatCount';
 import {pageMetadata} from '../../data/seo';
+import {stat} from '../../data/stats';
+import {loadFigures} from '../../lib/figures';
 
 import {siteUrl as origin} from '../../lib/site';
 const featured = appearances[0];
@@ -23,7 +25,8 @@ const invite = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent('Nam
 
 export const metadata = pageMetadata('/podcasts', {description: `Watch numerologist Adarshh Panndey on ${shows.length} podcasts, including Podcast Baba, RSR Podcast and Kadak Chai Show: mobile numbers, names and predictions.`});
 
-export default function Page() {
+export default async function Page() {
+  await loadFigures();
   const ld = {'@context': 'https://schema.org', '@type': 'ItemList', name: 'Podcasts featuring Adarshh Panndey', itemListElement: appearances.map((e, i) => ({'@type': 'ListItem', position: i + 1, item: {'@type': 'VideoObject', name: `${e.title} | ${e.show}`, description: e.points[0], thumbnailUrl: `${origin}/images/podcasts/${e.id}.webp`, uploadDate: e.date, embedUrl: `https://www.youtube.com/embed/${e.id}`, url: `https://www.youtube.com/watch?v=${e.id}`}}))};
   return <LocalizedContent><>
     <main id="main" className="hv pc-page">
@@ -35,7 +38,7 @@ export default function Page() {
             <h1>Adarshh Panndey, <em>on India’s podcasts.</em></h1>
             <p>Conversations on numerology, mobile numbers, names, remedies and the predictions people keep coming back to, with hosts across India.</p>
             <ul className="pc-stats">
-              <li><strong data-count>{PODCAST_CONVERSATIONS}+</strong>podcast conversations</li>
+              <li><strong data-count>{stat('podcasts')}</strong>podcast conversations</li>
               <li><strong data-count>{formatTotal(totalViews)}</strong>views on guest episodes</li>
               <li><strong data-count>{hours}+</strong>hours on record</li>
             </ul>

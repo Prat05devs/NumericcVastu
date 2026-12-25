@@ -14,6 +14,7 @@ import {adminSettingsRouter} from './routes/admin-settings.js';
 import {partnerRouter} from './routes/partner.js';
 import {opsRouter} from './routes/ops.js';
 import {siteBookingsRouter} from './routes/site-bookings.js';
+import {siteFiguresRouter} from './routes/site-figures.js';
 import {journalRouter} from './routes/journal.js';
 import {analyticsRouter} from './routes/analytics.js';
 
@@ -38,6 +39,7 @@ export function createApp() {
   v1.use('/admin', adminCatalogueRouter, adminOrdersRouter, adminMarketingRouter, adminSettingsRouter);
   v1.use(opsRouter);
   v1.use(siteBookingsRouter);
+  v1.use(siteFiguresRouter);
   v1.use(journalRouter);
   v1.use(analyticsRouter);
   app.use('/api/v1', v1);

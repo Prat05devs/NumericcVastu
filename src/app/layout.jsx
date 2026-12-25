@@ -28,6 +28,7 @@ import {pageMetadata} from '../data/seo';
 import {siteUrl, jsonLdHtml} from '../lib/site';
 import {siteGraph} from '../lib/schema';
 import {getWebsiteSales} from '../lib/sale';
+import {loadFigures} from '../lib/figures';
 import {SaleProvider} from '../components/SaleProvider';
 import OfferToast from '../components/OfferToast';
 import VisitTracker from '../components/VisitTracker';
@@ -42,25 +43,28 @@ const devanagari = Noto_Serif_Devanagari({subsets: ['devanagari'], weight: ['400
 const fontVariables = `${manrope.variable} ${cormorant.variable} ${devanagari.variable}`;
 // Defaults for every page. No site-wide canonical or og:url: each page sets its own, so a page without one never
 // points search engines at the homepage.
-const {alternates, openGraph: {url, ...openGraph}, ...defaults} = pageMetadata('/');
-export const metadata = {
-  metadataBase: new URL(siteUrl),
-  ...defaults,
-  openGraph,
-  applicationName: 'NumericcVaastu',
-  authors: [{name: 'Adarshh Panndey', url: `${siteUrl}/about`}],
-  creator: 'Adarshh Panndey',
-  publisher: 'NumericcVaastu Training and Consultancy LLP',
-  category: 'Numerology and Vastu',
-  // Search Console and Bing Webmaster Tools ownership, set in the hosting environment (see .env.example).
-  verification: {
-    ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION}),
-    ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION && {other: {'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION}}),
-  },
-};
+export async function generateMetadata() {
+  await loadFigures(); // the default description states a figure the team updates
+  const {alternates, openGraph: {url, ...openGraph}, ...defaults} = pageMetadata('/');
+  return {
+    metadataBase: new URL(siteUrl),
+    ...defaults,
+    openGraph,
+    applicationName: 'NumericcVaastu',
+    authors: [{name: 'Adarshh Panndey', url: `${siteUrl}/about`}],
+    creator: 'Adarshh Panndey',
+    publisher: 'NumericcVaastu Training and Consultancy LLP',
+    category: 'Numerology and Vastu',
+    // Search Console and Bing Webmaster Tools ownership, set in the hosting environment (see .env.example).
+    verification: {
+      ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION && {google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION}),
+      ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION && {other: {'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION}}),
+    },
+  };
+}
 export const viewport = { themeColor: '#4A1F7A' };
 export default async function RootLayout({ children }) {
   // Running sales (back office → Sales & festive themes) reach every price and the top strip; refreshed each minute.
-  const sales = await getWebsiteSales();
+  const [sales] = await Promise.all([getWebsiteSales(), loadFigures()]);
   return <html lang="en" className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:currencyScript}}/><link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/></head><body><LocaleProvider><SaleProvider sales={sales}><SiteHeader/><ViewTransition default="nv-page">{children}</ViewTransition><Ambient/><SiteGuide/><AgentTools/><CurrencyPreview/><OfferToast/><FestiveDecoration/><VisitTracker/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteGraph())}/></SaleProvider></LocaleProvider></body></html>;
 }

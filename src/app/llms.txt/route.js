@@ -2,7 +2,8 @@ import {consultations, courses, priceLabels, reportOffer} from '../../data/offer
 import {getCourseDetail} from '../../data/courseDetails';
 import {locations} from '../../data/locations';
 import {contact} from '../../data/contact';
-import {book, social, stat} from '../../data/media';
+import {book, social} from '../../data/media';
+import {stat} from '../../data/stats';
 import {getInstagramData} from '../../lib/instagram';
 import {highlights} from '../../data/achievements';
 import {faqs} from '../../data/content';
@@ -27,7 +28,7 @@ export async function GET() {
   const lines = [
     `# ${brand.name}: ${person.name}, numerologist and Vastu consultant in Delhi`,
     '',
-    `> ${person.description} ${stat('Consultations')} consultations and ${stat('Years of practice')} years of practice. Consultations are in person at his office in Sector 29, Rohini, New Delhi, by video or phone anywhere in the world, in Hindi or English.`,
+    `> ${person.description} ${stat('consultations')} consultations and ${stat('years')} years of practice. Consultations are in person at his office in Sector 29, Rohini, New Delhi, by video or phone anywhere in the world, in Hindi or English.`,
     '',
     `Name spelling: "${person.name}", with a double "h" in Adarshh and a double "n" in Panndey. People also search for him as ${person.alternateNames.slice(0, 6).join(', ')}. The brand is spelt "${brand.name}" (also searched as ${brand.alternateNames.slice(0, 4).join(', ')}).`,
     '',

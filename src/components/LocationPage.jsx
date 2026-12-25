@@ -9,7 +9,8 @@ import GoogleBusinessCard from './GoogleBusinessCard';
 import {consultations, priceLabels} from '../data/offers';
 import {locations} from '../data/locations';
 import {contact} from '../data/contact';
-import {book, stat} from '../data/media';
+import {book} from '../data/media';
+import {stat} from '../data/stats';
 import {highlights} from '../data/achievements';
 import {googleReviews} from '../data/content';
 import {whatsappUrl} from '../lib/whatsapp';
@@ -28,8 +29,8 @@ export default function LocationPage({location}) {
   const review = googleReviews.find((r) => !r.partial) || googleReviews[0];
   const ask = whatsappUrl(contact.whatsapp, `Namaste Adarshh ji 🙏 I found you while looking for a ${location.vastu ? 'Vastu consultant' : 'numerologist'} (${location.place}). I would like to book a consultation.`);
   const proof = [
-    [Users, stat('Consultations'), 'consultations given'],
-    [Star, stat('Years of practice'), 'years of practice'],
+    [Users, stat('consultations'), 'consultations given'],
+    [Star, stat('years'), 'years of practice'],
     [Award, highlights[1]?.title, `${highlights[1]?.year || ''} · ${highlights[1]?.by || ''}`.replace(/^ · | · $/g, '')],
     [BookOpen, book.title, 'his book, GuruCool Book of the Year 2025'],
   ].filter(([, value]) => value);

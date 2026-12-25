@@ -12,7 +12,7 @@ type Stored = {customer: Record<string, string>; details: Record<string, string>
 
 const money = (minor: bigint, currency: string) => new Intl.NumberFormat(currency === 'USD' ? 'en-US' : 'en-IN', {style: 'currency', currency, maximumFractionDigits: currency === 'USD' ? 2 : 0}).format(Number(minor) / 100);
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]!);
-const LABELS: Record<string, string> = {fullName: 'Name on report', dob: 'Date of birth', gender: 'Gender', reportPhone: 'Phone analysed', partnerDob: 'Second person’s date of birth', relationship: 'Relationship', preferredDate: 'Preferred date', preferredTime: 'Preferred time', mode: 'Session mode', language: 'Language', updates: 'Agreed to offers'};
+const LABELS: Record<string, string> = {fullName: 'Name on report', dob: 'Date of birth', gender: 'Gender', reportPhone: 'Phone analysed', partnerDob: 'Second person’s date of birth', relationship: 'Relationship', preferredDate: 'Preferred date', preferredTime: 'Preferred time', mode: 'Session mode', language: 'Language', updates: 'Agreed to offers', addOn: 'Added to the booking', reportName: 'Report for', reportDob: 'Report date of birth'};
 
 /** Plain, readable HTML in the brand colours; every email also has a text version. */
 function layout(title: string, paragraphs: string[], button?: {label: string; href: string}) {
@@ -63,6 +63,12 @@ export async function customerBookingMail(id: string) {
     lines = [`Namaste ${name},`, 'Thank you for booking with Adarshh Panndey. Your payment has been received.', paid,
       `<b>What happens next:</b> our team will contact you on WhatsApp${phone ? ` at ${phone}` : ''} to confirm your session date and time${slot ? ` (you asked for ${esc(slot)})` : ''}.`,
       'Please keep your date of birth details and any questions ready for the session.'];
+  }
+  // The report bought together with a course or consultation (`addOn`, set by the website's checkout).
+  if (b.kind !== 'report' && stored.details.addOn) {
+    const url = stored.links?.report;
+    button = {label: 'Open my report', href: url || `${site}/my-report`};
+    lines.push(url ? 'Your <b>numerology report</b> is ready in English and Hindi. Use the button below to open it.' : `Open your <b>numerology report</b> at ${site}/my-report with your payment ID and phone number.`);
   }
   const html = layout(title, lines, button);
   await sendMail({to, subject: title, html, text: strip(lines.join('\n\n')) + (button ? `\n\n${button.label}: ${button.href}` : ''), tag: `site_${b.kind}_confirmation`, replyTo: env().TEAM_EMAIL});

@@ -7,6 +7,7 @@ import {CheckCircle2, AlertTriangle} from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 import {whatsappUrl} from '../lib/whatsapp';
 import GoogleBusinessCard from './GoogleBusinessCard';
+import ReportButtons from './ReportButtons';
 
 /** Shown after Razorpay returns. Reads the booking summary saved by the checkout in this tab. */
 export default function CheckoutSuccess({whatsapp, phone}) {
@@ -24,6 +25,13 @@ export default function CheckoutSuccess({whatsapp, phone}) {
       ? booking?.kind === 'course' ? 'Your place is reserved. The team will share batch dates and access details on WhatsApp and email.' : 'Adarshh’s team will confirm your session time on WhatsApp.'
       : `Razorpay could not confirm the payment instantly. If money was deducted, it will be confirmed shortly or refunded automatically by your bank. Call ${phone} if you need help.`}</p>
     {booking?.paymentId && <p className="co-done__id">Payment ID: <code>{booking.paymentId}</code></p>}
+    {paid && booking?.report && <div className="co-done__report">
+      <h2>Your report</h2>
+      {booking.report.pass ? <>
+        <p>Your Complete Numerology Report is ready. It opens in a new tab, where you can read it and download the PDF.</p>
+        <ReportButtons pass={booking.report.pass}/>
+      </> : <p>Your report is being prepared. In a few minutes, open it at <Link href="/my-report">numericcvaastu.com/my-report</Link> with the payment ID above and your phone number.</p>}
+    </div>}
     {booking?.message && <>
       <p><b>One last step:</b> send your details to Adarshh on WhatsApp so he can prepare.</p>
       <a className="hv-button hv-button--whatsapp" href={whatsappUrl(whatsapp, booking.message)} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={20}/> Send my details on WhatsApp</a>

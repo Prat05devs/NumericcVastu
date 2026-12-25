@@ -1,11 +1,13 @@
 import 'server-only';
 import {createHmac, timingSafeEqual} from 'node:crypto';
 import {after} from 'next/server';
-import {offerCatalog, reportOffer, getPrice, formatPrice} from '../data/offers';
+import {offerCatalog, reportOffer, bumpFor, getPrice, formatPrice} from '../data/offers';
 import {bookingOffer, recordBooking} from './bookings';
 import {customerKey, quoteCoupon} from './coupons';
 import {getWebsiteSales} from './sale';
 import {bestSale} from './saleMath';
+import {bumpDetails, bumpNotes, orderName, priceToday} from './orderBump';
+import {orderNotes} from './orderNotes';
 
 /**
  * Razorpay Standard Checkout, server side. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the Vercel
@@ -37,31 +39,26 @@ export function findOffer(id) {
   return [...offerCatalog.offers, reportOffer].find((o) => o.id === id) || null;
 }
 
-/** Razorpay notes allow 15 keys of up to 256 characters; keep the most useful details there. */
-function toNotes(offer, customer, details) {
-  const notes = {offer: offer.name, offer_id: offer.id, name: customer.name, phone: customer.phone, email: customer.email, city: customer.city || ''};
-  const priority = ['fullName', 'dob', 'tob', 'pob', 'gender', 'mode', 'preferredDate', 'preferredTime', 'language'];
-  for (const key of priority) if (details[key] && Object.keys(notes).length < 14) notes[key] = String(details[key]).slice(0, 250);
-  const rest = Object.entries(details).filter(([k, v]) => v && !priority.includes(k)).map(([k, v]) => `${k}: ${v}`).join(' | ');
-  if (rest) notes.details = rest.slice(0, 250);
-  return notes;
-}
-
-export async function createOrder({offerId, currency, customer, details, couponCode}) {
+/** addOnReport: validated report inputs when the buyer adds the report to a booking (lib/orderBump.js). */
+export async function createOrder({offerId, currency, customer, details, couponCode, addOnReport}) {
   const offer = findOffer(offerId);
   const state = onlinePayment(offer, currency);
   if (!state.enabled) throw Object.assign(new Error(state.reason), {status: 409});
+  const bump = addOnReport ? bumpFor(offer) : null;
+  if (addOnReport && !bump) throw Object.assign(new Error('This add-on is not available with this booking.'), {status: 409});
+  const sales = await getWebsiteSales();
   const listAmount = getPrice(offer, currency);
   // A coupon is re-checked here, at the moment of payment, whatever the browser showed earlier.
   const coupon = couponCode ? await quoteCoupon({code: couponCode, offer, currency, amountMinor: listAmount, phone: customer.phone}) : null;
   if (coupon && !coupon.valid) throw Object.assign(new Error(coupon.message), {status: 409});
   // A running sale (back office → Sales & festive themes) applies on its own; with a code, the API priced both.
-  const sale = coupon?.valid ? (coupon.sale ? {sale: {name: coupon.sale.name}, discountMinor: coupon.sale.discountMinor} : null) : bestSale(await getWebsiteSales(), offer, listAmount, currency);
-  const amount = coupon?.valid ? coupon.finalMinor : listAmount - (sale?.discountMinor || 0);
+  const sale = coupon?.valid ? (coupon.sale ? {sale: {name: coupon.sale.name}, discountMinor: coupon.sale.discountMinor} : null) : bestSale(sales, offer, listAmount, currency);
+  // The add-on has its own price: a coupon is for the booking and never discounts it.
+  const extra = bump ? priceToday(bump, currency, sales) : {listMinor: 0, discountMinor: 0, amountMinor: 0};
+  const amount = (coupon?.valid ? coupon.finalMinor : listAmount - (sale?.discountMinor || 0)) + extra.amountMinor;
   const receipt = `nv_${offer.id}_${Date.now().toString(36)}`.slice(0, 40);
-  const notes = toNotes(offer, customer, details);
-  if (coupon?.valid) { notes.coupon = coupon.code; notes.discount = String(coupon.discountMinor / 100); }
-  else if (sale) { notes.sale = sale.sale.name.slice(0, 250); notes.discount = String(sale.discountMinor / 100); }
+  const discount = coupon?.valid ? {coupon: coupon.code, discount: coupon.discountMinor / 100} : sale ? {sale: sale.sale.name, discount: sale.discountMinor / 100} : {};
+  const notes = orderNotes({offer: orderName(offer, bump), offer_id: offer.id, name: customer.name, phone: customer.phone, email: customer.email, city: customer.city, ...discount, ...(bump && bumpNotes(bump, addOnReport))}, details);
   const res = await fetch('https://api.razorpay.com/v1/orders', {
     method: 'POST',
     headers: {'Content-Type': 'application/json', Authorization: `Basic ${Buffer.from(`${keyId()}:${keySecret()}`).toString('base64')}`},
@@ -74,8 +71,8 @@ export async function createOrder({offerId, currency, customer, details, couponC
     throw Object.assign(new Error('Online payment is temporarily unavailable. Please try again shortly, or send your booking on WhatsApp.'), {status: 502});
   }
   // Recorded after the response so a sleeping API app never delays the payment window.
-  after(() => recordBooking({...bookingOffer(offer, currency, amount), provider: 'razorpay', environment: state.mode, providerOrderId: data.id, paymentStatus: 'CREATED', customer, details,
-    listAmountMinor: listAmount, ...(coupon?.valid ? {couponCode: coupon.code, discountMinor: coupon.discountMinor} : sale ? {discountMinor: sale.discountMinor} : {}),
+  after(() => recordBooking({...bookingOffer(offer, currency, amount, bump), provider: 'razorpay', environment: state.mode, providerOrderId: data.id, paymentStatus: 'CREATED', customer, details: {...details, ...(bump && bumpDetails(bump, addOnReport))},
+    listAmountMinor: listAmount + extra.listMinor, ...(coupon?.valid && {couponCode: coupon.code}), ...((coupon?.valid || sale || extra.discountMinor > 0) && {discountMinor: (coupon?.valid ? coupon.discountMinor : sale?.discountMinor || 0) + extra.discountMinor}),
     ...(customerKey(customer.phone) && {customerKey: customerKey(customer.phone)}), marketingConsent: details?.updates === 'Yes'}));
   const fmt = (minor) => new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {style: 'currency', currency, maximumFractionDigits: 0}).format(minor / 100);
   return {orderId: data.id, amount, currency, keyId: keyId(), offerName: offer.name, priceLabel: fmt(amount), listPriceLabel: formatPrice(offer, undefined, currency), coupon: coupon?.valid ? {code: coupon.code, discountLabel: fmt(coupon.discountMinor)} : null, sale: sale ? {name: sale.sale.name, discountLabel: fmt(sale.discountMinor)} : null, mode: state.mode};

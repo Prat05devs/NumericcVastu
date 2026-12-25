@@ -19758,6 +19758,641 @@
         }
       }
     },
+    "/api/v1/admin/bookings/gift-report": {
+      "post": {
+        "tags": [
+          "Admin requests"
+        ],
+        "summary": "Make a free report with one of the Tools and get its PDF links (audited)",
+        "x-access": "STAFF:requests.write",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "report": {
+                        "type": "string",
+                        "const": "complete"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "dob": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "phone": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^\\+?[\\d\\s-]{6,20}$"
+                      },
+                      "gender": {
+                        "default": "",
+                        "type": "string",
+                        "enum": [
+                          "male",
+                          "female",
+                          ""
+                        ]
+                      },
+                      "partnerDob": {
+                        "default": "",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": ""
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          }
+                        ]
+                      },
+                      "relationshipStatus": {
+                        "default": "unspecified",
+                        "type": "string",
+                        "enum": [
+                          "unspecified",
+                          "single",
+                          "developing",
+                          "committed"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "report",
+                      "name",
+                      "dob",
+                      "phone"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "report": {
+                        "type": "string",
+                        "const": "year-2027"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "dob": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "phone": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^\\+?[\\d\\s-]{6,20}$"
+                      },
+                      "gender": {
+                        "default": "",
+                        "type": "string",
+                        "enum": [
+                          "male",
+                          "female",
+                          ""
+                        ]
+                      },
+                      "partnerDob": {
+                        "default": "",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "const": ""
+                          },
+                          {
+                            "type": "string",
+                            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                          }
+                        ]
+                      },
+                      "relationshipStatus": {
+                        "default": "unspecified",
+                        "type": "string",
+                        "enum": [
+                          "unspecified",
+                          "single",
+                          "developing",
+                          "committed"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "report",
+                      "name",
+                      "dob",
+                      "phone"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "report": {
+                        "type": "string",
+                        "const": "name"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "dob": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "otherNames": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 300
+                      }
+                    },
+                    "required": [
+                      "report",
+                      "name",
+                      "dob"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "report": {
+                        "type": "string",
+                        "const": "mobile"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "dob": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "phone": {
+                        "type": "string",
+                        "maxLength": 20,
+                        "pattern": "^\\+?[\\d\\s-]{6,20}$"
+                      },
+                      "otherPhones": {
+                        "default": "",
+                        "type": "string",
+                        "maxLength": 300
+                      }
+                    },
+                    "required": [
+                      "report",
+                      "name",
+                      "dob",
+                      "phone"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "report": {
+                        "type": "string",
+                        "const": "compatibility"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "dob": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "gender": {
+                        "default": "",
+                        "type": "string",
+                        "enum": [
+                          "male",
+                          "female",
+                          ""
+                        ]
+                      },
+                      "partnerName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "partnerDob": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "partnerGender": {
+                        "default": "",
+                        "type": "string",
+                        "enum": [
+                          "male",
+                          "female",
+                          ""
+                        ]
+                      },
+                      "stage": {
+                        "default": "considering",
+                        "type": "string",
+                        "enum": [
+                          "considering",
+                          "married"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "report",
+                      "name",
+                      "dob",
+                      "partnerName",
+                      "partnerDob"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/site/figures": {
+      "get": {
+        "tags": [
+          "Content"
+        ],
+        "summary": "Numbers shown on the main website (only those saved in the back office)",
+        "x-access": "PUBLIC",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/site-figures": {
+      "get": {
+        "tags": [
+          "Admin content"
+        ],
+        "summary": "Website numbers for editing",
+        "x-access": "STAFF:cms.write",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin content"
+        ],
+        "summary": "Save the website numbers and refresh the site (audited)",
+        "x-access": "STAFF:cms.write",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "enum": [
+                    "views",
+                    "followers",
+                    "consultations",
+                    "podcasts",
+                    "years",
+                    "students",
+                    "instagramPosts",
+                    "instagramFollowing",
+                    "galleryAwards",
+                    "galleryEvents",
+                    "galleryMedia",
+                    "galleryCertificates"
+                  ]
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000000000
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/journal": {
       "get": {
         "tags": [
@@ -20091,8 +20726,7 @@
                 "properties": {
                   "slug": {
                     "type": "string",
-                    "minLength": 1,
-                    "maxLength": 160,
+                    "maxLength": 60,
                     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                   },
                   "title": {
@@ -21027,6 +21661,442 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/collect": {
+      "post": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Record anonymous page views, funnel steps and link clicks from the shop",
+        "x-access": "PUBLIC",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "events": {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "view"
+                            },
+                            "session": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{8,32}$"
+                            },
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 600,
+                              "format": "starts_with",
+                              "pattern": "^\\/.*"
+                            },
+                            "referrer": {
+                              "type": "string",
+                              "maxLength": 600
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "session",
+                            "path"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "step"
+                            },
+                            "session": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{8,32}$"
+                            },
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 600,
+                              "format": "starts_with",
+                              "pattern": "^\\/.*"
+                            },
+                            "funnel": {
+                              "type": "string",
+                              "maxLength": 24
+                            },
+                            "step": {
+                              "type": "string",
+                              "maxLength": 24
+                            },
+                            "item": {
+                              "type": "string",
+                              "maxLength": 80
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "session",
+                            "path",
+                            "funnel",
+                            "step"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "click"
+                            },
+                            "session": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_-]{8,32}$"
+                            },
+                            "path": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 600,
+                              "format": "starts_with",
+                              "pattern": "^\\/.*"
+                            },
+                            "target": {
+                              "type": "string",
+                              "maxLength": 1000
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "session",
+                            "path",
+                            "target"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "events"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/internal/analytics": {
+      "post": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Record queued events from the main website (Bearer SITE_BOOKINGS_SECRET)",
+        "x-access": "INTERNAL",
+        "security": [
+          {
+            "customerSession": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "batches": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {}
+                  }
+                },
+                "required": [
+                  "batches"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/analytics": {
+      "get": {
+        "tags": [
+          "Admin reports"
+        ],
+        "summary": "Page views, funnels and blog link clicks for a date range (IST days)",
+        "x-access": "STAFF:analytics.read",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          },
+          {
+            "name": "site",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "main",
+                "shop"
+              ]
             }
           }
         ],

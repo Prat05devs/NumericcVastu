@@ -18,7 +18,7 @@ const FILTERS: [string, string][] = [['PAID', 'Paid'], ['CREATED', 'Not paid yet
 const PAY: Record<string, ['success' | 'muted' | 'destructive' | 'warning', string]> = {PAID: ['success', 'Paid'], CREATED: ['muted', 'Not paid yet'], FAILED: ['destructive', 'Failed'], REFUNDED: ['warning', 'Refunded']};
 const FOLLOW: Record<string, 'default' | 'warning' | 'success' | 'muted'> = {NEW: 'default', CONTACTED: 'warning', SCHEDULED: 'warning', COMPLETED: 'success', CANCELLED: 'muted'};
 const NEXT: Record<string, string[]> = {NEW: ['CONTACTED', 'SCHEDULED', 'COMPLETED', 'CANCELLED'], CONTACTED: ['SCHEDULED', 'COMPLETED', 'CANCELLED'], SCHEDULED: ['COMPLETED', 'CANCELLED'], COMPLETED: ['NEW'], CANCELLED: ['NEW']};
-const LABELS: Record<string, string> = {name: 'Name', email: 'Email', phone: 'WhatsApp', city: 'City', fullName: 'Name on report', dob: 'Date of birth', gender: 'Gender', reportPhone: 'Phone analysed', partnerDob: 'Second person’s date of birth', relationship: 'Relationship', updates: 'Agreed to offers', language: 'Language', preferredDate: 'Preferred date', preferredTime: 'Preferred time', mode: 'Session mode', coupon: 'Coupon', discount: 'Discount (₹)'};
+const LABELS: Record<string, string> = {name: 'Name', email: 'Email', phone: 'WhatsApp', city: 'City', fullName: 'Name on report', dob: 'Date of birth', gender: 'Gender', reportPhone: 'Phone analysed', partnerDob: 'Second person’s date of birth', relationship: 'Relationship', updates: 'Agreed to offers', language: 'Language', preferredDate: 'Preferred date', preferredTime: 'Preferred time', mode: 'Session mode', coupon: 'Coupon', discount: 'Discount (₹)', addOn: 'Added to the booking', reportName: 'Report for', reportDob: 'Report date of birth'};
 const HIDE = new Set(['offer', 'offer_id', 'details']);
 const digits = (phone = '') => phone.replace(/\D/g, '');
 
@@ -94,7 +94,7 @@ export default function Bookings() {
                 {Object.entries({...o.customer, ...o.details}).filter(([k, v]) => v && !HIDE.has(k)).map(([k, v]) => <div key={k} className="contents"><dt className="text-muted-foreground">{LABELS[k] ?? k}</dt><dd className="m-0 font-semibold break-words">{v}</dd></div>)}
               </dl>
             </> : <Button variant="outline" size="sm" className="mt-2" disabled={busy === `open:${b.id}`} onClick={() => details(b)}><Eye /> {busy === `open:${b.id}` ? 'Opening…' : 'Open details'}</Button>}
-            {b.kind === 'report' && (b.paymentStatus === 'PAID' || b.paymentStatus === 'REFUNDED') && <div className="mt-3">
+            {(b.kind === 'report' || o?.details.addOn) && (b.paymentStatus === 'PAID' || b.paymentStatus === 'REFUNDED') && <div className="mt-3">
               {rep && typeof rep !== 'string' ? <div className="flex flex-wrap gap-2">
                 <Button size="sm" asChild><a href={rep.download.en}><FileDown /> Report · English</a></Button>
                 <Button size="sm" asChild><a href={rep.download.hi}><FileDown /> Report · हिंदी</a></Button>

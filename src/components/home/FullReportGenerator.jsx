@@ -8,11 +8,13 @@ import Price from '../Price';
 import PromoBadge from '../PromoBadge';
 import ReportRecovery from '../ReportRecovery';
 import CouponBox from '../CouponBox';
+import ReportButtons from '../ReportButtons';
 import {reportOffer} from '../../data/offers';
 import {money} from '../../lib/saleMath';
 import {track} from '../../lib/analytics';
 import {reportStyles} from '../../lib/reportStyles';
 import {useCurrency} from '../../lib/useCurrency';
+import {rememberReport, savedReports} from '../../lib/reportPasses';
 import {partnerDobProblem} from '../../lib/report/access-rules';
 
 /**
@@ -20,10 +22,7 @@ import {partnerDobProblem} from '../../lib/report/access-rules';
  * pass, and the PDF opens in a new tab (app/api/report/*, pages/api/report/pdf.js) where it can be read and
  * downloaded. The pass is kept in this browser so the report can be reopened, in either language, without paying again.
  */
-const STORE = 'nv-report-passes';
 const keyFor = (inputs) => [inputs.dob, inputs.gender, inputs.name.toLowerCase(), inputs.phone, inputs.partnerDob, inputs.relationshipStatus].join('|');
-const savedPasses = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } };
-const savePass = (key, value) => { try { localStorage.setItem(STORE, JSON.stringify({...savedPasses(), [key]: value})); } catch {} };
 const loadRazorpay = () => window.Razorpay ? Promise.resolve() : new Promise((resolve, reject) => {
   const script = document.createElement('script');
   script.src = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -67,7 +66,7 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
   const maxDob = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const inputs = {dob: `${chart.year}-${String(chart.month).padStart(2, '0')}-${String(chart.day).padStart(2, '0')}`, gender: gender || '', name, phone, partnerDob, relationshipStatus};
   const key = keyFor(inputs);
-  useEffect(() => { setPass(savedPasses()[key] || null); }, [key]);
+  useEffect(() => { setPass(savedReports()[key] || null); }, [key]);
   // Visitor counts: this box appears once the visitor's details are in.
   useEffect(() => { track('report', 'details'); }, []);
 
@@ -110,7 +109,7 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
           const check = await fetch('/api/report/paypal/capture', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({orderId: orderID, binding, inputs: v.inputs, email: v.email, whatsapp: v.whatsapp, updates: v.updates})}).then((r) => r.json()).catch(() => ({}));
           if (!check.pass) { setStatus({state: 'error', message: check.error || `We could not confirm the payment. Contact us with PayPal order ${orderID} and we will send your report.`}); return; }
           const value = {pass: check.pass, paymentId: check.paymentId};
-          savePass(keyFor(v.inputs), value); setPass(value); track('report', 'paid');
+          rememberReport(value, keyFor(v.inputs)); setPass(value); track('report', 'paid');
           setStatus({state: 'done', message: 'Payment received. Your report is ready: open it below in English or Hindi.'});
         },
         onCancel: () => setStatus({state: 'idle', message: 'Payment window closed. You can try again whenever you are ready.'}),
@@ -121,11 +120,6 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
     return () => { try { buttons?.close(); } catch {} };
   }, [pass, currency, abroad?.paypal?.clientId]); // eslint-disable-line react-hooks/exhaustive-deps
   const razorpayHere = currency !== 'USD' || abroad?.razorpayUsd;
-
-  const open = (lang) => {
-    track('report', 'opened');
-    window.open(`/my-report/open?pass=${encodeURIComponent(pass.pass)}&lang=${lang}`, '_blank', 'noopener');
-  };
 
   async function pay(event) {
     event.preventDefault();
@@ -146,7 +140,7 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
           const check = await fetch('/api/report/access', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...payment, binding: order.binding, currency: order.currency, inputs})}).then((r) => r.json()).catch(() => ({}));
           if (!check.pass) { setStatus({state: 'error', message: check.error || `We could not confirm the payment. Contact us with payment ID ${payment.razorpay_payment_id} and we will send your report.`}); return; }
           const value = {pass: check.pass, paymentId: check.paymentId};
-          savePass(key, value); setPass(value); track('report', 'paid');
+          rememberReport(value, key); setPass(value); track('report', 'paid');
           setStatus({state: 'done', message: 'Payment received. Your report is ready: open it below in English or Hindi.'});
         },
       });
@@ -172,7 +166,7 @@ export default function FullReportGenerator({chart, gender, readingHref, from = 
     </>}
     {pass ? <div className="fr-ready" role="status">
       <p><b>Your report is ready.</b> It opens in a new tab, where you can read it and download the PDF.</p>
-      <div className="fr-toolbar"><button className="hv-button hv-button--gold" type="button" onClick={() => open('en')}>Open my report (English PDF) <ArrowUpRight size={18}/></button><button className="hv-button" type="button" onClick={() => open('hi')}><span lang="hi" translate="no">हिंदी PDF खोलें</span> <ArrowUpRight size={18}/></button></div>
+      <ReportButtons pass={pass.pass}/>
       <p className="fr-status">Payment ID: <span translate="no">{pass.paymentId}</span>. Razorpay also sends it to you by SMS or email. With this ID and your phone number you can open the report on any device at <a href="/my-report">numericcvaastu.com/my-report</a>.</p>
     </div> : <form onSubmit={pay}>
       <p>{name && phone ? copy.uses : copy.missing}</p>

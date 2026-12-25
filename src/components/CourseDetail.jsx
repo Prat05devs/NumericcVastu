@@ -11,11 +11,12 @@ import WhatsAppIcon from './WhatsAppIcon';
 import FloatingNumbers from './FloatingNumbers';
 import {courses, getActivePromotion, offerCatalog} from '../data/offers';
 import Price from './Price';
+import SaleEnds from './SaleEnds';
 import {getCourseDetail} from '../data/courseDetails';
 import {offerSeo} from '../data/seo';
-import {book, stat, studentsTrained} from '../data/media';
+import {book} from '../data/media';
+import {stat} from '../data/stats';
 import {googleReviews, photos} from '../data/content';
-import {PODCAST_CONVERSATIONS} from '../data/podcasts';
 import {crop} from '../lib/crop';
 
 import {siteUrl as origin, jsonLdHtml} from '../lib/site';
@@ -61,14 +62,14 @@ export default function CourseDetail({offer}) {
               <li><GraduationCap size={16}/>Taught by Adarshh Panndey</li>
             </ul>
             <div className="cd-hero__buy" id="buy-anchor">
-              <div className="cd-price"><strong><Price offer={offer}/></strong><span>{promo ? promo.label : 'Course fee'}</span></div>
+              <div className="cd-price"><strong><Price offer={offer}/></strong><span>{promo ? promo.label : 'Course fee'}</span><SaleEnds offer={offer}/></div>
               <Link className="hv-button hv-button--gold" href={checkout}>Enrol now <ArrowUpRight size={18}/></Link>
               <Link className="hv-button hv-button--light" href={ask}><WhatsAppIcon size={18}/> Ask a question</Link>
             </div>
           </div>
           <div className="cd-collage" aria-hidden="true">
             {collage.map((p, i) => <div key={p.src} className={`cd-collage__img cd-collage__img--${i}`}><Image src={p.src} alt="" fill sizes="(max-width: 900px) 45vw, 300px" style={crop(p.src, [0.78, 1, 0.9][i], [p.w, p.h])}/></div>)}
-            <div className="cd-collage__badge"><Users size={20}/><b>1,500+</b><span>students trained</span></div>
+            <div className="cd-collage__badge"><Users size={20}/><b>{stat('students')}</b><span>students trained</span></div>
           </div>
         </div>
       </section>
@@ -112,10 +113,10 @@ export default function CourseDetail({offer}) {
             <h2 id="cd-mentor">Learn from <em>Adarshh Panndey.</em></h2>
             <p>Adarshh teaches the way he practises: calculation first, then the pattern, then how to talk to a real client about it. He is the author of <a className="hv-link" href={book.amazon} target="_blank" rel="noopener noreferrer"><cite>{book.title}</cite></a> and a regular guest on India’s podcasts.</p>
             <ul className="cd-mentor__stats">
-              <li><b data-count>{studentsTrained}</b>students trained</li>
-              <li><b data-count>{stat('Consultations')}</b>consultations</li>
-              <li><b data-count>{PODCAST_CONVERSATIONS}+</b>podcast conversations</li>
-              <li><b data-count>{stat('Years of practice')}</b>years of practice</li>
+              <li><b data-count>{stat('students')}</b>students trained</li>
+              <li><b data-count>{stat('consultations')}</b>consultations</li>
+              <li><b data-count>{stat('podcasts')}</b>podcast conversations</li>
+              <li><b data-count>{stat('years')}</b>years of practice</li>
             </ul>
             <div className="hv-actions"><Link className="hv-link" href="/about">His story <ArrowUpRight size={16}/></Link><Link className="hv-link" href="/podcasts"><Mic size={16}/> Hear him on podcasts</Link></div>
           </div>
@@ -158,7 +159,7 @@ export default function CourseDetail({offer}) {
           <div className="cd-buy__head">
             <span className="hv-eyebrow">Enrol</span>
             <h2 id="cd-buy">{offer.name}</h2>
-            <div className="cd-price"><strong><Price offer={offer}/></strong><span>{promo ? promo.label : 'Course fee'}</span></div>
+            <div className="cd-price"><strong><Price offer={offer}/></strong><span>{promo ? promo.label : 'Course fee'}</span><SaleEnds offer={offer}/></div>
             {!offer.priceVerified && <p className="cd-buy__fine">{offerCatalog.priceNote}</p>}
           </div>
           <ul className="cd-buy__list">{offer.inclusions.map((i) => <li key={i}><Check size={18}/>{i}</li>)}</ul>

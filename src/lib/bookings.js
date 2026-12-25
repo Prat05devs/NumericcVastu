@@ -1,4 +1,5 @@
 import 'server-only';
+import {orderName} from './orderBump';
 
 /**
  * Records course, consultation and report bookings in the commerce database, where staff see them under
@@ -24,5 +25,5 @@ export async function recordBooking(booking) {
   }
 }
 
-/** The booking fields for an offer at a given amount. */
-export const bookingOffer = (offer, currency, amountMinor) => ({offerId: offer.id, offerName: offer.name, kind: offer.kind, currency, amountMinor});
+/** The booking fields for an offer (and its add-on, if one was bought) at a given amount. */
+export const bookingOffer = (offer, currency, amountMinor, bump) => ({offerId: offer.id, offerName: orderName(offer, bump), kind: offer.kind, currency, amountMinor});

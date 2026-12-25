@@ -6,3 +6,4 @@ export * from './catalogue.js';
 export * from './schemas.js';
 export * from './journal.js';
 export * from './analytics.js';
+export * from './figures.js';

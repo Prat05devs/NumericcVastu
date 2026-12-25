@@ -10,7 +10,7 @@
  * - Every claim must be supported on the page or in src/data (stats, awards, offers). No invented ratings.
  */
 import {consultations} from './offers';
-import {stat} from './media';
+import {stat} from './stats';
 
 export const person = {
   name: 'Adarshh Panndey',
@@ -64,7 +64,7 @@ const nameSearches = ['Adarsh Pandey numerologist', 'Adarsh Pandey numerology', 
 export const pageSeo = {
   '/': {
     title: 'Adarshh Panndey – Numerologist & Vastu Consultant, Delhi',
-    description: `Numerologist Adarshh Panndey (Adarsh Pandey), Rohini, Delhi: ${stat('Consultations')} consultations. Name, mobile number, career and Vastu guidance, in person or online.`,
+    get description() { return `Numerologist Adarshh Panndey (Adarsh Pandey), Rohini, Delhi: ${stat('consultations')} consultations. Name, mobile number, career and Vastu guidance, in person or online.`; },
     keywords: ['best numerologist in Delhi', 'numerologist near me', 'numerologist in Rohini', 'vastu consultant in Delhi', 'numerology consultation', 'numerology course', 'Lo Shu grid calculator', ...nameSearches, 'Numeric Vastu'],
   },
   '/about': {

@@ -58,6 +58,8 @@ export function staffInputs(kind, body) {
   try { REPORT_MODELS[kind](inputs); } catch (error) { fail(error.message || 'Please check the details.'); }
   return inputs;
 }
+/** The report added to a booking at checkout: null when it was not ticked; throws with the reason when a detail is wrong. */
+export const addOnInputs = (body) => (body ? reportInputs({name: body.name, dob: body.dob, gender: body.gender, phone: phoneDigits(body.phone)}, {strict: true}) : null);
 const digest = (inputs) => createHash('sha256').update(JSON.stringify([inputs.dob, inputs.gender, inputs.name, inputs.phone, inputs.partnerDob, inputs.relationshipStatus])).digest('hex');
 
 export const bindOrder = (orderId, inputs) => createHmac('sha256', key('bind')).update(`${orderId}|${digest(inputs)}`).digest('hex');

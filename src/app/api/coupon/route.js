@@ -18,5 +18,5 @@ export async function POST(request) {
   if (!quote?.valid) return Response.json({valid: false, message: quote?.message || 'Enter a coupon code.'});
   const fmt = (minor) => new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {style: 'currency', currency, maximumFractionDigits: 0}).format(minor / 100);
   // The code's own saving is shown; the total also includes any running sale.
-  return Response.json({valid: true, code: quote.code, description: quote.description, list: fmt(amountMinor), discount: fmt(quote.couponDiscountMinor), total: fmt(quote.finalMinor), sale: quote.sale ? {name: quote.sale.name, discount: fmt(quote.sale.discountMinor)} : null});
+  return Response.json({valid: true, code: quote.code, description: quote.description, list: fmt(amountMinor), discount: fmt(quote.couponDiscountMinor), total: fmt(quote.finalMinor), totalMinor: quote.finalMinor, sale: quote.sale ? {name: quote.sale.name, discount: fmt(quote.sale.discountMinor)} : null});
 }

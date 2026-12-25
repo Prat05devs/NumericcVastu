@@ -1055,6 +1055,26 @@ textarea.eq-input{resize:vertical;min-height:84px}
 .co-summary__next{border-top:1px solid var(--line);padding-top:12px !important}
 .co-summary__next li{font-size:14px !important;color:var(--muted) !important}
 .co-summary__next svg{color:var(--purple-mid) !important}
+.co-summary__line{display:flex;justify-content:space-between;gap:12px;font-size:15px;font-weight:700;color:var(--ink)}
+.co-summary__line svg{vertical-align:-2px;color:var(--gold-text)}
+.co-summary__line b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.co-summary__line.is-saving{color:#1f7a45}
+.co-summary>.co-summary__saved{align-self:flex-start;margin:0;padding:6px 12px;border-radius:999px;background:#eef8f1;color:#1f7a45;font-size:15px !important}
+.co-bump{margin-top:20px;padding:18px;border:2px dashed var(--gold);border-radius:16px;background:var(--cream)}
+.co-bump.is-on{border-style:solid}
+.co-bump p{margin-top:8px;font-size:15px;line-height:1.55;color:var(--ink)}
+.co-bump .co-bump__tag{margin:0 0 8px;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-text)}
+.co-bump__head{display:flex;align-items:flex-start;gap:10px;font-size:17px;font-weight:800;line-height:1.4;color:var(--purple-deep);cursor:pointer}
+.co-bump__head input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:var(--purple)}
+.co-bump__price{margin-left:auto;white-space:nowrap}
+.co-bump__price s{font-weight:500;color:var(--muted)}
+.co-bump .co-grid{margin-top:12px}
+.co-panel .nv-reviews.is-single{grid-template-columns:1fr;margin-top:20px}
+.is-single .nv-review{padding:18px 20px;gap:12px}
+.is-single .nv-review blockquote p{font-size:18px !important}
+.co-done__report{width:100%;background:var(--cream);border-radius:16px;padding:20px}
+.co-done__report h2{font-size:18px;font-weight:800;color:var(--purple-deep)}
+.co-done__report .fr-toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
 .co-done{max-width:640px;margin:20px auto;background:#fff;border:1px solid var(--line);border-radius:28px;padding:40px 36px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
 .co-done__icon{color:#1fa855}
 .co-done__icon.is-warn{color:var(--gold-text)}
@@ -1062,7 +1082,7 @@ textarea.eq-input{resize:vertical;min-height:84px}
 .co-done__what{font-size:18px !important;color:var(--ink) !important}
 .co-done__id code{background:var(--lavender);padding:3px 8px;border-radius:8px;font-size:14px}
 @media(max-width:1000px){.co-layout{grid-template-columns:1fr}.co-summary{position:static;order:-1}.co-summary>ul:first-of-type,.co-summary>p:first-of-type{display:none}}
-@media(max-width:640px){.co-grid{grid-template-columns:1fr}.co-panel{padding:22px 18px}.co-steps button{flex-direction:column;font-size:12.5px;gap:4px;text-align:center}.co-review dl div{grid-template-columns:1fr;gap:2px}}
+@media(max-width:640px){.co-grid{grid-template-columns:1fr}.co-bump__head{flex-wrap:wrap}.co-bump__head>span:first-of-type{flex:1;min-width:0}.co-bump__price{width:100%;margin-left:32px}.co-panel{padding:22px 18px}.co-steps button{flex-direction:column;font-size:12.5px;gap:4px;text-align:center}.co-review dl div{grid-template-columns:1fr;gap:2px}}
 
 /* ---------- Shared: crumbs, price, sticky buy bar ---------- */
 .cd-crumbs{font-size:14px;color:#c9bcdc;margin-bottom:16px}
@@ -1071,9 +1091,12 @@ textarea.eq-input{resize:vertical;min-height:84px}
 .cd-crumbs.is-dark a{color:var(--purple)}
 .cd-price{display:flex;flex-direction:column;line-height:1.1}
 .cd-price strong{font-size:34px;font-weight:800;color:#fff;letter-spacing:-.8px;font-variant-numeric:tabular-nums}
-.cd-price span{font-size:13.5px;color:#c9bcdc;margin-top:4px}
+.cd-price>span{font-size:13.5px;color:#c9bcdc;margin-top:4px}
+.nv-sale-ends{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:8px 0 0;font-size:14px !important;line-height:1.4 !important;color:#a3271f !important}
+.nv-sale-ends b{font-variant-numeric:tabular-nums}
+.cd-hero .nv-sale-ends{color:#ffd9a0 !important}
 .cd-price.is-dark strong,.cd-buy .cd-price strong{color:var(--purple-deep)}
-.cd-price.is-dark span,.cd-buy .cd-price span{color:var(--muted)}
+.cd-price.is-dark>span,.cd-buy .cd-price>span{color:var(--muted)}
 .cd-note{margin-top:18px !important;font-size:15px !important;background:var(--lavender);border-radius:12px;padding:12px 16px;max-width:760px}
 .sticky-buy{position:fixed;left:0;right:0;bottom:0;z-index:25;background:#fffffff2;backdrop-filter:blur(10px);border-top:1px solid var(--line);box-shadow:0 -12px 30px -18px #2a104666;transform:translateY(110%);transition:transform .3s;padding-bottom:env(safe-area-inset-bottom,0px)}
 .sticky-buy.is-shown{transform:none}
@@ -1397,7 +1420,7 @@ body:has(.sticky-buy.is-shown) .wa-float{bottom:calc(86px + env(safe-area-inset-
 
 /* Coupon box: checkout and report (components/CouponBox.jsx) */
 .nv-coupon{margin:16px 0;max-width:520px}.nv-coupon label{display:block;font-weight:700;margin-bottom:6px}.nv-coupon__row{display:flex;gap:10px}.nv-coupon__row input{flex:1;min-width:0;min-height:48px;border:1.5px solid #d8c8ee;border-radius:12px;padding:10px 14px;font:inherit;letter-spacing:1px;text-transform:uppercase;background:#fff;color:#241b2f}.nv-coupon__row .hv-button{min-height:48px}.nv-coupon__error{color:#9c2134;font-weight:600;margin:8px 0 0}.nv-coupon.is-applied{padding:14px 16px;border-radius:12px;background:#eef8f1;border:1.5px solid #b9dfc6}.nv-coupon.is-applied p{margin:0 0 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.nv-coupon dl{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 18px;margin:0 0 8px;max-width:320px}.nv-coupon dl>div{display:contents}.nv-coupon dt{color:#5e5869}.nv-coupon dd{margin:0;text-align:right;font-weight:700}.nv-coupon .is-total dt,.nv-coupon .is-total dd{color:#241b2f;font-size:1.1em}
-.co-summary .nv-coupon{margin:4px 0;max-width:none}.nv-coupon.is-compact label{font-size:15px}.nv-coupon.is-compact .nv-coupon__row input{min-height:44px}.nv-coupon.is-compact .nv-coupon__row .hv-button{min-height:44px;padding-inline:18px}.nv-coupon.is-applied.is-compact{padding:10px 14px}.nv-coupon.is-applied.is-compact p{margin:0 0 4px;justify-content:space-between}.nv-coupon__save{color:#1f7a45}
+.co-summary .nv-coupon{margin:4px 0;max-width:none}.nv-coupon.is-compact label{font-size:15px}.nv-coupon.is-compact .nv-coupon__row input{min-height:44px}.nv-coupon.is-compact .nv-coupon__row .hv-button{min-height:44px;padding-inline:18px}.nv-coupon.is-applied.is-compact{padding:10px 14px}.nv-coupon.is-applied.is-compact p{margin:0 0 4px}.nv-coupon__save{margin-left:auto;color:#1f7a45}
 
 /* Today teaser (components/home/TodayTeaser.jsx): one screen at most, Grape Cotton Candy */
 .tt{--plum:#76335C;--peri:#A592EE;--bubble:#FE86AA;padding-block:clamp(40px,7vh,72px);background:linear-gradient(135deg,#f3ecfb 0%,#fbeff3 60%,#fdf6ee 100%)}
