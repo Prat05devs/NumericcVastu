@@ -75,7 +75,7 @@ function VideoTile({item, format, platform, playing, onPlay}) {
 /** Account snapshot in the style of an Instagram profile header, built from public profile data. */
 function InstagramCard({profile, url}) {
   return <LocalizedContent><div className="hv-ig">
-    <a className="hv-ig__avatar" href={url} target="_blank" rel="noopener noreferrer" aria-label={`@${profile.handle} on Instagram`}><img src={profile.avatar} alt="" width="150" height="150"/></a>
+    <a className="hv-ig__avatar" href={url} target="_blank" rel="noopener noreferrer" aria-label={`@${profile.handle} on Instagram`}><img src={profile.avatar} alt="" width="480" height="480"/></a>
     <div className="hv-ig__body">
       <div className="hv-ig__top">
         <a className="hv-ig__handle" href={url} target="_blank" rel="noopener noreferrer">{profile.handle}{profile.verified && <BadgeCheck size={22} aria-label="Verified account"/>}</a>

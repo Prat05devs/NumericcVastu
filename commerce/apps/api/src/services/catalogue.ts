@@ -1,13 +1,17 @@
 import {Prisma} from '../generated/prisma/client.js';
 import {prisma} from '../lib/db.js';
 import {AppError} from '../lib/errors.js';
-import {mediaUrl} from '../lib/media.js';
+import {FIRST_PHOTO, mediaUrl} from '../lib/media.js';
 import {decodeCursor, encodeCursor} from '../lib/http.js';
 
 export type ListQuery = {storefrontId: string; category?: string | undefined; collection?: string | undefined; q?: string | undefined; sort: 'featured' | 'newest' | 'price_asc' | 'price_desc'; minPrice?: string | undefined; maxPrice?: string | undefined; inStock?: boolean | undefined; cursor?: string | undefined; limit: number; attrs: Record<string, string>};
 
 /** Normalised attribute value used for facet filtering (trimmed, lower-case, single spaces). */
 export const normalize = (v: string | number | boolean) => String(v).trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 160);
+/** A LIST detail ("Aries (Mesh), Leo (Simha)") is stored as |aries (mesh)|leo (simha)|, so one value can be matched exactly. */
+export const listValues = (v: string | number | boolean) => String(v).split(',').map(normalize).filter(Boolean);
+export const normalizeAs = (type: string, v: string | number | boolean) => (type === 'LIST' ? `|${listValues(v).join('|')}|` : normalize(v));
+const likeText = (s: string) => s.replace(/[\\%_]/g, (m) => `\\${m}`);
 
 /**
  * Public product listing. Filters are allowlisted: attribute filters must name a filterable definition; everything is
@@ -18,27 +22,30 @@ export async function listProducts(q: ListQuery) {
   if (q.category) conditions.push(Prisma.sql`(c.slug = ${q.category} OR c.parent_id = (SELECT id FROM categories WHERE slug = ${q.category}))`);
   if (q.collection) conditions.push(Prisma.sql`EXISTS (SELECT 1 FROM collection_products cp JOIN collections co ON co.id = cp.collection_id WHERE cp.product_id = p.id AND co.slug = ${q.collection} AND co.status = 'PUBLISHED')`);
   if (q.q) {
-    const like = `%${q.q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
+    const like = `%${likeText(q.q)}%`;
     conditions.push(Prisma.sql`(p.title LIKE ${like} OR p.short_description LIKE ${like} OR EXISTS (SELECT 1 FROM product_attribute_values s WHERE s.product_id = p.id AND s.normalized_value LIKE ${like.toLowerCase()}))`);
   }
   const codes = Object.keys(q.attrs);
   if (codes.length) {
-    const defs = await prisma.attributeDefinition.findMany({where: {code: {in: codes}, filterable: true}, select: {id: true, code: true}});
+    const defs = await prisma.attributeDefinition.findMany({where: {code: {in: codes}, filterable: true}, select: {id: true, code: true, type: true}});
     for (const code of codes) {
       const def = defs.find((d) => d.code === code);
       if (!def) throw new AppError('VALIDATION_FAILED', 422, `Unknown filter: ${code}`);
       const values = q.attrs[code]!.split(',').map(normalize).filter(Boolean).slice(0, 10);
-      if (values.length) conditions.push(Prisma.sql`EXISTS (SELECT 1 FROM product_attribute_values f WHERE f.product_id = p.id AND f.definition_id = ${def.id} AND f.normalized_value IN (${Prisma.join(values)}))`);
+      if (!values.length) continue;
+      const match = def.type === 'LIST' ? Prisma.join(values.map((v) => Prisma.sql`f.normalized_value LIKE ${`%|${likeText(v)}|%`}`), ' OR ') : Prisma.sql`f.normalized_value IN (${Prisma.join(values)})`;
+      conditions.push(Prisma.sql`EXISTS (SELECT 1 FROM product_attribute_values f WHERE f.product_id = p.id AND f.definition_id = ${def.id} AND (${match}))`);
     }
   }
-  const having: Prisma.Sql[] = [Prisma.sql`COUNT(v.id) > 0`];
+  const having: Prisma.Sql[] = [Prisma.sql`(COUNT(v.id) > 0 OR p.product_type = 'ENQUIRY')`];
   if (q.minPrice) having.push(Prisma.sql`MIN(v.price_paise) >= ${BigInt(q.minPrice)}`);
   if (q.maxPrice) having.push(Prisma.sql`MIN(v.price_paise) <= ${BigInt(q.maxPrice)}`);
   if (q.inStock) having.push(Prisma.sql`SUM(GREATEST(COALESCE(i.on_hand_qty, 0) - COALESCE(i.reserved_qty, 0), 0)) > 0`);
   const order = {
-    featured: Prisma.sql`p.featured DESC, p.published_at DESC, p.id DESC`,
+    // Categories take turns, so a page that spans several of them opens with one piece of each.
+    featured: Prisma.sql`p.featured DESC, ROW_NUMBER() OVER (PARTITION BY p.featured, p.category_id ORDER BY p.published_at DESC, p.id DESC), p.id DESC`,
     newest: Prisma.sql`p.published_at DESC, p.id DESC`,
-    price_asc: Prisma.sql`min_price ASC, p.id ASC`,
+    price_asc: Prisma.sql`min_price IS NULL, min_price ASC, p.id ASC`,
     price_desc: Prisma.sql`min_price DESC, p.id DESC`,
   }[q.sort];
   const offset = decodeCursor<{o: number}>(q.cursor)?.o ?? 0;
@@ -50,7 +57,7 @@ export async function listProducts(q: ListQuery) {
     LEFT JOIN product_variants v ON v.product_id = p.id AND v.status = 'ACTIVE'
     LEFT JOIN inventory_items i ON i.variant_id = v.id
     WHERE ${Prisma.join(conditions, ' AND ')}
-    GROUP BY p.id, p.featured, p.published_at
+    GROUP BY p.id, p.featured, p.category_id, p.published_at, p.product_type
     HAVING ${Prisma.join(having, ' AND ')}
     ORDER BY ${order}
     LIMIT ${q.limit + 1} OFFSET ${offset}`;
@@ -59,13 +66,42 @@ export async function listProducts(q: ListQuery) {
   return {items: page.map((id) => cards.get(id)).filter(Boolean), nextCursor: rows.length > q.limit ? encodeCursor({o: offset + q.limit}) : null};
 }
 
+export type Filter = {code: string; label: string; type: string; unit: string | null; options: {value: string; label: string}[]};
+/**
+ * Each category with the filters that lead somewhere: only details and values found on its published products, so no menu,
+ * chip or filter opens an empty page. Shared details (purpose, Rashi, Mulank) belong to every category.
+ */
+export async function categoryFilters(storefrontId: string) {
+  const [cats, defs, used, counts] = await Promise.all([
+    prisma.category.findMany({where: {storefrontId, status: 'ACTIVE'}, orderBy: [{sortOrder: 'asc'}]}),
+    prisma.attributeDefinition.findMany({where: {filterable: true}, include: {options: {orderBy: {sortOrder: 'asc'}}}}),
+    prisma.$queryRaw<{category_id: string; definition_id: string; normalized_value: string; label: string | null}[]>`
+      SELECT p.category_id, v.definition_id, v.normalized_value, MIN(v.value_text) AS label
+      FROM product_attribute_values v JOIN products p ON p.id = v.product_id JOIN attribute_definitions d ON d.id = v.definition_id
+      WHERE p.status = 'PUBLISHED' AND d.filterable = 1
+      GROUP BY p.category_id, v.definition_id, v.normalized_value`,
+    prisma.product.groupBy({by: ['categoryId'], where: {status: 'PUBLISHED'}, _count: true}),
+  ]);
+  return cats.map((c) => {
+    const within = new Set([c.id, ...cats.filter((x) => x.parentId === c.id).map((x) => x.id)]);
+    const filters = defs.filter((d) => d.categoryId === null || within.has(d.categoryId) || d.categoryId === c.parentId).map((d): Filter => {
+      const rows = used.filter((u) => u.definition_id === d.id && within.has(u.category_id));
+      const values = new Set(rows.flatMap((u) => (d.type === 'LIST' ? u.normalized_value.split('|').filter(Boolean) : [u.normalized_value])));
+      const options = d.options.length ? d.options.filter((o) => values.has(o.value)).map((o) => ({value: o.value, label: o.label}))
+        : rows.map((u) => ({value: u.normalized_value, label: u.label ?? `${u.normalized_value}${d.unit ? ` ${d.unit}` : ''}`})).sort((a, b) => a.value.localeCompare(b.value, 'en', {numeric: true}));
+      return {code: d.code, label: d.label, type: d.type, unit: d.unit, options};
+    }).filter((f) => f.options.length);
+    return {id: c.id, parentId: c.parentId, slug: c.slug, title: c.title, kind: c.kind, intro: c.intro, products: counts.filter((n) => within.has(n.categoryId)).reduce((sum, n) => sum + n._count, 0), filters};
+  });
+}
+
 export async function productCards(ids: string[]) {
   const products = await prisma.product.findMany({
     where: {id: {in: ids}},
     include: {
       category: {select: {slug: true, title: true}},
       variants: {where: {status: 'ACTIVE'}, include: {inventory: true, certificates: {where: {verifiedStatus: 'VERIFIED'}, select: {id: true}}}},
-      media: {where: {visibility: 'PUBLIC', authorized: true}, orderBy: {position: 'asc'}, take: 1},
+      media: FIRST_PHOTO,
     },
   });
   return new Map(products.map((p) => {
@@ -82,8 +118,9 @@ export async function productCards(ids: string[]) {
     return [p.id, {
       id: p.id, slug: p.slug, title: p.title, category: p.category.slug, categoryTitle: p.category.title, productType: p.productType, shortDescription: p.shortDescription,
       fromPricePaise: from?.toString() ?? null, compareAtPaise: p.variants.find((v) => v.pricePaise === from)?.compareAtPaise?.toString() ?? null,
+      variantId: p.variants.length === 1 ? p.variants[0]!.id : null, // nothing to choose: can be added to the cart from a list
       image: m ? {url: mediaUrl(m.objectKey), alt: m.altText, width: m.width, height: m.height} : null,
-      available: p.productType === 'CUSTOM_REQUEST' ? true : available, isDemo: p.isDemo, badges,
+      available: p.productType === 'PRODUCT' ? available : true, isDemo: p.isDemo, badges,
     }] as const;
   }));
 }

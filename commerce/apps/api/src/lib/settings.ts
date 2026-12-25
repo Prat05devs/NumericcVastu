@@ -1,11 +1,12 @@
 import {z} from 'zod';
-import {AffiliateSettings, InternationalSettings, ShippingSettings, SiteFigures, TaxSettings} from '@sc/contracts';
+import {AffiliateSettings, DELIVERY_TIME, InternationalSettings, ShippingSettings, SiteFigures, TaxSettings} from '@sc/contracts';
 import {prisma, type Tx} from './db.js';
 import {toPlain} from './http.js';
 
 /**
- * Back-office configuration lives in site_settings (key → JSON). Nothing commercial is assumed: tax, shipping,
- * returns and invoice details stay "not configured" until a person enters and reviews them.
+ * Back-office configuration lives in site_settings (key → JSON). Nothing commercial is assumed: tax, returns and
+ * invoice details stay "not configured" until a person enters and reviews them. Delivery starts as the shop's standing
+ * rule: one free option, included in every price.
  */
 export const ReturnsSettings = z.object({enabled: z.boolean(), windowDays: z.number().int().min(1).max(90), policyPageSlug: z.string().max(160), reviewedBy: z.string().trim().min(1).max(120)});
 export const InvoiceSettings = z.object({sellerLegalName: z.string().trim().min(2).max(200), gstin: z.string().regex(/^[0-9]{2}[A-Z0-9]{13}$/).nullable(), address: z.string().trim().min(10).max(500), invoicePrefix: z.string().regex(/^[A-Z0-9-]{2,12}$/)});
@@ -37,6 +38,7 @@ export type SettingValue<K extends SettingKey> = z.infer<(typeof SETTINGS)[K]>;
 
 const DEFAULTS: {[K in SettingKey]?: SettingValue<K>} = {
   catalogue: {allowDemoPublish: false, lowStockThreshold: 2},
+  shipping: {methods: [{id: 'standard', label: 'Delivery (included)', feePaise: '0', freeAbovePaise: null, etaText: DELIVERY_TIME, active: true}], holdMinutes: 60, couriers: []},
   'payments.mode': {mode: 'mock', changedBy: null, changedAt: null},
   ai: {},
   navigation: {highlights: []},
@@ -60,7 +62,7 @@ export async function putSetting<K extends SettingKey>(key: K, value: SettingVal
 export async function shippingMethods(db: Tx | typeof prisma = prisma) {
   const s = await getSetting('shipping', db);
   return {
-    holdMinutes: s?.holdMinutes ?? 15,
+    holdMinutes: s?.holdMinutes ?? 60,
     configured: Boolean(s && s.methods.some((m) => m.active)),
     methods: (s?.methods ?? []).filter((m) => m.active).map((m) => ({id: m.id, label: m.label, feePaise: BigInt(m.feePaise), freeAbovePaise: m.freeAbovePaise === null ? null : BigInt(m.freeAbovePaise), etaText: m.etaText ?? null})),
   };

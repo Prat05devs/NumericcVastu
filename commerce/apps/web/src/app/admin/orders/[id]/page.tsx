@@ -1,5 +1,6 @@
 'use client';
 import {use, useState} from 'react';
+import type {Courier} from '@sc/contracts';
 import {useResource, Loading, Action, Table} from '@/components/admin/kit';
 import {useCan} from '@/components/admin/Shell';
 import {dateTime, inr, label, rupeesToPaise} from '@/lib/format';
@@ -20,6 +21,8 @@ export default function OrderDetail({params}: {params: Promise<{id: string}>}) {
   const {id} = use(params);
   const can = useCan();
   const {data: o, error, loading, reload} = useResource<O>(`/admin/orders/${id}`);
+  const canShip = Boolean(o?.actions.fulfill) && can('orders.fulfill');
+  const {data: dispatch} = useResource<{couriers: Courier[]}>(canShip ? '/admin/dispatch' : null);
   const [ship, setShip] = useState({provider: 'manual', courier: '', trackingNo: '', expectedBy: ''});
   const [refund, setRefund] = useState({rupees: '', reason: '', restock: false});
   const [note, setNote] = useState('');
@@ -34,18 +37,18 @@ export default function OrderDetail({params}: {params: Promise<{id: string}>}) {
           <div className="card"><h2>Items</h2><Table rows={o.lines} cols={[['SKU', (l) => l.skuSnapshot], ['Item', (l) => l.titleSnapshot], ['Qty', (l) => l.qty], ['Total', (l) => inr(l.totalPaise)]]} />
             <p className="small">Subtotal {inr(o.subtotalPaise)} · discount {inr(o.discountPaise)} · delivery {inr(o.shippingPaise)} · tax {inr(o.taxPaise)} ({o.taxMode}) · <strong>total {inr(o.totalPaise)}</strong>{o.refundedPaise !== '0' ? ` · refunded ${inr(o.refundedPaise)}` : ''}</p>
           </div>
-          {o.actions.fulfill && can('orders.fulfill') && (
+          {canShip && (
             <div className="card stack"><h2>Ship</h2>
               <div className="row">
                 {o.actions.markProcessing && <Action label="Start packing" path={`/admin/orders/${o.id}/processing`} onDone={reload} />}
               </div>
               <div className="grid" style={{gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))'}}>
-                <label>Courier<input value={ship.courier} onChange={(e) => setShip({...ship, courier: e.target.value})} placeholder="e.g. delhivery" /></label>
+                <label>Courier<input list="couriers" value={ship.courier} onChange={(e) => setShip({...ship, courier: e.target.value})} placeholder="e.g. Delhivery" /><datalist id="couriers">{dispatch?.couriers.map((c) => <option key={c.id} value={c.name} />)}</datalist></label>
                 <label>Tracking number<input value={ship.trackingNo} onChange={(e) => setShip({...ship, trackingNo: e.target.value})} /></label>
                 <label>Expected by<input type="date" value={ship.expectedBy} onChange={(e) => setShip({...ship, expectedBy: e.target.value})} /></label>
               </div>
               <Action label="Mark shipped" path={`/admin/orders/${o.id}/fulfill`} body={() => ({provider: ship.provider, courier: ship.courier, ...(ship.trackingNo && {trackingNo: ship.trackingNo}), ...(ship.expectedBy && {expectedBy: new Date(`${ship.expectedBy}T18:00:00Z`).toISOString()})})} onDone={(r) => r.ok && reload()} />
-              <p className="small muted">The customer is emailed the courier and tracking link. Couriers with a tracking webhook update the order automatically.</p>
+              <p className="small muted">The customer is emailed the courier’s name, tracking ID and tracking link. Couriers with a tracking webhook update the order automatically.</p>
             </div>
           )}
           {o.shipments.map((s) => (
@@ -72,7 +75,7 @@ export default function OrderDetail({params}: {params: Promise<{id: string}>}) {
           </div>
         </section>
         <aside className="stack">
-          <div className="card"><h2>Customer</h2><p>{o.email}</p>{ad && <p className="small">{ad['fullName']}<br />{ad['line1']}{ad['line2'] ? `, ${ad['line2']}` : ''}<br />{ad['city']}, {ad['state']} {ad['postalCode']}<br />{ad['phone']}</p>}</div>
+          <div className="card"><h2>Customer</h2><p>{o.email}</p>{ad && <p className="small">{ad['fullName']}<br />{ad['line1']}{ad['line2'] ? `, ${ad['line2']}` : ''}{ad['locality'] ? <><br />Landmark: {ad['locality']}</> : null}<br />{ad['city']}, {ad['state']} {ad['postalCode']}<br />{ad['phone']}</p>}</div>
           <div className="card"><h2>Payments</h2><Table rows={o.payments} cols={[['Provider', (p) => `${p.provider} (${p.environment})`], ['Amount', (p) => p.providerCurrency === 'INR' ? inr(p.amountPaise) : `${inr(p.amountPaise)} = ${p.providerCurrency} ${(Number(p.providerAmountMinor) / 100).toFixed(2)}`], ['Status', (p) => <>{label(p.status)}{p.failureReason && <div className="small err">{p.failureReason}</div>}</>]]} />
             {o.refunds.length > 0 && <Table rows={o.refunds} cols={[['Refund', (r) => inr(r.amountPaise)], ['Status', (r) => label(r.status)], ['Reason', (r) => r.reason]]} />}</div>
           {o.commission && <div className="card"><h2>Partner</h2><p>{o.commission.affiliate.name}: {inr(o.commission.amountPaise)} ({label(o.commission.status)})</p></div>}

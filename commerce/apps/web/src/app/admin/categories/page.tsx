@@ -4,7 +4,7 @@ import {useCan} from '@/components/admin/Shell';
 import {post} from '@/lib/client';
 
 type Cat = {id: string; parentId: string | null; slug: string; title: string; kind: string; status: string; storefrontId: string; attributes: {code: string; label: string; type: string; filterable: boolean; required: boolean; options: {label: string}[]}[]; _count: {products: number}};
-const KINDS: [string, string][] = ['RUDRAKSHA', 'GEMSTONE', 'CRYSTAL', 'YANTRA', 'WATCH', 'COURSE', 'CONSULTATION', 'OTHER'].map((k) => [k, k]);
+const KINDS: [string, string][] = ['RUDRAKSHA', 'GEMSTONE', 'CRYSTAL', 'YANTRA', 'MALA', 'HOME', 'WATCH', 'COURSE', 'CONSULTATION', 'OTHER'].map((k) => [k, k]);
 export default function Categories() {
   const can = useCan();
   const {data, error, loading, reload} = useResource<Cat[]>('/admin/categories');

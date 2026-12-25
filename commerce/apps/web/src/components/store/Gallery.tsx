@@ -1,10 +1,9 @@
 'use client';
 import {useState} from 'react';
-import {Art} from './ui';
 
 type M = {url: string; alt: string; width: number | null; height: number | null};
 /** Product photos: a large main image and a strip of thumbnails (left on wide screens, below on phones). */
-export function Gallery({media, art, title}: {media: M[]; art: string; title: string}) {
+export function Gallery({media, title}: {media: M[]; title: string}) {
   const [i, setI] = useState(0);
   const main = media[i];
   return (
@@ -15,7 +14,7 @@ export function Gallery({media, art, title}: {media: M[]; art: string; title: st
         </div>
       )}
       <div className="pic main-img" style={media.length > 1 ? undefined : {gridColumn: '1 / -1'}}>
-        {main ? <img src={main.url} alt={main.alt || title} width={main.width ?? 1200} height={main.height ?? 1500} /> : <Art name={art} />}
+        {main && <img src={main.url} alt={main.alt || title} width={main.width ?? 1200} height={main.height ?? 1500} />}
       </div>
     </div>
   );

@@ -6,5 +6,5 @@ export type Preview = {breakdown: {subtotalPaise: string; discountPaise: string;
 export const COUPON_KEY = 'sc_coupon';
 export const savedCoupon = () => sessionStorage.getItem(COUPON_KEY) ?? '';
 export const saveCoupon = (c: string) => (c ? sessionStorage.setItem(COUPON_KEY, c) : sessionStorage.removeItem(COUPON_KEY));
-export const preview = (cartId: string, opts: {couponCode?: string; shippingMethodId?: string; postalCode?: string}) =>
-  post<Preview>('/checkout/preview', {cartId, ...(opts.couponCode && {couponCode: opts.couponCode}), ...(opts.shippingMethodId && {shippingMethodId: opts.shippingMethodId}), ...(opts.postalCode && /^[1-9]\d{5}$/.test(opts.postalCode) && {postalCode: opts.postalCode})});
+export const preview = (cartId: string, opts: {couponCode?: string; shippingMethodId?: string}) =>
+  post<Preview>('/checkout/preview', {cartId, ...(opts.couponCode && {couponCode: opts.couponCode}), ...(opts.shippingMethodId && {shippingMethodId: opts.shippingMethodId})});

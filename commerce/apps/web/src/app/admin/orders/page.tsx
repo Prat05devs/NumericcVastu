@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import {Suspense, useState} from 'react';
 import {useResource, Loading, Table} from '@/components/admin/kit';
+import {useCan} from '@/components/admin/Shell';
 import {dateTime, inr, label} from '@/lib/format';
 
 type Row = {id: string; publicCode: string; email: string; status: string; paymentStatus: string; totalPaise: string; createdAt: string; customRequestId: string | null; affiliateLinkId: string | null};
@@ -10,13 +11,14 @@ const STATUSES = ['', 'AWAITING_PAYMENT', 'PAYMENT_FAILED', 'PAID', 'PAID_REVIEW
 
 function Orders() {
   const sp = useSearchParams();
+  const can = useCan();
   const [status, setStatus] = useState(sp.get('status') ?? '');
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const {data, meta, error, loading} = useResource<Row[]>(`/admin/orders?page=${page}${status ? `&status=${status}` : ''}${q ? `&q=${encodeURIComponent(q)}` : ''}`);
   return (
     <div className="stack">
-      <h1>Orders</h1>
+      <div className="row spread"><h1>Orders</h1>{can('orders.fulfill') && <Link className="btn" href="/admin/orders/dispatch">Send tracking IDs</Link>}</div>
       <div className="row">
         <select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} style={{maxWidth: 240}}>{STATUSES.map((s) => <option key={s} value={s}>{s ? label(s) : 'All statuses'}</option>)}</select>
         <input aria-label="Order code or email" placeholder="Order code or exact email" value={q} onChange={(e) => setQ(e.target.value)} style={{maxWidth: 280}} />

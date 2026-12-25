@@ -1,11 +1,13 @@
 'use client';
 import Link from 'next/link';
 import {useEffect, useState} from 'react';
+import {type CartView} from '@/lib/cart';
 import {inr} from '@/lib/format';
-import {Art} from './ui';
+import {AddOns} from './AddOns';
+import {Icon} from './ui';
 
-/** “Added to cart” drawer: slides in after Add to cart, with the item, cart subtotal and the next steps. */
-export type Added = {title: string; variant: string; pricePaise: string; qty: number; image: string | null; art: string; subtotalPaise: string; count: number};
+/** The cart drawer: slides in after “Add to cart” with the piece, the total and the way to checkout. */
+export type Added = {title: string; variant: string; pricePaise: string; qty: number; image: string | null; cart: CartView};
 export const announceAdded = (a: Added) => window.dispatchEvent(new CustomEvent<Added>('cs-added', {detail: a}));
 
 export function CartDrawer() {
@@ -22,21 +24,22 @@ export function CartDrawer() {
     return () => document.removeEventListener('keydown', k);
   }, [item]);
   if (!item) return null;
+  const close = () => setItem(null);
+  const count = item.cart.items.reduce((s, i) => s + i.qty, 0);
   return (
-    <div className="sheet-bg" onClick={(e) => { if (e.target === e.currentTarget) setItem(null); }}>
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Added to your cart">
-        <div className="sheet-head"><b>Added to your cart</b><button className="x" onClick={() => setItem(null)} aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+    <div className="sheet-bg" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+      <div className="sheet cartsheet" role="dialog" aria-modal="true" aria-label="Added to your cart">
+        <div className="sheet-head"><b>Added to your cart</b><button className="x" onClick={close} aria-label="Close"><Icon name="close" /></button></div>
         <div className="drawer-line">
-          <div className="pic">{item.image ? <img src={item.image} alt="" /> : <Art name={item.art} />}</div>
-          <div><b style={{fontFamily: 'var(--display)', fontSize: 19}}>{item.title}</b><span className="hint">{item.variant}{item.qty > 1 ? ` · ${item.qty} pieces` : ''}</span><span className="price">{inr((BigInt(item.pricePaise) * BigInt(item.qty)).toString())}</span></div>
+          <div className="pic">{item.image && <img src={item.image} alt="" />}</div>
+          <div><b className="t">{item.title}</b><span className="hint">{[item.variant, item.qty > 1 && `${item.qty} pieces`].filter(Boolean).join(' · ')}</span><span className="price">{inr((BigInt(item.pricePaise) * BigInt(item.qty)).toString())}</span></div>
         </div>
-        <div className="card sum" style={{position: 'static'}}>
-          <div className="r"><span>Cart · {item.count} item{item.count === 1 ? '' : 's'}</span><b>{inr(item.subtotalPaise)}</b></div>
-          <div className="r"><span>Delivery</span><span>Included</span></div>
+        <AddOns have={item.cart.items.map((i) => i.variantId)} onAdded={(cart) => setItem({...item, cart})} count={2} />
+        <div className="sheet-foot">
+          <div className="between"><span>Total for {count} {count === 1 ? 'piece' : 'pieces'}, with delivery</span><b className="price">{inr(item.cart.breakdown.totalPaise)}</b></div>
+          <Link className="btn block" href="/checkout" onClick={close}>Checkout</Link>
+          <div className="between"><Link className="lnk" href="/cart" onClick={close}>View cart</Link><button className="lnk" onClick={close}>Keep shopping</button></div>
         </div>
-        <Link className="btn block" href="/checkout" onClick={() => setItem(null)}>Checkout securely</Link>
-        <Link className="btn light block" href="/cart" onClick={() => setItem(null)}>View cart</Link>
-        <button className="lnk" style={{justifySelf: 'center'}} onClick={() => setItem(null)}>Continue shopping</button>
       </div>
     </div>
   );

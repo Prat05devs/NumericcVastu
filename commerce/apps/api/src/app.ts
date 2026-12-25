@@ -2,7 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import {env} from './config/env.js';
 import {jsonReplacer} from './lib/http.js';
-import {cors, csrf, requestContext} from './middleware/core.js';
+import {cors, csrf, requestContext, visitorAddress} from './middleware/core.js';
 import {loadAuth} from './middleware/auth.js';
 import {errorHandler, notFoundHandler} from './middleware/errors.js';
 import {publicRouter} from './routes/public.js';
@@ -24,6 +24,7 @@ export function createApp() {
   app.set('trust proxy', env().TRUST_PROXY); // real client IP for rate limits behind Hostinger / the web proxy
   app.set('json replacer', jsonReplacer);
   app.use(helmet({contentSecurityPolicy: {directives: {defaultSrc: ["'none'"], frameAncestors: ["'none'"]}}, crossOriginResourcePolicy: {policy: 'cross-origin'}, hsts: env().NODE_ENV === 'production'}));
+  app.use(visitorAddress);
   app.use(requestContext);
   app.use(cors);
 

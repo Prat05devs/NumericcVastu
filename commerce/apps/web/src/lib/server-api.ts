@@ -11,7 +11,7 @@ export type Envelope<T> = {data: T; meta: {requestId: string; nextCursor?: strin
 
 export async function apiGet<T>(path: string, opts: {revalidate?: number; tags?: string[]} = {}): Promise<Envelope<T> | null> {
   try {
-    const res = await fetch(`${API}/api/v1${path}`, {headers: {'X-Storefront': STOREFRONT}, next: {revalidate: opts.revalidate ?? 60, tags: opts.tags ?? ['catalogue']}});
+    const res = await fetch(`${API}/api/v1${path}`, {headers: {'X-Storefront': STOREFRONT, ...(process.env.WEB_REVALIDATE_SECRET && {'X-Web-Key': process.env.WEB_REVALIDATE_SECRET})}, next: {revalidate: opts.revalidate ?? 60, tags: opts.tags ?? ['catalogue']}});
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`API ${res.status} for ${path}`);
     return (await res.json()) as Envelope<T>;

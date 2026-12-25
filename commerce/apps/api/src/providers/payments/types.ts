@@ -21,7 +21,7 @@ export interface PaymentProvider {
   readonly environment: Environment;
   createOrder(input: {charge: Charge; receipt: string; orderId: string; publicCode: string}): Promise<{providerOrderId: string}>;
   /** What the browser needs to open the provider's checkout (public identifiers only). */
-  checkoutParams(input: {providerOrderId: string; charge: Charge; email: string; publicCode: string}): Record<string, unknown>;
+  checkoutParams(input: {providerOrderId: string; charge: Charge; customer: {name: string; email: string; phone: string}; publicCode: string; payBefore: Date}): Record<string, unknown>;
   fetchPayments(providerOrderId: string): Promise<ProviderPayment[]>;
   /** Capture an approved/authorised payment. Idempotent at the provider. Returns the payments afterwards. */
   capture(providerOrderId: string, providerPaymentId: string | undefined, charge: Charge): Promise<ProviderPayment[]>;

@@ -11,6 +11,11 @@ export function safeEqual(a: string, b: string): boolean {
   return x.length === y.length && timingSafeEqual(x, y);
 }
 
+/** The key in an order's email links. Derived, not stored, so any later email about the order can carry it. */
+export const orderMailToken = (orderId: string) => hmacHex(env().SESSION_SECRET, `order-mail:${orderId}`);
+/** The same for a made-to-order request, by its reference: opens its status and quotation from the email. */
+export const requestMailToken = (reference: string) => hmacHex(env().SESSION_SECRET, `request-mail:${reference}`);
+
 /** AES-256-GCM with ENCRYPTION_KEY: "v1:iv:tag:ciphertext" (base64url). Used for API keys, MFA secrets and private customer details. */
 export function encrypt(plain: string): string {
   const iv = randomBytes(12);

@@ -1,4 +1,4 @@
-import {nextShipmentStatus, type ShipmentStatus} from '@sc/contracts';
+import {deliveryWindow, nextShipmentStatus, type ShipmentStatus} from '@sc/contracts';
 import {prisma, type Tx} from '../lib/db.js';
 import {AppError, notFound} from '../lib/errors.js';
 import {ulid} from '../lib/ids.js';
@@ -119,13 +119,14 @@ export async function trackingView(orderId: string) {
   const steps = [
     {key: 'placed', label: 'Order placed', at: o.createdAt},
     {key: 'paid', label: 'Payment confirmed', at: o.paidAt},
-    {key: 'packed', label: 'Being packed', at: reached('PROCESSING')},
+    {key: 'packed', label: o.customRequestId ? 'Being made' : 'Being packed', at: reached('PROCESSING')},
     {key: 'shipped', label: 'Shipped', at: reached('SHIPPED')},
     {key: 'out_for_delivery', label: 'Out for delivery', at: ofd},
     {key: 'delivered', label: 'Delivered', at: reached('DELIVERED')},
   ];
+  const window = deliveryWindow(o.paidAt ?? o.createdAt);
   return {
-    orderCode: o.publicCode, status: o.status, statusLabel: STEP_OF[o.status] ?? o.status, placedAt: o.createdAt,
+    orderCode: o.publicCode, status: o.status, arrives: o.paidAt && !o.customRequestId && !reached('DELIVERED') && !['CANCELLED', 'REFUNDED'].includes(o.status) ? window : null, statusLabel: STEP_OF[o.status] ?? o.status, placedAt: o.createdAt,
     items: o.lines.map((l) => ({title: l.titleSnapshot, qty: l.qty})),
     steps: steps.map((s) => ({...s, done: Boolean(s.at)})),
     shipments: await Promise.all(o.shipments.map(async (s) => ({

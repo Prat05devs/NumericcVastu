@@ -1,37 +1,45 @@
 'use client';
-import {Suspense} from 'react';
-import {useEffect, useState} from 'react';
+import {Suspense, useCallback, useEffect, useState} from 'react';
 import {useSearchParams} from 'next/navigation';
 import Link from 'next/link';
 import {get} from '@/lib/client';
 import {date} from '@/lib/format';
 
 type Cert = {issuer: string; reportNo: string; reportType: string; issuedOn: string | null; product: {title: string; slug: string}; sku: string; disclosure: Record<string, string>; isDemo: boolean};
-function VerifyInner() {
-  const sp = useSearchParams();
-  const [no, setNo] = useState(sp.get('reportNo') ?? '');
+
+function Verify() {
+  const asked = useSearchParams().get('reportNo') ?? '';
+  const [no, setNo] = useState(asked);
   const [cert, setCert] = useState<Cert | null>(null);
-  const [err, setErr] = useState('');
-  async function check(n = no) { setErr(''); const r = await get<Cert>(`/certificates/verify/${encodeURIComponent(n)}`); if (r.ok) setCert(r.data); else { setCert(null); setErr(r.error.message); } }
-  useEffect(() => { if (sp.get('reportNo')) void check(sp.get('reportNo')!); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [error, setError] = useState('');
+  const check = useCallback(async (reportNo: string) => {
+    setError('');
+    const r = await get<Cert>(`/certificates/verify/${encodeURIComponent(reportNo.trim())}`);
+    setCert(r.ok ? r.data : null);
+    if (!r.ok) setError(r.error.message);
+  }, []);
+  useEffect(() => { if (asked) void check(asked); }, [asked, check]);
   return (
-    <div className="wrap" style={{marginTop: '2rem', maxWidth: 720}}>
-      <h1>Verify a lab report</h1>
-      <p className="muted">Only reports our team has checked against the issuing laboratory are shown here.</p>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); void check(); }}><input aria-label="Report number" value={no} onChange={(e) => setNo(e.target.value)} placeholder="Report number" required style={{flex: 1}} /><button className="btn">Verify</button></form>
-      {err && <p className="err" role="alert" style={{marginTop: '1rem'}}>{err}</p>}
+    <div className="w narrow">
+      <h1 className="disp">Check a lab report</h1>
+      <p>Type the number printed on your report. Only reports we have checked with the laboratory are shown here.</p>
+      <form className="card step" onSubmit={(e) => { e.preventDefault(); void check(no); }}>
+        <div className="field"><label htmlFor="report">Report number</label><input id="report" className="in" value={no} onChange={(e) => setNo(e.target.value)} required /></div>
+        {error && <p className="note bad" role="alert">{error}</p>}
+        <button className="btn">Check</button>
+      </form>
       {cert && (
-        <div className="card pad" style={{marginTop: '1rem'}}>
-          {cert.isDemo && <p className="badge demo">Demo record</p>}
-          <p><strong>{cert.issuer}</strong> — {cert.reportType} no. {cert.reportNo}{cert.issuedOn ? `, issued ${date(cert.issuedOn)}` : ''}</p>
-          <p>For: <Link href={`/products/${cert.product.slug}`}>{cert.product.title}</Link> (SKU {cert.sku})</p>
-          {Object.keys(cert.disclosure).length > 0 && <table className="specs"><tbody>{Object.entries(cert.disclosure).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}</tbody></table>}
-        </div>
+        <section className="card step" role="status">
+          <h2>{cert.issuer}, report {cert.reportNo}</h2>
+          {cert.isDemo && <p className="note warn">This is a sample record.</p>}
+          <p>{cert.reportType}{cert.issuedOn && `, issued ${date(cert.issuedOn)}`}, for <Link className="lnk" href={`/products/${cert.product.slug}`}>{cert.product.title}</Link>.</p>
+          {Object.entries(cert.disclosure).length > 0 && <div className="facts">{Object.entries(cert.disclosure).map(([k, v]) => <div key={k}><span>{k}</span>{v}</div>)}</div>}
+        </section>
       )}
     </div>
   );
 }
 
-export default function Verify() {
-  return <Suspense fallback={<div className="wrap" style={{marginTop: '2rem'}}><p>Loading…</p></div>}><VerifyInner /></Suspense>;
+export default function VerifyPage() {
+  return <Suspense fallback={<div className="w narrow"><p className="muted">Loading…</p></div>}><Verify /></Suspense>;
 }

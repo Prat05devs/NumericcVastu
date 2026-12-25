@@ -2,12 +2,11 @@ import {Router} from 'express';
 import {SiteFigures} from '@sc/contracts';
 import {noStore, parse, route, send} from '../lib/http.js';
 import {audit} from '../lib/audit.js';
-import {logger} from '../lib/logger.js';
 import {enqueue} from '../lib/outbox.js';
 import {getSetting, putSetting} from '../lib/settings.js';
 import {transaction} from '../lib/tx.js';
 import {auditCtx, requireStaff, staffOf} from '../middleware/auth.js';
-import {runOutbox} from '../services/jobs.js';
+import {runOutboxSoon} from '../services/jobs.js';
 
 /**
  * The numbers the main website states (followers, views, consultations…). The team edits them under Website numbers;
@@ -35,6 +34,6 @@ route(r, {method: 'put', path: '/admin/site-figures', access: 'STAFF:cms.write',
     await enqueue(tx, 'site.revalidate', {tags: ['figures']}, null);
   });
   // Refresh the site straight away; the cron job retries if it cannot be reached.
-  setImmediate(() => { runOutbox().catch((err) => logger.error({err}, 'site figures refresh failed')); });
+  runOutboxSoon();
   send(res, value);
 });

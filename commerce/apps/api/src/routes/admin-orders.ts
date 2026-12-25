@@ -2,6 +2,7 @@ import {Router} from 'express';
 import {z} from 'zod';
 import * as C from '@sc/contracts';
 import {nextShipmentStatus, type OrderStatus, type ShipmentStatus} from '@sc/contracts';
+import {env} from '../config/env.js';
 import {prisma} from '../lib/db.js';
 import {AppError, notFound} from '../lib/errors.js';
 import {ulid} from '../lib/ids.js';
@@ -15,6 +16,9 @@ import {transaction, affected} from '../lib/tx.js';
 import {auditCtx, requireStaff, staffOf} from '../middleware/auth.js';
 import {lockOrder, moveOrder, releaseHolds, restock} from '../services/orders.js';
 import {requestRefund} from '../services/refunds.js';
+import {couriers} from '../providers/shipping/manual.js';
+import {dispatchParcels, matchSheet, ordersToSend} from '../services/dispatch.js';
+import {runOutboxSoon} from '../services/jobs.js';
 import {applyTrackingEvent, shipOrder} from '../services/shipping.js';
 import {reconcilePayment} from '../services/payments.js';
 
@@ -66,7 +70,33 @@ route(r, {method: 'post', path: '/orders/:id/fulfill', access: 'STAFF:orders.ful
   const b = parse(C.FulfillOrder, req.body);
   const out = await shipOrder(param(req, 'id'), b, staffOf(res).user.id);
   await audit(prisma, auditCtx(req, res), 'order.fulfill', 'order', param(req, 'id'), {provider: b.provider, courier: b.courier, trackingNo: out.trackingNo});
+  runOutboxSoon();
   send(res, out);
+});
+
+// ───────────── Sending tracking IDs in bulk (the supplier's sheet)
+route(r, {method: 'get', path: '/dispatch', access: 'STAFF:orders.fulfill', tag: 'Admin orders', summary: 'Couriers to choose from, orders waiting for a tracking ID, and whether email is switched on'}, staff('orders.fulfill'), async (_req, res) => {
+  noStore(res);
+  const waiting = await prisma.order.count({where: {status: {in: ['PAID', 'PROCESSING']}, customRequestId: null}});
+  send(res, {couriers: await couriers(), waiting, emailOn: env().MAIL_DRIVER === 'smtp'});
+});
+route(r, {method: 'get', path: '/dispatch/orders.csv', access: 'STAFF:orders.fulfill', tag: 'Admin orders', summary: 'Orders to send, as a sheet for the supplier to fill in and return'}, staff('orders.fulfill'), async (req, res) => {
+  noStore(res);
+  const sheet = await ordersToSend();
+  await audit(prisma, auditCtx(req, res), 'orders.export', 'order', null, {});
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.send(sheet);
+});
+route(r, {method: 'post', path: '/dispatch/check', access: 'STAFF:orders.fulfill', tag: 'Admin orders', summary: 'Match a tracking sheet to paid orders (changes nothing)', body: C.TrackingSheet}, staff('orders.fulfill'), async (req, res) => {
+  noStore(res);
+  send(res, await matchSheet(parse(C.TrackingSheet, req.body)));
+});
+route(r, {method: 'post', path: '/dispatch', access: 'STAFF:orders.fulfill', tag: 'Admin orders', summary: 'Mark orders shipped and email each buyer the tracking ID', body: C.DispatchOrders}, staff('orders.fulfill'), async (req, res) => {
+  const {parcels} = parse(C.DispatchOrders, req.body);
+  const results = await dispatchParcels(parcels, staffOf(res).user.id);
+  await audit(prisma, auditCtx(req, res), 'orders.dispatch', 'order', null, {sent: results.filter((x) => x.ok).length, failed: results.filter((x) => !x.ok).length});
+  runOutboxSoon();
+  send(res, results);
 });
 const ShipmentPatch = z.object({status: z.enum(C.SHIPMENT_STATUSES), note: z.string().max(300).optional(), location: z.string().max(160).optional()});
 route(r, {method: 'patch', path: '/shipments/:id', access: 'STAFF:orders.fulfill', tag: 'Admin orders', summary: 'Manual courier update (forward-only; same path as partner webhooks)', body: ShipmentPatch}, staff('orders.fulfill'), async (req, res) => {
@@ -214,11 +244,11 @@ route(r, {method: 'post', path: '/custom-requests/:id/quotes', access: 'STAFF:qu
     await tx.quotation.create({data: {id, requestId: cr.id, version, totalPaise: total, expiresAt: new Date(Date.now() + b.validDays * 86_400_000), termsSnapshot: b.terms, createdBy: staffOf(res).user.id, items: {create: b.items.map((i) => ({id: ulid(), description: i.description, qty: i.qty, unitPaise: BigInt(i.unitPaise), taxPaise: BigInt(i.taxPaise)}))}}});
     const n = await tx.customRequest.updateMany({where: {id: cr.id, status: cr.status}, data: {status: 'QUOTED'}});
     if (n.count !== 1) throw new AppError('CONFLICT', 409, 'The request changed; reload.');
-    const details = JSON.parse(decrypt(cr.privateDetailsEncrypted)) as {email: string};
-    await enqueue(tx, 'email.quote_sent', {email: details.email, referenceCode: cr.referenceCode}, `quote:${id}`);
+    await enqueue(tx, 'email.quote_sent', {requestId: cr.id}, `quote:${id}`);
     await audit(tx, auditCtx(req, res), 'quote.create', 'custom_request', cr.id, {version, totalPaise: total});
     return {id, version, totalPaise: total.toString()};
   });
+  runOutboxSoon();
   send(res, out, 201);
 });
 route(r, {method: 'patch', path: '/custom-requests/:id/status', access: 'STAFF:requests.write', tag: 'Admin requests', summary: 'Guarded transitions; audited', body: C.RequestStatusPatch}, staff('requests.write'), async (req, res) => {

@@ -18,6 +18,7 @@ export default function NewProduct() {
       <label>Category<select value={f.categoryId} onChange={(e) => { const c = cats?.find((x) => x.id === e.target.value); setF({...f, categoryId: e.target.value, productType: c?.kind === 'WATCH' ? 'CUSTOM_REQUEST' : 'PRODUCT'}); }} required><option value="">Choose…</option>{cats?.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select></label>
       <label>Title<input value={f.title} onChange={(e) => setF({...f, title: e.target.value, slug: slugify(e.target.value)})} required /></label>
       <label>URL slug<input value={f.slug} onChange={(e) => setF({...f, slug: e.target.value})} required pattern="[a-z0-9]+(-[a-z0-9]+)*" /></label>
+      {f.productType !== 'CUSTOM_REQUEST' && <label>How is it sold?<select value={f.productType} onChange={(e) => setF({...f, productType: e.target.value})}><option value="PRODUCT">With a price, paid on the website</option><option value="ENQUIRY">Price on WhatsApp: the buyer asks, no price is shown</option></select></label>}
       {err && <p className="err">{err}</p>}
       <button className="btn">Create draft</button>
     </form>

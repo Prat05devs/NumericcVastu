@@ -9,8 +9,11 @@ import {track} from '@/lib/analytics';
 
 type V = {id: string; title: string; pricePaise: string; compareAtPaise: string | null; available: boolean; uniqueSpecimen: boolean};
 
-/** Option buttons, quantity, Add to cart (opens the mini-cart) and Buy now. Prices shown are the API's; the server re-prices at checkout. */
-export function ProductBuy({variants, title, image, art, optionLabel}: {variants: V[]; title: string; image: string | null; art: string; optionLabel: string}) {
+/**
+ * Price, sizes, quantity, Buy now and Add to cart (opens the drawer). On a phone both buttons stay at the bottom of the
+ * screen. Prices shown are the API's; the server prices again at checkout.
+ */
+export function ProductBuy({variants, title, image, optionLabel}: {variants: V[]; title: string; image: string | null; optionLabel: string}) {
   const router = useRouter();
   const [selected, setSelected] = useState(variants.find((v) => v.available)?.id ?? variants[0]?.id);
   const [qty, setQ] = useState(1);
@@ -29,16 +32,25 @@ export function ProductBuy({variants, title, image, art, optionLabel}: {variants
     if (id) { const c = await call<CartView>('GET', `/carts/${id}`); if (c.ok) existing = c.data.items.find((i) => i.variantId === v.id)?.qty ?? 0; }
     const want = Math.min(max, existing + qty);
     const r = await setQty(v.id, want);
-    setBusy('');
-    if (!r.ok) return setError(r.error.message);
+    if (!r.ok) { setBusy(''); return setError(r.error.message); }
     track('cart');
     if (then === 'checkout') return router.push('/checkout');
-    announceAdded({title, variant: variants.length > 1 ? v.title : '', pricePaise: v.pricePaise, qty: want - existing || qty, image, art, subtotalPaise: r.data.breakdown.subtotalPaise, count: r.data.items.reduce((s, i) => s + i.qty, 0)});
+    setBusy('');
+    announceAdded({title, variant: variants.length > 1 ? v.title : '', pricePaise: v.pricePaise, qty: want - existing || qty, image, cart: r.data});
   }
 
+  const buttons = (
+    <>
+      <button className="btn light add" type="button" onClick={() => add('drawer')} disabled={!v.available || Boolean(busy)}>{busy === 'add' ? 'Adding…' : 'Add to cart'}</button>
+      <button className="btn" type="button" onClick={() => add('checkout')} disabled={!v.available || Boolean(busy)}>{!v.available ? 'Sold out' : busy === 'buy' ? 'One moment…' : 'Buy now'}</button>
+    </>
+  );
   return (
     <>
-      <div className="row"><span className="price" style={{fontSize: 26}}>{inr(v.pricePaise)}</span>{v.compareAtPaise && <s className="strike">{inr(v.compareAtPaise)}</s>}<span className={`pill ${v.available ? 'ok' : 'bad'}`}>{v.available ? (v.uniqueSpecimen ? 'In stock · one of a kind' : 'In stock') : 'Sold out'}</span></div>
+      <div>
+        <div className="row"><span className="price big">{inr(v.pricePaise)}</span>{v.compareAtPaise && <s className="strike">{inr(v.compareAtPaise)}</s>}{!v.available ? <span className="pill bad">Sold out</span> : v.uniqueSpecimen && <span className="pill">One of a kind</span>}</div>
+        <p className="hint">Taxes and delivery included</p>
+      </div>
       {variants.length > 1 && (
         <div className="opt"><h4>{optionLabel}</h4>
           <div className="sw" role="group" aria-label={optionLabel}>
@@ -46,21 +58,17 @@ export function ProductBuy({variants, title, image, art, optionLabel}: {variants
           </div>
         </div>
       )}
-      {v.uniqueSpecimen && <p className="hint">You receive exactly the piece photographed. It is held for you once you start paying.</p>}
-      <div className="ctas">
-        <div className="qty" aria-label="Quantity">
-          <button type="button" aria-label="One less" onClick={() => setQ((q) => Math.max(1, q - 1))} disabled={qty <= 1}>−</button>
-          <span aria-live="polite">{qty}</span>
-          <button type="button" aria-label="One more" onClick={() => setQ((q) => Math.min(max, q + 1))} disabled={qty >= max}>+</button>
+      {v.uniqueSpecimen ? <p className="hint">You receive exactly the piece in the photo.</p> : v.available && (
+        <div className="row"><span className="hint">Quantity</span>
+          <div className="qty sm">
+            <button type="button" aria-label="One less" onClick={() => setQ((q) => Math.max(1, q - 1))} disabled={qty <= 1}>−</button>
+            <span aria-live="polite">{qty}</span>
+            <button type="button" aria-label="One more" onClick={() => setQ((q) => Math.min(max, q + 1))} disabled={qty >= max}>+</button>
+          </div>
         </div>
-        <button className="btn add" type="button" onClick={() => add('drawer')} disabled={!v.available || Boolean(busy)}>{!v.available ? 'Sold out' : busy === 'add' ? 'Adding…' : `Add to cart · ${inr((BigInt(v.pricePaise) * BigInt(qty)).toString())}`}</button>
-        <button className="btn gold" type="button" onClick={() => add('checkout')} disabled={!v.available || Boolean(busy)}>{busy === 'buy' ? 'One moment…' : 'Buy now'}</button>
-      </div>
+      )}
+      <div className="ctas">{buttons}</div>
       {error && <p className="hint err" role="alert">{error}</p>}
-      <div className="stickybar" aria-hidden="false">
-        <div style={{flex: 1}}><b>{inr(v.pricePaise)}</b><span className="hint">{variants.length > 1 ? `${v.title} · ` : ''}{v.available ? 'in stock' : 'sold out'}</span></div>
-        <button className="btn" type="button" onClick={() => add('drawer')} disabled={!v.available || Boolean(busy)}>{busy === 'add' ? 'Adding…' : 'Add to cart'}</button>
-      </div>
     </>
   );
 }

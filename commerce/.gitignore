@@ -11,3 +11,6 @@ playwright-report/
 apps/api/src/generated/
 apps/api/.storage*/
 load-results/
+
+# Dealer costs and rival price snapshots: never published
+private/

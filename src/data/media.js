@@ -10,6 +10,9 @@ import {formatTotal} from '../lib/formatCount';
  * NEXT_PUBLIC_SHOW_MEDIA_PLACEHOLDERS=1 is set for a client preview build.
  */
 
+/** Square head-and-shoulders crop of gallery/portrait-arms-crossed, for small round frames (article bylines, blog covers). */
+export const headshot = '/images/adarshh/adarshh-panndey-headshot.webp';
+
 export const social = {
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || 'https://www.instagram.com/numerologybyaadarshh/',
   youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL || 'https://www.youtube.com/@Numerologistadarshpandey',
@@ -20,7 +23,7 @@ export const social = {
 };
 
 /** Public Instagram profile snapshot, copied from instagram.com/numerologybyaadarshh on 10 October 2026. Its
- *  numbers come from the back office (data/stats.js); the photo is Instagram's 150px version (ask for a larger original). */
+ *  numbers come from the back office (data/stats.js); the photo is his Instagram picture, from the 1080px original. */
 export const instagramProfile = {
   handle: 'numerologybyaadarshh',
   verified: true,

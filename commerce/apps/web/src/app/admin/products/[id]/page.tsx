@@ -10,7 +10,7 @@ type AttrDef = {id: string; code: string; label: string; type: string; unit: str
 type Cat = {id: string; parentId: string | null; slug: string; title: string; kind: string; attributes: AttrDef[]};
 type Val = {definition: {code: string}; valueText: string | null; valueNumber: string | null; variantId: string | null};
 type P = {
-  id: string; title: string; slug: string; status: string; version: number; productType: string; shortDescription: string; body: string; seoTitle: string | null; seoDescription: string | null; taxGroup: string | null; returnEligible: boolean | null; isDemo: boolean; categoryId: string;
+  id: string; title: string; slug: string; status: string; version: number; productType: string; shortDescription: string; body: string; seoTitle: string | null; seoDescription: string | null; taxGroup: string | null; returnEligible: boolean | null; isDemo: boolean; featured: boolean; categoryId: string;
   attributeValues: Val[]; media: {id: string; url: string; altText: string; authorized: boolean}[];
   variants: {id: string; sku: string; title: string; pricePaise: string; compareAtPaise: string | null; weightG: number; uniqueSpecimen: boolean; status: string; inventory: {onHandQty: number; reservedQty: number; version: number} | null; attributeValues: Val[]; certificates: {reportNo: string; verifiedStatus: string}[]}[];
   publishChecks: {code: string; ok: boolean; message: string}[];
@@ -19,6 +19,12 @@ const valueOf = (v: Val | undefined) => v?.valueText ?? v?.valueNumber ?? '';
 const VARIANT_LEVEL = new Set(['gemstone_mineral', 'variety', 'carat_weight', 'ratti_weight', 'shape', 'treatment', 'gemstone_origin', 'color']);
 
 function AttrField({def, value, onChange}: {def: AttrDef; value: string; onChange: (v: string) => void}) {
+  // Several answers at once (purpose, Rashi, Mulank): written "One, Two", in the order of the list.
+  if (def.type === 'LIST') {
+    const chosen = new Set(value.split(', ').filter(Boolean));
+    const toggle = (o: string) => { if (!chosen.delete(o)) chosen.add(o); onChange(def.options.map((x) => x.label).filter((x) => chosen.has(x)).join(', ')); };
+    return <fieldset style={{gridColumn: '1 / -1'}}><legend>{def.label}</legend><div className="row">{def.options.map((o) => <label key={o.value} className="check"><input type="checkbox" checked={chosen.has(o.label)} onChange={() => toggle(o.label)} /> {o.label}</label>)}</div></fieldset>;
+  }
   return <label>{def.label}{def.unit ? ` (${def.unit})` : ''}{def.required ? ' *' : ''}{def.options.length
     ? <select value={value.toLowerCase()} onChange={(e) => onChange(def.options.find((o) => o.value === e.target.value)?.label ?? e.target.value)}><option value="">—</option>{def.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
     : <input value={value} inputMode={def.type === 'INT' || def.type === 'DECIMAL' ? 'decimal' : undefined} onChange={(e) => onChange(e.target.value)} />}</label>;
@@ -59,13 +65,13 @@ function Checklist({p, reload, canPublish}: {p: P; reload: () => void; canPublis
 }
 
 function Details({p, defs, reload}: {p: P; defs: AttrDef[]; reload: () => void}) {
-  const [f, setF] = useState({title: p.title, shortDescription: p.shortDescription, body: p.body, seoTitle: p.seoTitle ?? '', seoDescription: p.seoDescription ?? '', taxGroup: p.taxGroup ?? '', returnEligible: p.returnEligible === null ? '' : String(p.returnEligible)});
+  const [f, setF] = useState({title: p.title, shortDescription: p.shortDescription, body: p.body, seoTitle: p.seoTitle ?? '', seoDescription: p.seoDescription ?? '', taxGroup: p.taxGroup ?? '', returnEligible: p.returnEligible === null ? '' : String(p.returnEligible), featured: p.featured});
   const [attrs, setAttrs] = useState<Record<string, string>>(Object.fromEntries(defs.map((d) => [d.code, valueOf(p.attributeValues.find((v) => v.definition.code === d.code && !v.variantId))])));
   const [msg, setMsg] = useState('');
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const attributes = Object.fromEntries(Object.entries(attrs).filter(([, v]) => v !== ''));
-    const r = await call('PATCH', `/admin/products/${p.id}`, {version: p.version, title: f.title, shortDescription: f.shortDescription, body: f.body, ...(f.seoTitle && {seoTitle: f.seoTitle}), ...(f.seoDescription && {seoDescription: f.seoDescription}), taxGroup: f.taxGroup || null, ...(f.returnEligible !== '' && {returnEligible: f.returnEligible === 'true'}), attributes});
+    const r = await call('PATCH', `/admin/products/${p.id}`, {version: p.version, title: f.title, shortDescription: f.shortDescription, body: f.body, ...(f.seoTitle && {seoTitle: f.seoTitle}), ...(f.seoDescription && {seoDescription: f.seoDescription}), taxGroup: f.taxGroup || null, featured: f.featured, ...(f.returnEligible !== '' && {returnEligible: f.returnEligible === 'true'}), attributes});
     setMsg(r.ok ? 'Saved.' : r.error.message); if (r.ok) reload();
   }
   return (
@@ -79,6 +85,7 @@ function Details({p, defs, reload}: {p: P; defs: AttrDef[]; reload: () => void})
         <label>Tax group<input value={f.taxGroup} onChange={(e) => setF({...f, taxGroup: e.target.value.toUpperCase()})} placeholder="as defined in Settings → Tax" /></label>
         <label>Returnable?<select value={f.returnEligible} onChange={(e) => setF({...f, returnEligible: e.target.value})}><option value="">Not set</option><option value="true">Yes, under the returns policy</option><option value="false">No</option></select></label>
       </div>
+      <label className="check"><input type="checkbox" checked={f.featured} onChange={(e) => setF({...f, featured: e.target.checked})} /> Show among “Our picks” and first in the shop</label>
       <label>SEO title<input value={f.seoTitle} maxLength={70} onChange={(e) => setF({...f, seoTitle: e.target.value})} /></label>
       <label>SEO description<input value={f.seoDescription} maxLength={170} onChange={(e) => setF({...f, seoDescription: e.target.value})} /></label>
       {msg && <p className={msg === 'Saved.' ? 'ok' : 'err'}>{msg}</p>}

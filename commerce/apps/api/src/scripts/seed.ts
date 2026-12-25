@@ -1,23 +1,30 @@
 /**
  * Seed importer.
- *   pnpm db:seed                 → storefronts, the four families + made-to-order wristwatch, attribute definitions,
+ *   pnpm db:seed                 → storefronts, the product families + made-to-order wristwatch, attribute definitions,
  *                                   the system CUSTOM-WATCH item. Idempotent; contains NO products, prices or policies.
  *   pnpm db:seed -- --demo       → adds clearly labelled DEMO fixtures (titles start with "DEMO", is_demo = true,
  *                                   placeholder images we generate ourselves). Refused when NODE_ENV=production.
  *   pnpm db:seed -- --remove-demo → deletes demo fixtures that no order references (others are archived).
- *   pnpm db:seed -- --import file.json → imports real products from a reviewed JSON file (see docs/runbooks/catalogue-import.md).
+ * Real products are imported in the back office (Products → Import), see docs/runbooks/catalogue-import.md.
  */
-import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdir, rm, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
-import {FAMILIES, VariantUpsert, ProductDraft} from '@sc/contracts';
-import {z} from 'zod';
+import {FAMILIES, SECTIONS, SHARED_ATTRIBUTES, type AttributeDef} from '@sc/contracts';
 import {env} from '../config/env.js';
 import {prisma} from '../lib/db.js';
 import {ulid} from '../lib/ids.js';
-import {normalize} from '../services/catalogue.js';
+import {normalize, normalizeAs} from '../services/catalogue.js';
 import {solidPng} from './png.js';
 
 const args = new Set(process.argv.slice(2));
+
+async function defineAttribute(a: AttributeDef, categoryId: string | null) {
+  const facts = {label: a.label, type: a.type, unit: a.unit ?? null, filterable: a.filterable, required: a.required, categoryId};
+  const def = await prisma.attributeDefinition.upsert({where: {code: a.code}, update: facts, create: {id: ulid(), code: a.code, searchable: a.type === 'TEXT', ...facts}});
+  for (const [i, o] of (a.options ?? []).entries()) {
+    await prisma.attributeOption.upsert({where: {definitionId_value: {definitionId: def.id, value: normalize(o)}}, update: {label: o, sortOrder: i}, create: {id: ulid(), definitionId: def.id, value: normalize(o), label: o, sortOrder: i}});
+  }
+}
 
 async function base() {
   await prisma.storefront.upsert({where: {id: 'crystal'}, update: {}, create: {id: 'crystal', name: 'NumericcVaastu Crystal', baseUrl: 'https://www.numericcvaastucrystal.in', allowedOrigins: ['https://www.numericcvaastucrystal.in', 'https://numericcvaastucrystal.in']}});
@@ -25,19 +32,22 @@ async function base() {
   let order = 0;
   for (const fam of FAMILIES) {
     const cat = await prisma.category.upsert({where: {slug: fam.slug}, update: {title: fam.title, kind: fam.family}, create: {id: ulid(), slug: fam.slug, title: fam.title, kind: fam.family, sortOrder: order++, storefrontId: 'crystal'}});
-    for (const a of fam.attributes) {
-      const code = a.code;
-      const def = await prisma.attributeDefinition.upsert({where: {code}, update: {label: a.label, type: a.type, unit: a.unit ?? null, filterable: a.filterable, required: a.required, categoryId: cat.id}, create: {id: ulid(), code, label: a.label, type: a.type, unit: a.unit ?? null, filterable: a.filterable, required: a.required, searchable: a.type === 'TEXT', categoryId: cat.id}});
-      for (const [i, o] of (a.options ?? []).entries()) {
-        await prisma.attributeOption.upsert({where: {definitionId_value: {definitionId: def.id, value: normalize(o)}}, update: {label: o, sortOrder: i}, create: {id: ulid(), definitionId: def.id, value: normalize(o), label: o, sortOrder: i}});
-      }
-    }
+    for (const a of fam.attributes) await defineAttribute(a, cat.id);
   }
+  const crystals = await prisma.category.findUniqueOrThrow({where: {slug: 'crystals'}});
+  for (const s of SECTIONS) {
+    const facts = {title: s.title, kind: crystals.kind, parentId: crystals.id};
+    await prisma.category.upsert({where: {slug: s.slug}, update: facts, create: {id: ulid(), slug: s.slug, ...facts, sortOrder: order++, storefrontId: 'crystal'}});
+  }
+  // Yantras record their own details and have their own page, and are shown among the Vaastu pieces too.
+  const vaastu = await prisma.category.findUniqueOrThrow({where: {slug: 'vaastu-and-home'}});
+  await prisma.category.update({where: {slug: 'yantras'}, data: {parentId: vaastu.id}});
+  for (const a of SHARED_ATTRIBUTES) await defineAttribute(a, null);
   // System item used for accepted made-to-order quotations (never listed, no stock).
   const watchCat = await prisma.category.findUniqueOrThrow({where: {slug: 'custom-wristwatch'}});
   const sys = await prisma.product.upsert({where: {slug: 'system-custom-wristwatch'}, update: {}, create: {id: ulid(), categoryId: watchCat.id, slug: 'system-custom-wristwatch', title: 'Made-to-order numerology wristwatch', productType: 'CUSTOM_REQUEST', status: 'DRAFT', body: 'System item used to bill accepted quotations. Not listed.', returnEligible: false}});
   await prisma.productVariant.upsert({where: {sku: 'CUSTOM-WATCH'}, update: {}, create: {id: ulid(), productId: sys.id, sku: 'CUSTOM-WATCH', title: 'As quoted', optionJson: {}, pricePaise: 0n, weightG: 1}});
-  console.log('Base taxonomy ready: storefronts, 4 families + made-to-order wristwatch, attribute definitions, CUSTOM-WATCH system item.');
+  console.log(`Base taxonomy ready: storefronts, ${FAMILIES.length} families, attribute definitions, CUSTOM-WATCH system item.`);
 }
 
 
@@ -46,7 +56,7 @@ const DEMO: DemoItem[] = [
   {family: 'rudraksha', slug: 'demo-five-mukhi-rudraksha-bead', title: 'DEMO — Five Mukhi Rudraksha bead', short: 'Demonstration listing used to test the store. Not a real product.', attrs: {mukhi_count: 5, rudraksha_origin: 'Nepal', bead_type: 'Single bead', bead_diameter_mm: 18, certification_status: 'None'}, variants: [{sku: 'DEMO-RUD-5M-18', title: '18 mm bead', price: 1_500_00, stock: 12}]},
   {family: 'rudraksha', slug: 'demo-rudraksha-mala', title: 'DEMO — Rudraksha mala, 108 + 1', short: 'Demonstration listing used to test the store. Not a real product.', attrs: {mukhi_count: 5, rudraksha_origin: 'Java (Indonesia)', bead_type: 'Mala', bead_diameter_mm: 8, certification_status: 'None'}, variants: [{sku: 'DEMO-RUD-MALA-8', title: '8 mm beads', price: 2_100_00, stock: 5}]},
   {family: 'gemstone', slug: 'demo-blue-sapphire-specimen', title: 'DEMO — Blue sapphire specimen', short: 'Demonstration one-of-a-kind listing used to test last-item checkout. Not a real stone.', attrs: {}, variants: [{sku: 'DEMO-GEM-BS-001', title: 'Specimen 001', price: 45_000_00, stock: 1, unique: true, attrs: {gemstone_mineral: 'Corundum', variety: 'Blue sapphire', carat_weight: 3.12, shape: 'Oval', treatment: 'Heated', gemstone_origin: 'Sri Lanka'}}]},
-  {family: 'crystal', slug: 'demo-amethyst-bracelet', title: 'DEMO — Amethyst bead bracelet', short: 'Demonstration listing used to test the store. Not a real product.', attrs: {crystal_mineral: 'Amethyst', product_form: 'Bracelet', bead_size_mm: 8, natural_status: 'Natural'}, variants: [{sku: 'DEMO-CRY-AME-8-S', title: 'Small wrist', price: 1_200_00, stock: 20}, {sku: 'DEMO-CRY-AME-8-M', title: 'Medium wrist', price: 1_200_00, stock: 15}]},
+  {family: 'crystal', slug: 'demo-amethyst-bracelet', title: 'DEMO — Amethyst bead bracelet', short: 'Demonstration listing used to test the store. Not a real product.', attrs: {crystal_mineral: 'Amethyst', product_form: 'Bracelet', bead_size_mm: 8, natural_status: 'Natural', purpose: 'Calm and patience, Focus and study', mulank: '8'}, variants: [{sku: 'DEMO-CRY-AME-8-S', title: 'Small wrist', price: 1_200_00, stock: 20}, {sku: 'DEMO-CRY-AME-8-M', title: 'Medium wrist', price: 1_200_00, stock: 15}]},
   {family: 'crystal', slug: 'demo-clear-quartz-tower', title: 'DEMO — Clear quartz tower', short: 'Demonstration listing used to test the store. Not a real product.', attrs: {crystal_mineral: 'Clear quartz', product_form: 'Tower', natural_status: 'Natural'}, variants: [{sku: 'DEMO-CRY-QTZ-TWR', title: 'About 10 cm', price: 2_400_00, stock: 4}]},
   {family: 'yantra', slug: 'demo-shree-yantra-copper', title: 'DEMO — Shree Yantra, copper plate', short: 'Demonstration listing used to test the store. Not a real product.', attrs: {yantra_name: 'Shree Yantra', material: 'Copper', width_mm: 150, height_mm: 150}, variants: [{sku: 'DEMO-YAN-SHREE-150', title: '150 × 150 mm', price: 1_800_00, stock: 8}]},
 ];
@@ -68,7 +78,7 @@ async function demo() {
         const def = defs.find((d) => d.code === c);
         if (!def) throw new Error(`Unknown attribute ${c}`);
         const num = def.type === 'INT' || def.type === 'DECIMAL';
-        await prisma.productAttributeValue.create({data: {id: ulid(), productId: id, variantId, definitionId: def.id, valueText: num ? null : String(v), valueNumber: num ? String(v) : null, normalizedValue: normalize(v)}});
+        await prisma.productAttributeValue.create({data: {id: ulid(), productId: id, variantId, definitionId: def.id, valueText: num ? null : String(v), valueNumber: num ? String(v) : null, normalizedValue: normalizeAs(def.type, v)}});
       }
     };
     await writeAttr(null, item.attrs);
@@ -120,40 +130,11 @@ async function removeDemo() {
   console.log(`Demo fixtures removed: ${removed}; archived (referenced by orders): ${archived}.`);
 }
 
-/** Real catalogue import from a reviewed JSON file: products are created as DRAFT and must pass the publish gate. */
-const ImportFile = z.object({products: z.array(ProductDraft.omit({categoryId: true, isDemo: true}).extend({category: z.string(), variants: z.array(VariantUpsert.omit({id: true}).extend({openingStock: z.number().int().min(0)})).min(1)}))});
-async function importFile(path: string, dryRun: boolean) {
-  const data = ImportFile.parse(JSON.parse(await readFile(path, 'utf8')));
-  const problems: string[] = [];
-  for (const p of data.products) {
-    if (!(await prisma.category.findUnique({where: {slug: p.category}}))) problems.push(`${p.slug}: unknown category ${p.category}`);
-    if (await prisma.product.findUnique({where: {slug: p.slug}})) problems.push(`${p.slug}: slug already exists`);
-    for (const v of p.variants) if (await prisma.productVariant.findUnique({where: {sku: v.sku}})) problems.push(`${p.slug}: SKU ${v.sku} exists`);
-  }
-  console.log(`${data.products.length} products, ${data.products.reduce((s, p) => s + p.variants.length, 0)} variants; ${problems.length} problems.`);
-  problems.forEach((p) => console.log(`  - ${p}`));
-  if (dryRun || problems.length) return;
-  for (const p of data.products) {
-    const cat = await prisma.category.findUniqueOrThrow({where: {slug: p.category}});
-    const id = ulid();
-    await prisma.product.create({data: {id, categoryId: cat.id, slug: p.slug, title: p.title, productType: p.productType, shortDescription: p.shortDescription, body: p.body, seoTitle: p.seoTitle ?? null, seoDescription: p.seoDescription ?? null, taxGroup: p.taxGroup ?? null, returnEligible: p.returnEligible ?? null}});
-    for (const v of p.variants) {
-      const vid = ulid();
-      await prisma.productVariant.create({data: {id: vid, productId: id, sku: v.sku, title: v.title, optionJson: v.options, pricePaise: BigInt(v.pricePaise), compareAtPaise: v.compareAtPaise ? BigInt(v.compareAtPaise) : null, weightG: v.weightGrams, uniqueSpecimen: v.uniqueSpecimen}});
-      await prisma.inventoryItem.create({data: {variantId: vid, onHandQty: v.openingStock}});
-      if (v.openingStock) await prisma.inventoryMovement.create({data: {id: ulid(), variantId: vid, kind: 'RECEIPT', qtyDelta: v.openingStock, referenceType: 'import', note: `Opening stock from ${path}`}});
-    }
-  }
-  console.log('Imported as DRAFT. Add photos, attributes and certificates, then publish from the back office.');
-}
-
 async function main() {
   if (args.has('--remove-demo')) await removeDemo();
   else {
     await base();
     if (args.has('--demo')) await demo();
-    const i = process.argv.indexOf('--import');
-    if (i > 0 && process.argv[i + 1]) await importFile(process.argv[i + 1]!, args.has('--dry-run'));
   }
   await prisma.$disconnect();
 }

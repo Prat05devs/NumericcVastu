@@ -1,4 +1,4 @@
-import {sumPaise} from '@sc/contracts';
+import {isOnlySize, sumPaise} from '@sc/contracts';
 import type {z} from 'zod';
 import type {CheckoutCreate} from '@sc/contracts';
 import {AppError} from '../lib/errors.js';
@@ -6,12 +6,17 @@ import {publicCode, ulid} from '../lib/ids.js';
 import {randomToken, sha256} from '../lib/crypto.js';
 import {toPlain} from '../lib/http.js';
 import type {IdemHandle} from '../lib/idempotency.js';
+import {enqueue} from '../lib/outbox.js';
 import {transaction, affected} from '../lib/tx.js';
+import type {Tx} from '../lib/db.js';
 import {breakdown, priceCart} from './pricing.js';
 import {emailHash} from './affiliates.js';
 import {paymentMode} from '../providers/payments/index.js';
 
 type Input = z.infer<typeof CheckoutCreate>;
+const REMIND_AFTER_MS = 20 * 60_000;
+/** One email if the order is still unpaid after a while; it is skipped when the order was paid or has lapsed. */
+export const remindToPay = (tx: Tx, orderId: string) => enqueue(tx, 'email.order_unpaid', {orderId}, `order_unpaid:${orderId}`, new Date(Date.now() + REMIND_AFTER_MS));
 
 /**
  * Authoritative checkout (Section 07): price on the server, then in ONE short transaction reserve stock with guarded
@@ -73,7 +78,7 @@ export async function createOrder(input: Input, ctx: {storefrontId: string; user
     }});
     await tx.orderLine.createMany({data: p.lines.map((l, i) => {
       const lr = r.lines[i]!;
-      return {id: ulid(), orderId, variantId: l.variantId, skuSnapshot: l.sku, titleSnapshot: `${l.productTitle} — ${l.title}`.slice(0, 300), attributesSnapshotJson: toPlain({options: l.options, family: l.family}) as object, qty: l.qty, unitPricePaise: l.pricePaise, discountPaise: lr.discountPaise, taxPaise: lr.taxPaise, totalPaise: lr.totalPaise};
+      return {id: ulid(), orderId, variantId: l.variantId, skuSnapshot: l.sku, titleSnapshot: (isOnlySize(l.title) ? l.productTitle : `${l.productTitle} — ${l.title}`).slice(0, 300), attributesSnapshotJson: toPlain({options: l.options, family: l.family}) as object, qty: l.qty, unitPricePaise: l.pricePaise, discountPaise: lr.discountPaise, taxPaise: lr.taxPaise, totalPaise: lr.totalPaise};
     })});
     const ship = toPlain(input.shippingAddress) as object;
     await tx.orderAddress.createMany({data: [{orderId, type: 'SHIPPING', snapshotJson: ship}, {orderId, type: 'BILLING', snapshotJson: toPlain(input.billingAddress ?? input.shippingAddress) as object}]});
@@ -84,6 +89,7 @@ export async function createOrder(input: Input, ctx: {storefrontId: string; user
     await tx.customerConsent.create({data: {id: ulid(), userId: ctx.userId, subjectRef: emailHash(input.email), purpose: 'OPERATIONAL', version: 'checkout-v1', acceptedAt: now, source: 'checkout'}});
     if (input.marketingConsent) await tx.customerConsent.create({data: {id: ulid(), userId: ctx.userId, subjectRef: emailHash(input.email), purpose: 'MARKETING', version: 'checkout-v1', acceptedAt: now, source: 'checkout'}});
     await tx.cartItem.deleteMany({where: {cartId: cart.id}});
+    await remindToPay(tx, orderId);
     const body = {orderId, publicCode: code, status: 'AWAITING_PAYMENT', totalPaise: r.totalPaise.toString(), holdExpiresAt: holdUntil.toISOString(), orderAccessToken: accessToken, breakdown: toPlain(breakdown(r))};
     await ctx.idem.complete(tx, {status: 201, body});
     return {status: 201, body};

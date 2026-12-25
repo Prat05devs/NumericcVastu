@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import {ART} from './art';
 import {inr} from '@/lib/format';
+import {familyPhoto, Tile} from './photos';
 import {WishButton} from './Wishlist';
 
 /** Shop contact details (same as numericcvaastu.com). */
@@ -36,50 +36,31 @@ export function WhatsAppIcon() {
   return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z" /></svg>;
 }
 
-/** Which drawing stands in for a product until its photo is uploaded. */
-export function artFor(category: string | undefined, title = ''): string {
-  const t = title.toLowerCase();
-  if (/bracelet|mala/.test(t)) return /onyx|black/.test(t) ? 'bracelet-onyx' : /tiger|citrine|sun/.test(t) ? 'bracelet-tiger' : 'bracelet-rose';
-  if (/pendant/.test(t)) return 'pendant';
-  if (/tower|point/.test(t)) return 'tower';
-  if (/watch/.test(t)) return 'watch';
-  if (/blue|neelam|emerald|panna/.test(t)) return 'gem-blue';
-  switch (category) {
-    case 'rudraksha': return 'rudraksha';
-    case 'gemstones': return 'gem-yellow';
-    case 'crystals': return 'cluster';
-    case 'yantras': return 'yantra';
-    case 'custom-wristwatch': return 'watch';
-    default: return 'cluster';
-  }
-}
-export function Art({name, className = 'art'}: {name: string; className?: string}) {
-  return <span className={className} aria-hidden="true" dangerouslySetInnerHTML={{__html: ART[name] ?? ART['cluster']!}} />;
-}
-
 type Img = {url: string; alt: string; width: number | null; height: number | null} | null | undefined;
-/** A photo when there is one, otherwise the matching drawing on a warm ground (never an empty box). */
-export function Pic({img, art, className = '', eager = false, sizes}: {img?: Img; art: string; className?: string; eager?: boolean; sizes?: string}) {
-  return <div className={`pic ${className}`}>
-    {img ? <img src={img.url} alt={img.alt} width={img.width ?? 800} height={img.height ?? 800} loading={eager ? 'eager' : 'lazy'} sizes={sizes} /> : <Art name={art} />}
-  </div>;
+/** A product photo on a soft ground. */
+export function Pic({img, className = '', eager = false, sizes}: {img: Img; className?: string; eager?: boolean; sizes?: string}) {
+  return <div className={`pic ${className}`}>{img && <img src={img.url} alt={img.alt} width={img.width ?? 800} height={img.height ?? 800} loading={eager ? 'eager' : 'lazy'} sizes={sizes} />}</div>;
 }
+/** The small photo above an empty cart, wishlist or search. */
+export const EmptyPhoto = () => <Tile src={familyPhoto('bracelets')} />;
 
-export type Card = {id: string; slug: string; title: string; category?: string; categoryTitle: string; productType: string; shortDescription?: string; fromPricePaise: string | null; compareAtPaise: string | null; image: {url: string; alt: string; width: number | null; height: number | null} | null; available: boolean; isDemo: boolean; badges: string[]};
+export type Card = {id: string; slug: string; title: string; category?: string; categoryTitle: string; productType: string; shortDescription?: string; fromPricePaise: string | null; compareAtPaise: string | null; image: {url: string; alt: string; width: number | null; height: number | null} | null; available: boolean; isDemo: boolean; badges: string[];
+  /** Set when there is nothing to choose, so the piece can go straight into the cart. */
+  variantId?: string | null};
 
 export const cleanTitle = (t: string) => t.replace(/^DEMO\s*[—-]\s*/, '');
 
-export function ProductCard({p, tall = false, eager = false}: {p: Card; tall?: boolean; eager?: boolean}) {
+export function ProductCard({p, eager = false}: {p: Card; eager?: boolean}) {
   const badge = !p.available ? 'Sold out' : p.badges.includes('DEMO') ? 'Demo' : p.badges.find((b) => b !== 'DEMO');
-  const price = p.productType === 'CUSTOM_REQUEST' ? 'Made to order' : p.fromPricePaise ? inr(p.fromPricePaise) : '';
+  const price = p.productType === 'CUSTOM_REQUEST' ? 'Made to order' : p.productType === 'ENQUIRY' ? 'Price on WhatsApp' : p.fromPricePaise ? inr(p.fromPricePaise) : '';
   return (
-    <article className={`pc${tall ? ' tall' : ''}${p.available ? '' : ' out'}`}>
-      <Link href={`/products/${p.slug}`} className="pic-link" aria-label={`${cleanTitle(p.title)}${price ? `, ${price}` : ''}`}>
-        <Pic img={p.image} art={artFor(p.category, p.title)} eager={eager} />
+    <article className={p.available ? 'pc' : 'pc out'}>
+      <Link prefetch={false} href={`/products/${p.slug}`} className="pic-link" aria-label={`${cleanTitle(p.title)}${price ? `, ${price}` : ''}`}>
+        <Pic img={p.image} eager={eager} />
       </Link>
       {badge && <span className={`pill tag ${badge === 'Sold out' ? '' : badge === 'Demo' ? 'warn' : 'dark'}`}>{badge}</span>}
       <WishButton item={{slug: p.slug, title: cleanTitle(p.title), pricePaise: p.fromPricePaise, image: p.image?.url ?? null, category: p.category ?? '', subtitle: p.categoryTitle}} />
-      <Link href={`/products/${p.slug}`} className="m" tabIndex={-1}>
+      <Link prefetch={false} href={`/products/${p.slug}`} className="m" tabIndex={-1}>
         <b>{cleanTitle(p.title)}</b>
         <span>{p.categoryTitle}</span>
         <span className="price">{price}{p.compareAtPaise && <s className="strike">{inr(p.compareAtPaise)}</s>}</span>
@@ -89,5 +70,5 @@ export function ProductCard({p, tall = false, eager = false}: {p: Card; tall?: b
 }
 
 export function Unavailable() {
-  return <div className="card empty"><Pic art="cluster" /><h2 className="disp">The shop is resting for a moment</h2><p className="muted">We couldn’t load the pieces just now. Please try again in a minute.</p></div>;
+  return <div className="card empty"><EmptyPhoto /><h2 className="disp">The shop is resting for a moment</h2><p className="muted">We couldn’t load the pieces just now. Please try again in a minute.</p></div>;
 }

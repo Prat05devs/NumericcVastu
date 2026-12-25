@@ -1,4 +1,3 @@
-import {formatInr} from '@sc/contracts';
 import {env} from '../config/env.js';
 import {prisma} from '../lib/db.js';
 import {ulid} from '../lib/ids.js';
@@ -10,6 +9,8 @@ import {reconcilePayment} from './payments.js';
 import {submitRefund} from './refunds.js';
 import {syncShipments} from './shipping.js';
 import type {OrderStatus} from '@sc/contracts';
+import {orderPaidMail, orderShippedMail, orderTeamMail, orderUnpaidMail, orderUpdateMail} from './order-mail.js';
+import {enquiryTeamMail, quoteSentMail, requestReceivedMail, type EnquiryKind} from './request-mail.js';
 import {customerBookingMail, teamBookingMail} from './site-mail.js';
 import {purgeOldEvents} from './analytics.js';
 
@@ -108,22 +109,20 @@ export async function approveCommissions(now = new Date()) {
 
 // ---- Outbox
 type Job = {id: string; type: string; payloadJson: unknown; attempts: number; maxAttempts: number};
-async function orderMail(orderId: string, subject: (code: string) => string, body: (o: {publicCode: string; totalPaise: bigint}) => string, tag: string) {
-  const o = await prisma.order.findUnique({where: {id: orderId}, select: {email: true, publicCode: true, totalPaise: true}});
-  if (!o) return;
-  await sendMail({to: o.email, subject: subject(o.publicCode), text: body(o), tag});
-}
 const site = () => env().APP_BASE_URL;
 const HANDLERS: Record<string, (payload: Record<string, unknown>) => Promise<void>> = {
   'email.site_booking_customer': (p) => customerBookingMail(String(p['bookingId'])),
   'email.site_booking_team': (p) => teamBookingMail(String(p['bookingId'])),
-  'email.order_paid': (p) => orderMail(String(p['orderId']), (c) => `Order ${c} confirmed`, (o) => `Thank you. We have received your payment of ${formatInr(o.totalPaise)} for order ${o.publicCode}.\nTrack it at ${site()}/account/orders`, 'order_paid'),
-  'email.order_shipped': (p) => orderMail(String(p['orderId']), (c) => `Order ${c} has shipped`, (o) => `Your order ${o.publicCode} is on its way. Tracking: ${String(p['courier'] ?? '')} ${String(p['trackingNo'] ?? '')}`, 'order_shipped'),
-  'email.out_for_delivery': (p) => orderMail(String(p['orderId']), (c) => `Order ${c} is out for delivery`, (o) => `Your order ${o.publicCode} is out for delivery today. Track it at ${site()}/track`, 'out_for_delivery'),
-  'email.delivery_feedback_request': (p) => orderMail(String(p['orderId']), (c) => `How was the delivery of ${c}?`, (o) => `Your order ${o.publicCode} was delivered. Tell us how the delivery went (one minute): ${site()}/account/orders`, 'delivery_feedback'),
-  'email.refund_processed': (p) => orderMail(String(p['orderId']), (c) => `Refund processed for ${c}`, (o) => `A refund for order ${o.publicCode} has been processed. It can take 5–7 working days to reach your account, depending on your bank.`, 'refund'),
-  'email.quote_sent': async (p) => { if (p['email']) await sendMail({to: String(p['email']), subject: `Your quotation ${String(p['referenceCode'])}`, text: `Your made-to-order wristwatch quotation is ready. View it at ${site()}/custom-wristwatch/status`, tag: 'quote'}); },
-  'email.request_received': async (p) => { if (p['email']) await sendMail({to: String(p['email']), subject: `We received your request ${String(p['referenceCode'])}`, text: `Reference ${String(p['referenceCode'])}. Keep this email: you can check progress at ${site()}/custom-wristwatch/status`, tag: 'request'}); },
+  'email.order_unpaid': (p) => orderUnpaidMail(String(p['orderId'])),
+  'email.order_paid': (p) => orderPaidMail(String(p['orderId'])),
+  'email.order_team': (p) => orderTeamMail(String(p['orderId'])),
+  'email.order_shipped': (p) => orderShippedMail(String(p['orderId']), String(p['courier'] ?? ''), String(p['trackingNo'] ?? '')),
+  'email.out_for_delivery': (p) => orderUpdateMail(String(p['orderId']), {title: (c) => `Order ${c} is out for delivery`, line: (c) => `Your order <b>${c}</b> is out for delivery today.`, button: 'View your order', tag: 'out_for_delivery'}),
+  'email.delivery_feedback_request': (p) => orderUpdateMail(String(p['orderId']), {title: (c) => `How was the delivery of ${c}?`, line: (c) => `Your order <b>${c}</b> was delivered. Tell us how it went; it takes a minute.`, button: 'Rate the delivery', tag: 'delivery_feedback'}),
+  'email.refund_processed': (p) => orderUpdateMail(String(p['orderId']), {title: (c) => `Refund processed for ${c}`, line: (c) => `A refund for order <b>${c}</b> has been processed. It can take 5 to 7 working days to reach your account, depending on your bank.`, button: 'View your order', tag: 'refund'}),
+  'email.quote_sent': (p) => quoteSentMail(String(p['requestId'])),
+  'email.request_received': (p) => requestReceivedMail(String(p['requestId'])),
+  'email.enquiry_team': (p) => enquiryTeamMail(p['kind'] as EnquiryKind, String(p['reference']), String(p['id'])),
   'email.partner_invite': async (p) => { if (p['email']) await sendMail({to: String(p['email']), subject: 'You are invited to the NumericcVaastu partner programme', text: `Sign in with this email address at ${site()}/partner to see your links, clicks, orders and earnings.`, tag: 'partner_invite'}); },
   'finance.alert': async (p) => { logger.warn({alert: p}, 'finance alert'); },
   'refund.submit': async (p) => { await submitRefund(String(p['refundId'])); },
@@ -142,13 +141,17 @@ const HANDLERS: Record<string, (payload: Record<string, unknown>) => Promise<voi
   },
 };
 
+const LOCK_MS = 120_000;
 export async function runOutbox(now = new Date()) {
   const worker = ulid();
-  const lockUntil = new Date(now.getTime() + 120_000);
+  const lockUntil = new Date(now.getTime() + LOCK_MS);
   await prisma.$executeRaw`UPDATE job_outbox SET status='RUNNING', locked_by=${worker}, lock_until=${lockUntil}, attempts=attempts+1 WHERE status IN ('PENDING','RUNNING') AND run_after<=${now} AND (lock_until IS NULL OR lock_until<${now}) ORDER BY run_after LIMIT 50`;
   const jobs = (await prisma.jobOutbox.findMany({where: {lockedBy: worker, status: 'RUNNING'}})) as Job[];
   let done = 0, retried = 0, dead = 0;
   for (const job of jobs) {
+    // Held again before each one: a slow mail server must not let a second run send the rest of this batch twice.
+    const held = await prisma.jobOutbox.updateMany({where: {id: job.id, lockedBy: worker, status: 'RUNNING'}, data: {lockUntil: new Date(Date.now() + LOCK_MS)}});
+    if (!held.count) continue;
     const handler = HANDLERS[job.type];
     try {
       if (!handler) throw new Error(`No handler for ${job.type}`);
@@ -163,6 +166,22 @@ export async function runOutbox(now = new Date()) {
     }
   }
   return {claimed: jobs.length, done, retried, dead};
+}
+
+/**
+ * Sends what was just queued without waiting for the next cron run. A failure is retried by that run. Calls made while
+ * one is running share it, so two runs in this process never compete for the same rows.
+ */
+let draining = false, asked = false;
+export function runOutboxSoon() {
+  asked = true;
+  if (draining) return;
+  draining = true;
+  setImmediate(async () => {
+    try {
+      while (asked) { asked = false; while ((await runOutbox()).claimed === 50) { /* more is waiting */ } }
+    } catch (err) { logger.error({err}, 'outbox run failed'); } finally { draining = false; }
+  });
 }
 
 /** Housekeeping: expired idempotency keys, OTPs, sessions, carts, old mock-provider state and finished outbox rows. */

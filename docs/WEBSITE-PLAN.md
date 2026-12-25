@@ -106,8 +106,8 @@ Nine relevant images are now available locally; [review the image library](image
 | Local image | Suggested placement |
 |---|---|
 | `adarshh-pandey-portrait.webp` | Homepage hero, booking introduction, consultation detail practitioner block |
-| `adarshh-pandey-studio-portrait.webp` | About page or gallery; its existing purple background should remain contained within the photograph |
-| `adarshh-pandey-with-book.webp` | Founder biography, journal introduction, media/book section |
+| `adarshh-panndey-headshot.webp` | Small round frames: article bylines and blog covers (cropped from `gallery/portrait-arms-crossed.webp`) |
+| `adarshh-pandey-with-book.webp` | Only beside the book on the About page; not in the gallery (client, December 2026: no generated-looking backgrounds) |
 | `adarshh-pandey-certificate-event-01.webp` through `06.webp` | Gallery, academy community strip, relevant documented milestone |
 
 Use distinct moments rather than repeating one headshot everywhere. Keep subjects intact; use responsive CSS framing, readable captions, cream matting, and the supplied brand logo. Do not recolor the photos or identify an attendee from appearance. Confirm event dates, locations, names, and permissions before writing specific captions.

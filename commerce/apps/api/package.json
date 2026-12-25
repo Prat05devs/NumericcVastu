@@ -10,6 +10,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
+    "price-list": "tsx src/scripts/price-list.ts",
     "seed": "tsx --env-file-if-exists=../../.env src/scripts/seed.ts",
     "jobs": "node --env-file-if-exists=../../.env dist/scripts/run-jobs.js",
     "openapi": "tsx src/scripts/openapi.ts"

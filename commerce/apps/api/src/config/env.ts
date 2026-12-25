@@ -1,3 +1,5 @@
+import {homedir} from 'node:os';
+import {join} from 'node:path';
 import {z} from 'zod';
 
 /**
@@ -33,8 +35,11 @@ const Env = z.object({
   MOCK_PAYMENT_WEBHOOK_SECRET: z.string().min(16).default('mock-webhook-secret-for-local-tests'),
   ALLOW_LIVE_PAYMENTS: bool, // human approval gate: live mode stays locked unless this is "true"
   SHIPPING_WEBHOOK_SECRET: z.string().min(16).optional(),
+  // PIN code directory for the checkout address (city and state). Blank = customers type both themselves.
+  PIN_LOOKUP_URL: z.string().url().or(z.literal('')).default('https://api.postalpincode.in/pincode'),
   STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
-  STORAGE_LOCAL_DIR: z.string().default('.storage'),
+  // On the server, photos are kept in the home folder: each deployment replaces the app's own folder with everything in it.
+  STORAGE_LOCAL_DIR: z.string().default('').transform((dir) => dir || (process.env['NODE_ENV'] === 'production' ? join(homedir(), 'numericcvaastu-media') : '.storage')),
   OBJECT_STORAGE_ENDPOINT: z.string().url().optional(),
   OBJECT_STORAGE_REGION: z.string().default('auto'),
   OBJECT_STORAGE_BUCKET: z.string().optional(),

@@ -1,4 +1,5 @@
 'use client';
+import {DELIVERY_TIME, isOnlySize} from '@sc/contracts';
 import Link from 'next/link';
 import {useCallback, useEffect, useState} from 'react';
 import {call, get} from '@/lib/client';
@@ -7,7 +8,8 @@ import {inr} from '@/lib/format';
 import {preview, saveCoupon, savedCoupon, type Preview} from '@/lib/preview';
 import {CouponBox} from '@/components/store/CouponBox';
 import type {Offer} from '@/components/store/Ticker';
-import {Art, Icon, artFor, cleanTitle} from '@/components/store/ui';
+import {AddOns} from '@/components/store/AddOns';
+import {EmptyPhoto, Icon, WhatsAppIcon, cleanTitle, waLink} from '@/components/store/ui';
 
 export default function CartPage() {
   const [cart, setCart] = useState<CartView | null | undefined>(undefined);
@@ -50,7 +52,7 @@ export default function CartPage() {
   if (!cart || !cart.items.length) return (
     <div className="w" style={{paddingTop: 24}}>
       {removed && <p className="note info" style={{marginBottom: 12}}>Removed “{removed.title}”. <button className="lnk" onClick={() => change(removed.variantId, removed.qty)}>Undo</button></p>}
-      <div className="card empty"><span className="pic"><Art name="bracelet-rose" /></span><h1 className="disp">Your cart is empty</h1><p className="muted">Pieces you add appear here. Delivery is included in every price.</p><div className="row" style={{justifyContent: 'center'}}><Link className="btn" href="/shop">Shop the collection</Link><Link className="btn light" href="/#finder">Find your stone</Link></div></div>
+      <div className="card empty"><EmptyPhoto /><h1 className="disp">Your cart is empty</h1><p className="muted">Pieces you add appear here. Delivery is included in every price.</p><div className="row" style={{justifyContent: 'center'}}><Link className="btn" href="/shop">Shop the collection</Link><Link className="btn light" href="/#finder">Find your stone</Link></div></div>
     </div>
   );
   const b = pv?.breakdown;
@@ -64,10 +66,10 @@ export default function CartPage() {
           {error && <p className="note bad" role="alert">{error}</p>}
           {cart.items.map((i) => (
             <div key={i.variantId} className="line">
-              <div className="pic" aria-hidden="true"><Art name={artFor(undefined, i.productTitle)} /></div>
+              <div className="pic" aria-hidden="true">{i.image && <img src={i.image} alt="" loading="lazy" />}</div>
               <div>
                 <b className="t">{cleanTitle(i.productTitle)}</b>
-                <div className="sub">{i.title !== 'Default' ? i.title : ''}{i.uniqueSpecimen ? ' · one of a kind' : ''}</div>
+                <div className="sub">{[!isOnlySize(i.title) && i.title, i.uniqueSpecimen && 'one of a kind'].filter(Boolean).join(' · ')}</div>
                 {!i.sellable && <p className="hint err">No longer available. Please remove it.</p>}
                 {i.sellable && !i.inStock && <p className="hint err">Not enough stock for this quantity.</p>}
                 <div className="act">
@@ -83,19 +85,20 @@ export default function CartPage() {
             </div>
           ))}
           {removed && <p className="hint" style={{marginTop: 12}}>Removed “{removed.title}”. <button className="lnk" onClick={() => change(removed.variantId, removed.qty)}>Undo</button></p>}
-          <p className="hint" style={{marginTop: 14}}>Items are not reserved until you pay. One-of-a-kind pieces are held for you once checkout starts.</p>
+          <AddOns have={cart.items.map((i) => i.variantId)} onAdded={setCart} />
         </section>
         <aside className="card sum" aria-live="polite">
-          <h3>Order summary</h3>
+          <h2>Order summary</h2>
           <CouponBox code={coupon} valid={coupon ? (pv?.coupon?.valid ?? null) : null} message={pv?.coupon?.message} saved={b && b.discountPaise !== '0' && b.coupon ? inr(b.discountPaise) : undefined} onApply={apply} onRemove={removeCoupon} busy={checking} offers={offers} />
           <div className="r"><span>Subtotal · {count} item{count === 1 ? '' : 's'}</span><b>{inr(b?.subtotalPaise ?? cart.breakdown.subtotalPaise)}</b></div>
           {b && b.discountPaise !== '0' && <div className="r save"><span>{b.coupon ? `Coupon ${coupon}` : b.campaign ? b.campaign.label : 'Discount'}</span><span>−{inr(b.discountPaise)}</span></div>}
           <div className="r"><span>Delivery</span><span>Included</span></div>
           <div className="r total"><span>Total</span><span>{inr(b?.totalPaise ?? cart.breakdown.totalPaise)}</span></div>
           {b?.notices.map((n) => <p key={n} className="small">{n}</p>)}
-          <p className="small">Prices include GST and insured delivery across India. A GST invoice is emailed with your order.</p>
-          {blocked ? <p className="note bad">Remove unavailable items to continue.</p> : <Link className="btn block" href="/checkout">Checkout securely · {inr(b?.totalPaise ?? cart.breakdown.totalPaise)}</Link>}
+          <p className="small">All taxes included. Arrives in {DELIVERY_TIME}.</p>
+          {blocked ? <p className="note bad">Remove unavailable items to continue.</p> : <Link className="btn block" href="/checkout">Checkout · {inr(b?.totalPaise ?? cart.breakdown.totalPaise)}</Link>}
           <div className="secure"><Icon name="lock" /> UPI, cards and net banking by Razorpay</div>
+          <a className="lnk help" href={waLink('Namaste, I have a question about my cart.')} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> Ask before you buy</a>
         </aside>
       </div>
     </div>

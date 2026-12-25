@@ -12,7 +12,7 @@ import {allocate, floorToRupee, percentOf, sumPaise, taxFor, type Paise} from '.
  * - Of several running campaigns, the one that saves this cart the most applies.
  * - A coupon combines with a campaign only when marked combinable; otherwise the customer gets the better of the two.
  */
-export type Family = 'RUDRAKSHA' | 'GEMSTONE' | 'CRYSTAL' | 'YANTRA' | 'WATCH' | 'COURSE' | 'CONSULTATION' | 'OTHER';
+export type Family = 'RUDRAKSHA' | 'GEMSTONE' | 'CRYSTAL' | 'YANTRA' | 'MALA' | 'HOME' | 'WATCH' | 'COURSE' | 'CONSULTATION' | 'OTHER';
 
 export type DiscountRule = {
   type: 'NONE' | 'PERCENT' | 'FIXED';

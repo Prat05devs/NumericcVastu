@@ -1,10 +1,9 @@
 import express, {Router, type Request, type Response} from 'express';
-import {z} from 'zod';
 import * as C from '@sc/contracts';
 import {env} from '../config/env.js';
 import {prisma} from '../lib/db.js';
 import {AppError, notFound} from '../lib/errors.js';
-import {decrypt, encrypt, randomToken, sha256, sixDigitCode, safeEqual} from '../lib/crypto.js';
+import {decrypt, encrypt, orderMailToken, requestMailToken, randomToken, sha256, sixDigitCode, safeEqual} from '../lib/crypto.js';
 import {publicCode, ulid} from '../lib/ids.js';
 import {decodeCursor, encodeCursor, noStore, param, parse, publicCache, route, send, toPlain} from '../lib/http.js';
 import {idempotent} from '../lib/idempotency.js';
@@ -13,13 +12,15 @@ import {enqueue} from '../lib/outbox.js';
 import {getSetting} from '../lib/settings.js';
 import {transaction} from '../lib/tx.js';
 import {audit} from '../lib/audit.js';
-import {mediaUrl} from '../lib/media.js';
-import {cookies, rateLimit} from '../middleware/core.js';
+import {FIRST_PHOTO, firstPhotoUrl, mediaUrl} from '../lib/media.js';
+import {browsingLimit, cookies, rateLimit} from '../middleware/core.js';
 import {auditCtx, clearCookie, customerOf, issueCsrf, requireCustomer, setCookie, startSession} from '../middleware/auth.js';
-import {availability, listProducts, productDetail} from '../services/catalogue.js';
+import {availability, categoryFilters, listProducts, productDetail} from '../services/catalogue.js';
+import {pinPlace} from '../services/pin-codes.js';
 import {breakdown, priceCart} from '../services/pricing.js';
-import {createOrder} from '../services/checkout.js';
+import {createOrder, remindToPay} from '../services/checkout.js';
 import {handlePaymentWebhook, paymentIntent, reconcilePayment} from '../services/payments.js';
+import {runOutboxSoon} from '../services/jobs.js';
 import {paymentOptions} from '../providers/payments/index.js';
 import {lockOrder, moveOrder, releaseHolds} from '../services/orders.js';
 import {emailHash, recordClick} from '../services/affiliates.js';
@@ -30,7 +31,10 @@ import {isUniqueViolation} from '../lib/tx.js';
 export const publicRouter = Router();
 const r = publicRouter;
 const authLimit = rateLimit('auth', 10, 60_000);
-const browseLimit = rateLimit('browse', 300, 60_000);
+const browseLimit = browsingLimit('browse');
+/** Every change of quantity is two of these, and people on one mobile network can share an address. */
+const cartLimit = rateLimit('cart', 120, 60_000);
+/** Orders hold stock, and payments open an order with the provider. */
 const checkoutLimit = rateLimit('checkout', 30, 60_000);
 const formLimit = rateLimit('forms', 5, 10 * 60_000);
 
@@ -177,11 +181,10 @@ route(r, {method: 'get', path: '/navigation', access: 'PUBLIC', tag: 'Catalogue'
   publicCache(res, 60);
   send(res, {categories: tree, highlights: nav?.highlights ?? [], campaign: campaigns[0] ? {slug: campaigns[0].slug, name: campaigns[0].name, endsAt: campaigns[0].endsAt, theme: campaigns[0].themeJson} : null});
 });
-route(r, {method: 'get', path: '/categories', access: 'PUBLIC', tag: 'Catalogue', summary: 'Category tree with filter definitions'}, browseLimit, async (req, res) => {
-  const storefrontId = await storefrontOf(req);
-  const cats = await prisma.category.findMany({where: {storefrontId, status: 'ACTIVE'}, orderBy: [{sortOrder: 'asc'}], include: {attributes: {where: {filterable: true}, include: {options: {orderBy: {sortOrder: 'asc'}}}}}});
+route(r, {method: 'get', path: '/categories', access: 'PUBLIC', tag: 'Catalogue', summary: 'Categories with the filters their published products can answer'}, browseLimit, async (req, res) => {
+  const categories = await categoryFilters(await storefrontOf(req));
   publicCache(res, 120);
-  send(res, cats.map((c) => ({id: c.id, parentId: c.parentId, slug: c.slug, title: c.title, kind: c.kind, intro: c.intro, filters: c.attributes.map((a) => ({code: a.code, label: a.label, type: a.type, unit: a.unit, options: a.options.map((o) => ({value: o.value, label: o.label}))}))})));
+  send(res, categories);
 });
 const listQuery = async (req: Request) => {
   const raw = parse(C.ProductListQuery, req.query);
@@ -246,7 +249,7 @@ route(r, {method: 'get', path: '/campaigns/active', access: 'PUBLIC', tag: 'Cont
   publicCache(res, 60);
   send(res, rows.map((c) => ({slug: c.slug, name: c.name, startsAt: c.startsAt, endsAt: c.endsAt, theme: c.themeJson})));
 });
-const FAMILY_LABEL: Record<string, string> = {RUDRAKSHA: 'Rudraksha', GEMSTONE: 'Gemstones', CRYSTAL: 'Crystals', YANTRA: 'Yantras', WATCH: 'Wristwatches'};
+const FAMILY_LABEL: Record<string, string> = {RUDRAKSHA: 'Rudraksha', GEMSTONE: 'Gemstones', CRYSTAL: 'Crystals', YANTRA: 'Yantras', MALA: 'Malas', HOME: 'Sprays and sage', WATCH: 'Wristwatches'};
 const rupees = (paise: bigint) => `₹${(paise / 100n).toLocaleString('en-IN')}`;
 /** Plain-language headline and terms for a coupon, built from its rules (so staff never have to write them twice). */
 function offerCopy(d: {type: string; value: bigint; capPaise: bigint | null; minOrderPaise: bigint | null; endsAt: Date | null; limitPerCustomer: number | null; combinable: boolean; description: string}, families: string[]) {
@@ -320,11 +323,11 @@ async function cartView(cartId: string, storefrontId: string, userId: string | n
   const p = await priceCart(cartId, {storefrontId, userId});
   return {
     id: cartId, currency: 'INR',
-    items: p.lines.map((l) => ({variantId: l.variantId, productId: l.productId, sku: l.sku, title: l.title, productTitle: l.productTitle, qty: l.qty, unitPricePaise: l.pricePaise.toString(), sellable: l.sellable, inStock: l.available >= l.qty, uniqueSpecimen: l.uniqueSpecimen})),
+    items: p.lines.map((l) => ({variantId: l.variantId, productId: l.productId, sku: l.sku, title: l.title, productTitle: l.productTitle, image: l.image, qty: l.qty, unitPricePaise: l.pricePaise.toString(), sellable: l.sellable, inStock: l.available >= l.qty, uniqueSpecimen: l.uniqueSpecimen})),
     breakdown: toPlain(breakdown(p.result)), shippingOptions: toPlain(p.shippingOptions),
   };
 }
-route(r, {method: 'post', path: '/carts', access: 'PUBLIC', tag: 'Cart', summary: 'Create a cart; returns the cart token (also set as an httpOnly cookie)'}, checkoutLimit, async (req, res) => {
+route(r, {method: 'post', path: '/carts', access: 'PUBLIC', tag: 'Cart', summary: 'Create a cart; returns the cart token (also set as an httpOnly cookie)'}, cartLimit, async (req, res) => {
   noStore(res);
   const storefrontId = await storefrontOf(req);
   const token = randomToken(24);
@@ -339,7 +342,7 @@ route(r, {method: 'get', path: '/carts/:id', access: 'CART_OWNER', tag: 'Cart', 
   const cart = await cartFor(req, res, param(req, 'id'));
   send(res, await cartView(cart.id, cart.storefrontId, customerOf(res)?.user.id ?? null));
 });
-route(r, {method: 'put', path: '/carts/:id/items/:variantId', access: 'CART_OWNER', tag: 'Cart', summary: 'Set quantity (idempotent); never reserves stock', body: C.CartItemPut}, checkoutLimit, async (req, res) => {
+route(r, {method: 'put', path: '/carts/:id/items/:variantId', access: 'CART_OWNER', tag: 'Cart', summary: 'Set quantity (idempotent); never reserves stock', body: C.CartItemPut}, cartLimit, async (req, res) => {
   noStore(res);
   const cart = await cartFor(req, res, param(req, 'id'));
   const {qty} = parse(C.CartItemPut, req.body);
@@ -358,8 +361,13 @@ route(r, {method: 'delete', path: '/carts/:id/items/:variantId', access: 'CART_O
 });
 
 // ───────────── Checkout
+route(r, {method: 'get', path: '/delivery/pin/:pin', access: 'PUBLIC', tag: 'Checkout', summary: 'City, state and areas of a PIN code, to fill in the address'}, rateLimit('pin', 30, 60_000), async (req, res) => {
+  const place = await pinPlace(parse(C.IndianAddress.shape.postalCode, param(req, 'pin')));
+  if (place.known === null) noStore(res); else publicCache(res, 86_400);
+  send(res, place);
+});
 const refOf = (req: Request, res: Response, bodyRef?: string) => bodyRef ?? cookies(res)['sc_ref'] ?? req.get('X-Attribution');
-route(r, {method: 'post', path: '/checkout/preview', access: 'CART_OWNER', tag: 'Checkout', summary: 'Server-side discount, shipping, tax and availability', body: C.CheckoutPreview}, checkoutLimit, async (req, res) => {
+route(r, {method: 'post', path: '/checkout/preview', access: 'CART_OWNER', tag: 'Checkout', summary: 'Server-side discount, shipping, tax and availability', body: C.CheckoutPreview}, cartLimit, async (req, res) => {
   noStore(res);
   const body = parse(C.CheckoutPreview, req.body);
   const cart = await cartFor(req, res, body.cartId);
@@ -386,22 +394,22 @@ async function orderFor(req: Request, res: Response) {
   const order = await prisma.order.findUnique({where: {id: param(req, 'id')}});
   const token = req.get('X-Order-Token') ?? (req.query['t'] as string | undefined);
   const customer = customerOf(res);
-  const owner = order && ((customer && order.userId === customer.user.id) || (token && safeEqual(order.accessTokenHash, sha256(token))));
+  const owner = order && ((customer && order.userId === customer.user.id) || (token && (safeEqual(order.accessTokenHash, sha256(token)) || safeEqual(orderMailToken(order.id), token))));
   if (!order || !owner) throw notFound('Order');
   return order;
 }
 route(r, {method: 'get', path: '/orders/:id', access: 'ORDER_OWNER', tag: 'Orders', summary: 'Order details and latest payment status'}, async (req, res) => {
   noStore(res);
   const o = await orderFor(req, res);
-  const full = await prisma.order.findUniqueOrThrow({where: {id: o.id}, include: {lines: true, addresses: true, payments: {select: {status: true, provider: true, createdAt: true}}, shipments: true, events: {orderBy: {createdAt: 'asc'}, select: {toStatus: true, createdAt: true}}, returns: true}});
+  const full = await prisma.order.findUniqueOrThrow({where: {id: o.id}, include: {lines: {include: {variant: {select: {product: {select: {media: FIRST_PHOTO}}}}}}, addresses: true, payments: {select: {status: true, provider: true, providerPaymentId: true, createdAt: true}}, shipments: true, events: {orderBy: {createdAt: 'asc'}, select: {toStatus: true, createdAt: true}}, returns: true}});
   send(res, toPlain({
     id: full.id, publicCode: full.publicCode, status: full.status, paymentStatus: full.paymentStatus, fulfillmentStatus: full.fulfillmentStatus, email: full.email,
     subtotalPaise: full.subtotalPaise, discountPaise: full.discountPaise, shippingPaise: full.shippingPaise, taxPaise: full.taxPaise, totalPaise: full.totalPaise, refundedPaise: full.refundedPaise, taxMode: full.taxMode,
     paymentDueAt: full.paymentDueAt, paidAt: full.paidAt, createdAt: full.createdAt,
-    lines: full.lines.map((l) => ({id: l.id, sku: l.skuSnapshot, title: l.titleSnapshot, qty: l.qty, unitPricePaise: l.unitPricePaise, discountPaise: l.discountPaise, taxPaise: l.taxPaise, totalPaise: l.totalPaise})),
+    lines: full.lines.map((l) => ({id: l.id, variantId: l.variantId, sku: l.skuSnapshot, title: l.titleSnapshot, image: firstPhotoUrl(l.variant.product.media), qty: l.qty, unitPricePaise: l.unitPricePaise, discountPaise: l.discountPaise, taxPaise: l.taxPaise, totalPaise: l.totalPaise})),
     shippingAddress: full.addresses.find((a) => a.type === 'SHIPPING')?.snapshotJson, payments: full.payments, shipments: full.shipments.map((s) => ({courier: s.courier, trackingNo: s.trackingNo, status: s.status})),
-    timeline: full.events, returns: full.returns.map((x) => ({id: x.id, status: x.status, requestedAt: x.requestedAt})),
-    // While the provider has not confirmed, the UI shows "verifying payment", never "paid".
+    madeToOrder: Boolean(full.customRequestId), timeline: full.events, returns: full.returns.map((x) => ({id: x.id, status: x.status, requestedAt: x.requestedAt})),
+    // A payment was started and its result is not known yet: the page asks for a check with the provider, never assumes "paid".
     verifyingPayment: ['AWAITING_PAYMENT', 'PAYMENT_FAILED'].includes(full.status) && full.payments.some((p) => p.status === 'CREATED'),
   }));
 });
@@ -425,6 +433,7 @@ route(r, {method: 'post', path: '/orders/:id/payment-sync', access: 'ORDER_OWNER
   const payments = await prisma.payment.findMany({where: {orderId: order.id, status: {in: ['CREATED', 'FAILED', 'AUTHORIZED']}}});
   for (const p of payments) await reconcilePayment(p.id).catch(() => undefined);
   const fresh = await prisma.order.findUniqueOrThrow({where: {id: order.id}, select: {status: true, paymentStatus: true}});
+  runOutboxSoon();
   send(res, fresh);
 });
 route(r, {method: 'post', path: '/orders/:id/cancel', access: 'ORDER_OWNER', tag: 'Orders', summary: 'Cancel an unpaid order, or request cancellation of a paid unshipped one', body: C.CancelOrder}, async (req, res) => {
@@ -490,6 +499,7 @@ const raw = express.raw({type: () => true, limit: '512kb'});
 const headerMap = (req: Request) => Object.fromEntries(Object.entries(req.headers).map(([k, v]) => [k.toLowerCase(), Array.isArray(v) ? v[0] : v]));
 route(r, {method: 'post', path: '/webhooks/payments/:provider', access: 'WEBHOOK', tag: 'Webhooks', summary: 'Payment provider webhooks: razorpay (HMAC), paypal (verified with PayPal), mock outside production'}, rateLimit('webhook', 600, 60_000), raw, async (req, res) => {
   const result = await handlePaymentWebhook(param(req, 'provider'), req.body as Buffer, headerMap(req));
+  runOutboxSoon();
   send(res, result);
 });
 route(r, {method: 'post', path: '/webhooks/shipping/:provider', access: 'WEBHOOK', tag: 'Webhooks', summary: 'Delivery partner webhook: provider signature, dedupe, forward-only status'}, rateLimit('webhook', 600, 60_000), raw, async (req, res) => {
@@ -534,15 +544,17 @@ route(r, {method: 'post', path: '/custom-requests', access: 'PUBLIC', tag: 'Cust
       consentVersion: b.consentVersion, emailHash: emailHash(b.email),
     }});
     await tx.customerConsent.create({data: {id: ulid(), userId: customerOf(res)?.user.id ?? null, subjectRef: emailHash(b.email), purpose: 'CUSTOM_REQUEST', version: b.consentVersion, acceptedAt: new Date(), source: 'custom-request'}});
-    await enqueue(tx, 'email.request_received', {email: b.email, referenceCode}, `request_received:${id}`);
+    await enqueue(tx, 'email.request_received', {requestId: id}, `request_received:${id}`);
+    await enqueue(tx, 'email.enquiry_team', {kind: 'watch', reference: referenceCode, id}, `enquiry_team:${id}`);
   });
+  runOutboxSoon();
   send(res, {referenceCode, accessToken: token, status: 'REQUESTED'}, 201);
 });
 async function requestFor(req: Request, res: Response) {
   const cr = await prisma.customRequest.findUnique({where: {referenceCode: param(req, 'ref')}});
   const token = req.get('X-Request-Token') ?? (req.query['t'] as string | undefined);
   const customer = customerOf(res);
-  if (!cr || !((customer && cr.userId === customer.user.id) || (token && safeEqual(cr.accessTokenHash, sha256(token))))) throw notFound('Request');
+  if (!cr || !((customer && cr.userId === customer.user.id) || (token && (safeEqual(cr.accessTokenHash, sha256(token)) || safeEqual(requestMailToken(cr.referenceCode), token))))) throw notFound('Request');
   return cr;
 }
 route(r, {method: 'get', path: '/custom-requests/:ref', access: 'REQUEST_OWNER', tag: 'Custom requests', summary: 'Own request status and quotations'}, async (req, res) => {
@@ -550,13 +562,13 @@ route(r, {method: 'get', path: '/custom-requests/:ref', access: 'REQUEST_OWNER',
   const cr = await requestFor(req, res);
   const quotes = await prisma.quotation.findMany({where: {requestId: cr.id, status: {in: ['SENT', 'ACCEPTED', 'EXPIRED']}}, include: {items: true}, orderBy: {version: 'desc'}});
   const details = JSON.parse(decrypt(cr.privateDetailsEncrypted)) as Record<string, unknown>;
-  send(res, toPlain({referenceCode: cr.referenceCode, status: cr.status, budgetBand: cr.budgetBand, notes: cr.publicNotes, createdAt: cr.createdAt, details: {name: details['name'], preferredStyle: details['preferredStyle'], requirements: details['requirements']},
-    quotes: quotes.map((q) => ({version: q.version, status: q.expiresAt < new Date() && q.status === 'SENT' ? 'EXPIRED' : q.status, totalPaise: q.totalPaise, expiresAt: q.expiresAt, terms: q.termsSnapshot, orderId: q.orderId, items: q.items.map((i) => ({description: i.description, qty: i.qty, unitPaise: i.unitPaise, taxPaise: i.taxPaise}))}))}));
+  send(res, toPlain({referenceCode: cr.referenceCode, status: cr.status, budgetBand: cr.budgetBand, notes: cr.publicNotes, createdAt: cr.createdAt, details: {name: details['name'], phone: details['phone'], preferredStyle: details['preferredStyle'], requirements: details['requirements']},
+    quotes: quotes.map((q) => ({version: q.version, status: q.expiresAt < new Date() && q.status === 'SENT' ? 'EXPIRED' : q.status, totalPaise: q.totalPaise, expiresAt: q.expiresAt, terms: q.termsSnapshot, orderId: q.orderId, orderToken: q.orderId && orderMailToken(q.orderId), items: q.items.map((i) => ({description: i.description, qty: i.qty, unitPaise: i.unitPaise, taxPaise: i.taxPaise}))}))}));
 });
-route(r, {method: 'post', path: '/custom-requests/:ref/accept-quote', access: 'REQUEST_OWNER', tag: 'Custom requests', summary: 'Accept a specific unexpired quote version → order awaiting payment', body: z.object({version: z.number().int().min(1), acceptTerms: z.literal(true)}), idempotent: true}, async (req, res) => {
+route(r, {method: 'post', path: '/custom-requests/:ref/accept-quote', access: 'REQUEST_OWNER', tag: 'Custom requests', summary: 'Accept a specific unexpired quote version, with the delivery address → order awaiting payment', body: C.QuoteAccept, idempotent: true}, async (req, res) => {
   noStore(res);
   const cr = await requestFor(req, res);
-  const {version} = parse(z.object({version: z.number().int().min(1), acceptTerms: z.literal(true)}), req.body);
+  const {version, shippingAddress} = parse(C.QuoteAccept, req.body);
   const result = await idempotent(req, 'accept-quote', cr.id, async (idem) => transaction(async (tx) => {
     const q = await tx.quotation.findUnique({where: {requestId_version: {requestId: cr.id, version}}, include: {items: true}});
     if (!q || q.status !== 'SENT') throw new AppError('CONFLICT', 409, 'That quotation is not open for acceptance.');
@@ -566,7 +578,7 @@ route(r, {method: 'post', path: '/custom-requests/:ref/accept-quote', access: 'R
     await tx.quotation.update({where: {id: q.id}, data: {status: 'ACCEPTED', acceptedAt: new Date()}});
     const variant = await tx.productVariant.findUnique({where: {sku: 'CUSTOM-WATCH'}});
     if (!variant) throw new AppError('CONFLICT', 409, 'Custom orders are not set up (missing CUSTOM-WATCH item).');
-    const details = JSON.parse(decrypt(cr.privateDetailsEncrypted)) as {email: string; name: string; phone: string};
+    const details = JSON.parse(decrypt(cr.privateDetailsEncrypted)) as {email: string};
     const token = randomToken(24);
     const orderId = ulid();
     const subtotal = q.items.reduce((s, i) => s + i.unitPaise * BigInt(i.qty), 0n);
@@ -575,9 +587,10 @@ route(r, {method: 'post', path: '/custom-requests/:ref/accept-quote', access: 'R
     const due = new Date(Math.min(q.expiresAt.getTime(), Date.now() + 3 * 86_400_000));
     await tx.order.create({data: {id: orderId, publicCode: code, accessTokenHash: sha256(token), userId: cr.userId, email: details.email, storefrontId: 'crystal', subtotalPaise: subtotal, discountPaise: 0n, shippingPaise: 0n, taxPaise: tax, totalPaise: q.totalPaise, taxMode: 'QUOTED', priceVersion: sha256(`quote:${q.id}`), shippingMethodId: 'custom', pricingSnapshot: toPlain({quotationId: q.id, version: q.version}) as object, paymentDueAt: due, customRequestId: cr.id}});
     await tx.orderLine.createMany({data: q.items.map((i) => ({id: ulid(), orderId, variantId: variant.id, skuSnapshot: 'CUSTOM-WATCH', titleSnapshot: i.description, attributesSnapshotJson: {quotation: q.version}, qty: i.qty, unitPricePaise: i.unitPaise, discountPaise: 0n, taxPaise: i.taxPaise, totalPaise: i.unitPaise * BigInt(i.qty) + i.taxPaise}))});
-    await tx.orderAddress.create({data: {orderId, type: 'BILLING', snapshotJson: {fullName: details.name, phone: details.phone}}});
+    await tx.orderAddress.createMany({data: ['SHIPPING', 'BILLING'].map((type) => ({orderId, type, snapshotJson: toPlain(shippingAddress) as object}))});
     await tx.orderEvent.create({data: {id: ulid(), orderId, actorId: cr.userId, fromStatus: null, toStatus: 'AWAITING_PAYMENT', reason: `Quotation v${q.version} accepted`}});
     await tx.quotation.update({where: {id: q.id}, data: {orderId}});
+    await remindToPay(tx, orderId);
     const body = {orderId, publicCode: code, orderAccessToken: token, totalPaise: q.totalPaise.toString(), paymentDueAt: due.toISOString()};
     await idem.complete(tx, {status: 201, body});
     return {status: 201, body};
@@ -588,7 +601,7 @@ route(r, {method: 'post', path: '/custom-requests/:ref/accept-quote', access: 'R
 // ───────────── Consultation enquiries
 route(r, {method: 'get', path: '/consultation/options', access: 'PUBLIC', tag: 'Consultation', summary: 'Enquiry types as configured (not inferred availability)'}, async (_req, res) => {
   publicCache(res, 300);
-  send(res, (await getSetting('consultation')) ?? {topics: [], note: 'Consultation enquiries are not open yet.'});
+  send(res, (await getSetting('consultation')) ?? {topics: [], note: ''});
 });
 route(r, {method: 'post', path: '/consultation/enquiries', access: 'PUBLIC', tag: 'Consultation', summary: 'Opt-in consultation enquiry; contact details encrypted', body: C.ConsultationEnquiry}, formLimit, async (req, res) => {
   noStore(res);
@@ -596,10 +609,12 @@ route(r, {method: 'post', path: '/consultation/enquiries', access: 'PUBLIC', tag
   const options = await getSetting('consultation');
   if (!options?.topics.some((t) => t.id === b.topic)) throw new AppError('VALIDATION_FAILED', 422, 'That enquiry type is not available.');
   const id = ulid();
-  await prisma.$transaction([
-    prisma.consultationLead.create({data: {id, userId: customerOf(res)?.user.id ?? null, topic: b.topic, contactRef: encrypt(JSON.stringify({name: b.name, email: b.email, phone: b.phone ?? null, message: b.message})), consentVersion: b.consentVersion}}),
-    prisma.customerConsent.create({data: {id: ulid(), userId: customerOf(res)?.user.id ?? null, subjectRef: emailHash(b.email), purpose: 'CONSULTATION', version: b.consentVersion, acceptedAt: new Date(), source: 'consultation'}}),
-  ]);
+  await transaction(async (tx) => {
+    await tx.consultationLead.create({data: {id, userId: customerOf(res)?.user.id ?? null, topic: b.topic, contactRef: encrypt(JSON.stringify({name: b.name, email: b.email, phone: b.phone ?? null, message: b.message})), consentVersion: b.consentVersion}});
+    await tx.customerConsent.create({data: {id: ulid(), userId: customerOf(res)?.user.id ?? null, subjectRef: emailHash(b.email), purpose: 'CONSULTATION', version: b.consentVersion, acceptedAt: new Date(), source: 'consultation'}});
+    await enqueue(tx, 'email.enquiry_team', {kind: 'guidance', reference: id.slice(-8), id}, `enquiry_team:${id}`);
+  });
+  runOutboxSoon();
   send(res, {received: true, reference: id.slice(-8)}, 201);
 });
 

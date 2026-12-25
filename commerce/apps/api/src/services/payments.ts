@@ -10,20 +10,21 @@ import {activeProvider, providerFor, PROVIDERS, type CustomerProvider, type Pars
 import {lockOrder, moveOrder, movePayment, noteOrder} from './orders.js';
 import {recordCommission} from './affiliates.js';
 import {merchandiseNetOfTax} from './checkout.js';
-import type {OrderStatus, PaymentStatus} from '@sc/contracts';
+import type {IndianAddress, OrderStatus, PaymentStatus} from '@sc/contracts';
 
 /**
  * Create or reuse the provider order for an unpaid order. The provider call happens outside any transaction; if two
  * requests race, the second one adopts the first one's payment row (the stray provider order simply expires unpaid).
  */
 export async function paymentIntent(orderId: string, requested?: CustomerProvider) {
-  const order = await prisma.order.findUnique({where: {id: orderId}, include: {payments: {orderBy: {createdAt: 'desc'}}}});
+  const order = await prisma.order.findUnique({where: {id: orderId}, include: {payments: {orderBy: {createdAt: 'desc'}}, addresses: {where: {type: 'SHIPPING'}}}});
   if (!order) throw new AppError('NOT_FOUND', 404, 'Order not found.');
   if (!['AWAITING_PAYMENT', 'PAYMENT_FAILED'].includes(order.status)) throw new AppError('CONFLICT', 409, order.paidAt ? 'This order is already paid.' : 'This order can no longer be paid.');
   if (order.paymentDueAt <= new Date()) throw new AppError('CONFLICT', 409, 'The payment window for this order has ended. Please place the order again.');
   const {module, provider} = await activeProvider(requested);
   const charge = await module.chargeFor(order.totalPaise);
-  const params = (providerOrderId: string) => provider.checkoutParams({providerOrderId, charge, email: order.email, publicCode: order.publicCode});
+  const to = (order.addresses[0]?.snapshotJson ?? {}) as Partial<IndianAddress>;
+  const params = (providerOrderId: string) => provider.checkoutParams({providerOrderId, charge, customer: {name: to.fullName ?? '', email: order.email, phone: to.phone ?? ''}, publicCode: order.publicCode, payBefore: order.paymentDueAt});
   const same = (p: {provider: string; environment: string; status: string; amountPaise: bigint; providerAmountMinor: bigint; providerCurrency: string}) =>
     p.provider === provider.name && p.environment === provider.environment && ['CREATED', 'FAILED'].includes(p.status) && p.amountPaise === order.totalPaise && p.providerAmountMinor === charge.amountMinor && p.providerCurrency === charge.currency;
   const reusable = order.payments.find(same);
@@ -108,6 +109,7 @@ export async function applyCapture(tx: Tx, providerName: string, providerOrderId
     await tx.customRequest.updateMany({where: {id: order.customRequestId, status: 'PAYMENT_PENDING'}, data: {status: 'IN_PROGRESS'}});
   }
   await enqueue(tx, 'email.order_paid', {orderId: order.id}, `order_paid:${order.id}`);
+  await enqueue(tx, 'email.order_team', {orderId: order.id}, `order_team:${order.id}`);
   if (to === 'PAID_REVIEW') await enqueue(tx, 'finance.alert', {orderId: order.id, kind: 'PAID_REVIEW'}, `paid_review:${order.id}`);
   return to;
 }

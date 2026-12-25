@@ -5,6 +5,7 @@ import {useEffect, useRef, useState} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {ArrowLeft, ArrowRight} from 'lucide-react';
+import {headshot} from '../data/media';
 import {crop} from '../lib/crop';
 import {formatDate} from '../lib/formatDate';
 
@@ -14,7 +15,7 @@ function Cover({post}) {
   const cover = post.cover || {title: post.title};
   return <LocalizedContent><div className="nv-blog__cover" aria-hidden="true">
     {cover.image && <div className="nv-blog__photo"><Image src={cover.image} alt={cover.alt || ""} fill sizes="(max-width: 700px) 50vw, 260px" style={crop(cover.image, 0.83)}/></div>}
-    <div className="nv-blog__brand"><img src="/images/logo-nv.webp" alt="" width="312" height="283"/><span/><img className="nv-blog__avatar" src="/images/reels/profile-numerologybyaadarshh.webp" alt="" width="150" height="150"/></div>
+    <div className="nv-blog__brand"><img src="/images/logo-nv.webp" alt="" width="312" height="283"/><span/><img className="nv-blog__avatar" src={headshot} alt="" width="150" height="150"/></div>
     <div className="nv-blog__cover-text">
       <strong>{cover.title}</strong>
       <i className="nv-blog__rule"/>

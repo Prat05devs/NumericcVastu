@@ -12,7 +12,7 @@ import {transaction, affected, isUniqueViolation} from '../lib/tx.js';
 import {mediaUrl} from '../lib/media.js';
 import {acceptLocalUpload, objectKeyFor, presignUpload} from '../lib/storage.js';
 import {auditCtx, requireStaff, staffOf} from '../middleware/auth.js';
-import {normalize} from '../services/catalogue.js';
+import {listValues, normalize, normalizeAs} from '../services/catalogue.js';
 
 export const adminCatalogueRouter = mounted(Router(), '/admin');
 const r = adminCatalogueRouter;
@@ -44,13 +44,17 @@ route(r, {method: 'get', path: '/products/:id', access: 'STAFF:catalogue.read', 
 /** Writes product-level attributes and the family spec table (Rudraksha / Crystal / Yantra). */
 async function writeAttributes(tx: Tx, productId: string, categoryId: string, attributes: Record<string, string | number | boolean>, variantId: string | null = null) {
   if (!Object.keys(attributes).length) return;
-  const defs = await tx.attributeDefinition.findMany({where: {code: {in: Object.keys(attributes)}, OR: [{categoryId}, {categoryId: null}, {category: {children: {some: {id: categoryId}}}}]}});
+  const defs = await tx.attributeDefinition.findMany({where: {code: {in: Object.keys(attributes)}, OR: [{categoryId}, {categoryId: null}, {category: {children: {some: {id: categoryId}}}}]}, include: {options: true}});
   for (const [code, value] of Object.entries(attributes)) {
     const def = defs.find((d) => d.code === code);
     if (!def) throw new AppError('VALIDATION_FAILED', 422, `Attribute "${code}" is not defined for this category.`);
     const num = def.type === 'INT' || def.type === 'DECIMAL' ? Number(value) : null;
     if (num !== null && !Number.isFinite(num)) throw new AppError('VALIDATION_FAILED', 422, `Attribute "${code}" must be a number.`);
-    const data = {valueText: num === null ? String(value).slice(0, 500) : null, valueNumber: num === null ? null : String(num), normalizedValue: normalize(value)};
+    const unknown = def.type === 'LIST' ? listValues(value).filter((v) => !def.options.some((o) => o.value === v)) : [];
+    if (unknown.length) throw new AppError('VALIDATION_FAILED', 422, `"${unknown.join(', ')}" is not a choice for ${def.label}.`);
+    const normalizedValue = normalizeAs(def.type, value);
+    if (normalizedValue.length > 160) throw new AppError('VALIDATION_FAILED', 422, `Choose fewer for ${def.label}.`);
+    const data = {valueText: num === null ? String(value).slice(0, 500) : null, valueNumber: num === null ? null : String(num), normalizedValue};
     const existing = await tx.productAttributeValue.findFirst({where: {productId, variantId, definitionId: def.id}});
     if (existing) await tx.productAttributeValue.update({where: {id: existing.id}, data});
     else await tx.productAttributeValue.create({data: {id: ulid(), productId, variantId, definitionId: def.id, ...data}});
@@ -79,7 +83,7 @@ route(r, {method: 'post', path: '/products', access: 'STAFF:catalogue.write', ta
     await transaction(async (tx) => {
       const cat = await tx.category.findUnique({where: {id: b.categoryId}});
       if (!cat) throw new AppError('VALIDATION_FAILED', 422, 'Unknown category.');
-      await tx.product.create({data: {id, categoryId: b.categoryId, slug: b.slug, title: b.title, productType: b.productType, shortDescription: b.shortDescription, body: b.body, seoTitle: b.seoTitle ?? null, seoDescription: b.seoDescription ?? null, taxGroup: b.taxGroup ?? null, shippingProfile: b.shippingProfile ?? null, returnEligible: b.returnEligible ?? null, isDemo: b.isDemo}});
+      await tx.product.create({data: {id, categoryId: b.categoryId, slug: b.slug, title: b.title, productType: b.productType, shortDescription: b.shortDescription, body: b.body, seoTitle: b.seoTitle ?? null, seoDescription: b.seoDescription ?? null, taxGroup: b.taxGroup ?? null, shippingProfile: b.shippingProfile ?? null, returnEligible: b.returnEligible ?? null, isDemo: b.isDemo, featured: b.featured}});
       await writeAttributes(tx, id, b.categoryId, b.attributes);
       await audit(tx, auditCtx(req, res), 'product.create', 'product', id, {title: b.title, slug: b.slug, isDemo: b.isDemo});
     });
@@ -233,9 +237,14 @@ route(r, {method: 'delete', path: '/media/:id', access: 'STAFF:catalogue.write',
 // ───────────── Taxonomy & collections
 route(r, {method: 'get', path: '/categories', access: 'STAFF:catalogue.read', tag: 'Admin catalogue', summary: 'Taxonomy and filter definitions'}, staff('catalogue.read'), async (_req, res) => {
   noStore(res);
-  send(res, await prisma.category.findMany({orderBy: [{storefrontId: 'asc'}, {sortOrder: 'asc'}], include: {attributes: {include: {options: {orderBy: {sortOrder: 'asc'}}}}, _count: {select: {products: true}}}}));
+  const options = {options: {orderBy: {sortOrder: 'asc' as const}}};
+  const [categories, shared] = await Promise.all([
+    prisma.category.findMany({orderBy: [{storefrontId: 'asc'}, {sortOrder: 'asc'}], include: {attributes: {include: options}, _count: {select: {products: true}}}}),
+    prisma.attributeDefinition.findMany({where: {categoryId: null}, include: options}),
+  ]);
+  send(res, categories.map((c) => ({...c, attributes: c.parentId ? c.attributes : [...c.attributes, ...shared]})));
 });
-const CategoryIn = z.object({slug: C.Slug, title: z.string().trim().min(2).max(160), kind: z.enum(['RUDRAKSHA', 'GEMSTONE', 'CRYSTAL', 'YANTRA', 'WATCH', 'COURSE', 'CONSULTATION', 'OTHER']), parentId: C.Id.nullable().optional(), storefrontId: z.string().max(40).default('crystal'), intro: z.string().max(4000).optional(), sortOrder: z.number().int().default(0), status: z.enum(['ACTIVE', 'HIDDEN']).default('ACTIVE')});
+const CategoryIn = z.object({slug: C.Slug, title: z.string().trim().min(2).max(160), kind: z.enum(['RUDRAKSHA', 'GEMSTONE', 'CRYSTAL', 'YANTRA', 'MALA', 'HOME', 'WATCH', 'COURSE', 'CONSULTATION', 'OTHER']), parentId: C.Id.nullable().optional(), storefrontId: z.string().max(40).default('crystal'), intro: z.string().max(4000).optional(), sortOrder: z.number().int().default(0), status: z.enum(['ACTIVE', 'HIDDEN']).default('ACTIVE')});
 route(r, {method: 'post', path: '/categories', access: 'STAFF:catalogue.write', tag: 'Admin catalogue', summary: 'Create a category', body: CategoryIn}, staff('catalogue.write'), async (req, res) => {
   const b = parse(CategoryIn, req.body);
   const id = ulid();
@@ -250,7 +259,7 @@ route(r, {method: 'patch', path: '/categories/:id', access: 'STAFF:catalogue.wri
   await audit(prisma, auditCtx(req, res), 'category.update', 'category', param(req, 'id'), b);
   send(res, {id: param(req, 'id')});
 });
-const AttrIn = z.object({code: z.string().regex(/^[a-z][a-z0-9_]{1,59}$/), label: z.string().max(120), type: z.enum(['INT', 'DECIMAL', 'TEXT', 'ENUM', 'BOOL']), unit: z.string().max(20).nullable().optional(), filterable: z.boolean().default(false), searchable: z.boolean().default(false), required: z.boolean().default(false), categoryId: C.Id.nullable(), options: z.array(z.string().max(120)).max(100).default([])});
+const AttrIn = z.object({code: z.string().regex(/^[a-z][a-z0-9_]{1,59}$/), label: z.string().max(120), type: z.enum(C.ATTRIBUTE_TYPES), unit: z.string().max(20).nullable().optional(), filterable: z.boolean().default(false), searchable: z.boolean().default(false), required: z.boolean().default(false), categoryId: C.Id.nullable(), options: z.array(z.string().max(120)).max(100).default([])});
 route(r, {method: 'post', path: '/attributes', access: 'STAFF:catalogue.write', tag: 'Admin catalogue', summary: 'Define a filterable attribute', body: AttrIn}, staff('catalogue.write'), async (req, res) => {
   const b = parse(AttrIn, req.body);
   const id = ulid();

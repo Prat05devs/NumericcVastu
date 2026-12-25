@@ -40,12 +40,13 @@ export class RazorpayProvider implements PaymentProvider {
     if (!res.ok) throw new AppError('CONFLICT', 409, `Payment provider rejected the request: ${json.error?.description ?? res.status}`);
     return json;
   }
-  async createOrder(input: {charge: Charge; receipt: string; orderId: string}) {
-    const o = await this.call<{id: string}>('POST', '/orders', {amount: Number(input.charge.amountMinor), currency: input.charge.currency, receipt: input.receipt, notes: {order_id: input.orderId}});
+  async createOrder(input: {charge: Charge; receipt: string; orderId: string; publicCode: string}) {
+    const o = await this.call<{id: string}>('POST', '/orders', {amount: Number(input.charge.amountMinor), currency: input.charge.currency, receipt: input.receipt, notes: {order_id: input.orderId, order: input.publicCode}});
     return {providerOrderId: o.id};
   }
-  checkoutParams(input: {providerOrderId: string; charge: Charge; email: string; publicCode: string}) {
-    return {provider: 'razorpay', keyId: this.keyId, orderId: input.providerOrderId, amount: input.charge.amountMinor.toString(), currency: input.charge.currency, description: `Order ${input.publicCode}`, prefill: {email: input.email}};
+  /** The customer's email and phone are passed on, so Razorpay skips asking for them and sends its own payment confirmation. */
+  checkoutParams(input: {providerOrderId: string; charge: Charge; customer: {name: string; email: string; phone: string}; publicCode: string; payBefore: Date}) {
+    return {provider: 'razorpay', keyId: this.keyId, orderId: input.providerOrderId, amount: input.charge.amountMinor.toString(), currency: input.charge.currency, description: `Order ${input.publicCode}`, prefill: {name: input.customer.name, email: input.customer.email, contact: `+91${input.customer.phone}`}, payBefore: input.payBefore.toISOString()};
   }
   async fetchPayments(providerOrderId: string) {
     const list = await this.call<{items: {id: string; status: string; amount: number; currency: string; error_description?: string}[]}>('GET', `/orders/${encodeURIComponent(providerOrderId)}/payments`);

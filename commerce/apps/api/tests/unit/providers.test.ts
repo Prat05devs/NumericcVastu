@@ -1,6 +1,8 @@
 import {createHmac} from 'node:crypto';
 import {describe, expect, it} from 'vitest';
 import {PROVIDERS, usdCharge} from '../../src/providers/payments/index.js';
+import {RazorpayProvider} from '../../src/providers/payments/razorpay.js';
+import {inrCharge} from '../../src/providers/payments/types.js';
 import {SHIPPING_PROVIDERS} from '../../src/providers/shipping/index.js';
 
 describe('PayPal adapter', () => {
@@ -24,6 +26,11 @@ describe('PayPal adapter', () => {
 });
 
 describe('Razorpay adapter', () => {
+  it('opens with the customer’s details filled in, and closes when the order can no longer be paid', () => {
+    const params = new RazorpayProvider('test', 'rzp_test_key', 'the-key-secret').checkoutParams({providerOrderId: 'order_9', charge: inrCharge(109_900n), customer: {name: 'Asha Verma', email: 'asha@example.test', phone: '9876543210'}, publicCode: 'NVC-TEST1234', payBefore: new Date('2026-12-26T10:00:00Z')});
+    expect(params).toMatchObject({orderId: 'order_9', amount: '109900', currency: 'INR', description: 'Order NVC-TEST1234', prefill: {name: 'Asha Verma', email: 'asha@example.test', contact: '+919876543210'}, payBefore: '2026-12-26T10:00:00.000Z'});
+    expect(JSON.stringify(params)).not.toContain('the-key-secret');
+  });
   it('turns payment.authorized into a server-side capture request', () => {
     const e = PROVIDERS.razorpay.parseWebhook(Buffer.from(JSON.stringify({event: 'payment.authorized', payload: {payment: {entity: {id: 'pay_9', order_id: 'order_9', amount: 500, currency: 'INR'}}}})), {'x-razorpay-event-id': 'evt_9'});
     expect(e).toEqual({kind: 'needs_capture', eventId: 'evt_9', type: 'payment.authorized', providerOrderId: 'order_9', providerPaymentId: 'pay_9'});

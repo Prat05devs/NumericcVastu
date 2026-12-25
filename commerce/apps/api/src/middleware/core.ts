@@ -1,3 +1,4 @@
+import {isIP} from 'node:net';
 import type {NextFunction, Request, Response} from 'express';
 import {parse as parseCookie} from 'cookie';
 import {env} from '../config/env.js';
@@ -84,5 +85,26 @@ export function rateLimit(bucket: string, limit: number, windowMs: number, keyOf
     }
     next();
   };
+}
+/** Calls from the shop's own server prove themselves with the secret the two apps already share. */
+function fromShop(req: Request) {
+  const secret = env().WEB_REVALIDATE_SECRET;
+  const key = req.get('X-Web-Key');
+  return Boolean(secret && key && safeEqual(key, secret));
+}
+/**
+ * Browsers reach the API through the shop, so without this every shopper would have the shop server's address and share
+ * one limit. The shop (commerce/server.js) says who the visitor is; nobody else is believed.
+ */
+export function visitorAddress(req: Request, _res: Response, next: NextFunction) {
+  const address = req.get('X-Visitor-Address');
+  if (address && isIP(address) && fromShop(req)) Object.defineProperty(req, 'ip', {value: address});
+  next();
+}
+/** The shop reads the catalogue for its pages on behalf of everyone, with an allowance of its own; visitors are limited one by one. */
+export function browsingLimit(bucket: string) {
+  const visitor = rateLimit(bucket, 300, 60_000);
+  const shop = rateLimit(`${bucket}-shop`, 6000, 60_000);
+  return (req: Request, res: Response, next: NextFunction) => (fromShop(req) && !req.get('X-Visitor-Address') ? shop : visitor)(req, res, next);
 }
 export const resetRateLimits = () => windows.clear();

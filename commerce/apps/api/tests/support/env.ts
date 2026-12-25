@@ -9,6 +9,7 @@ Object.assign(process.env, {
   SESSION_SECRET: process.env['TEST_SESSION_SECRET'] ?? 'test-session-secret-0123456789abcdefghijklmnop',
   ENCRYPTION_KEY: process.env['TEST_ENCRYPTION_KEY'] ?? randomBytes(32).toString('base64'),
   CRON_JOB_SECRET: 'test-cron-secret-0123456789abcdefghijklmnopqrstuv',
+  WEB_REVALIDATE_SECRET: 'test-revalidate-secret-0123456789',
   SITE_BOOKINGS_SECRET: 'test-site-bookings-secret-0123456789abcdefghij',
   TEAM_EMAIL: 'team@example.test',
   CORS_ORIGINS: 'http://localhost:3000',
@@ -19,4 +20,5 @@ Object.assign(process.env, {
   STORAGE_LOCAL_DIR: process.env['TEST_STORAGE_DIR'] ?? '.storage-test',
   ALLOW_LIVE_PAYMENTS: 'false',
   SHIPPING_WEBHOOK_SECRET: 'test-shipping-webhook-secret',
+  PIN_LOOKUP_URL: 'http://127.0.0.1:9/pin', // nothing answers there: tests never leave this machine
 });

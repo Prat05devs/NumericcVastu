@@ -1,5 +1,6 @@
 import {price, type DiscountRule, type Family, type Offer, type PricedLine, type PriceResult} from '@sc/contracts';
 import {prisma, type Tx} from '../lib/db.js';
+import {FIRST_PHOTO, firstPhotoUrl} from '../lib/media.js';
 import {getSetting, shippingMethods} from '../lib/settings.js';
 import {attributionForCoupon, emailHash, resolveToken, type Attribution} from './affiliates.js';
 
@@ -58,19 +59,19 @@ export async function checkCoupon(code: string, ctx: {storefrontId: string; cust
   return {ok: true, discount};
 }
 
-export type CartLine = {variantId: string; productId: string; qty: number; sku: string; title: string; productTitle: string; family: Family; pricePaise: bigint; taxGroup: string | null; options: unknown; available: number; sellable: boolean; uniqueSpecimen: boolean; productType: string};
+export type CartLine = {variantId: string; productId: string; qty: number; sku: string; title: string; productTitle: string; image: string | null; family: Family; pricePaise: bigint; taxGroup: string | null; options: unknown; available: number; sellable: boolean; uniqueSpecimen: boolean; productType: string};
 
 export async function loadCartLines(cartId: string, db: Db = prisma): Promise<CartLine[]> {
   const items = await db.cartItem.findMany({
     where: {cartId}, orderBy: {variantId: 'asc'},
-    include: {variant: {include: {inventory: true, product: {include: {category: {select: {kind: true}}}}}}},
+    include: {variant: {include: {inventory: true, product: {include: {category: {select: {kind: true}}, media: FIRST_PHOTO}}}}},
   });
   return items.map((i) => {
     const v = i.variant;
     const p = v.product;
     const available = v.inventory ? v.inventory.onHandQty - v.inventory.reservedQty : 0;
     return {
-      variantId: v.id, productId: p.id, qty: i.qty, sku: v.sku, title: v.title, productTitle: p.title, family: p.category.kind as Family,
+      variantId: v.id, productId: p.id, qty: i.qty, sku: v.sku, title: v.title, productTitle: p.title, image: firstPhotoUrl(p.media), family: p.category.kind as Family,
       pricePaise: v.pricePaise, taxGroup: p.taxGroup, options: v.optionJson, available, uniqueSpecimen: v.uniqueSpecimen, productType: p.productType,
       sellable: p.status === 'PUBLISHED' && v.status === 'ACTIVE' && p.productType === 'PRODUCT',
     };

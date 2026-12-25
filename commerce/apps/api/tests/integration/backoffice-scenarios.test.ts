@@ -504,8 +504,8 @@ describe('back-office demo scenarios', () => {
     const status = await pub.get(`/custom-requests/${referenceCode}`, {'X-Request-Token': accessToken});
     expect(status.body.data.quotes.map((q: {version: number; status: string}) => `${q.version}:${q.status}`)).toEqual(['2:SENT']);
     expect((await (await new Client().init()).get(`/custom-requests/${referenceCode}`)).status).toBe(404);
-    expect((await pub.post(`/custom-requests/${referenceCode}/accept-quote`, {version: 1, acceptTerms: true}, {'X-Request-Token': accessToken, 'Idempotency-Key': key()})).status).toBe(409);
-    const accepted = await pub.post(`/custom-requests/${referenceCode}/accept-quote`, {version: 2, acceptTerms: true}, {'X-Request-Token': accessToken, 'Idempotency-Key': key()});
+    expect((await pub.post(`/custom-requests/${referenceCode}/accept-quote`, {version: 1, acceptTerms: true, shippingAddress: address}, {'X-Request-Token': accessToken, 'Idempotency-Key': key()})).status).toBe(409);
+    const accepted = await pub.post(`/custom-requests/${referenceCode}/accept-quote`, {version: 2, acceptTerms: true, shippingAddress: address}, {'X-Request-Token': accessToken, 'Idempotency-Key': key()});
     expect(accepted.body.data.totalPaise).toBe('1699500');
     await payMock(pub, accepted.body.data.orderId, accepted.body.data.orderAccessToken);
     expect((await prisma.customRequest.findUniqueOrThrow({where: {id: row.id}})).status).toBe('IN_PROGRESS');

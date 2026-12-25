@@ -10,6 +10,9 @@ Everything below is also shown, with your exact webhook URLs, in **Back office �
 2. Webhooks → add `https://api.<domain>/api/v1/webhooks/payments/razorpay`, a long random secret (save the same secret in the back office), events: `payment.authorized`, `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`.
 3. Payment capture: automatic recommended (the API also captures authorised payments itself).
 4. After KYC, repeat in Live mode with live keys and a separate live webhook secret.
+5. Settings → Notifications: switch customer emails on. The buyer then gets Razorpay's payment confirmation as well as our receipt (their name, email and phone are passed to Razorpay with the order).
+
+The crystal shop and numericcvaastu.com can share one Razorpay account. Each has its own webhook, and each ignores the other's orders.
 
 How it works: checkout reserves stock and creates our order → the API creates a Razorpay order → Razorpay Checkout opens → the webhook (HMAC-verified over raw bytes) confirms payment → stock is consumed once. If the customer closes the browser, the reconcile job asks Razorpay directly. Refunds go through the Razorpay refund API with our refund id as the receipt (no double refunds).
 

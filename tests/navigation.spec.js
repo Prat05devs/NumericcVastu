@@ -31,6 +31,7 @@ test('desktop menus expose catalogue links and close after navigation',async({pa
 test('keyboard disclosure controls, Escape and outside click',async({page})=>{
  await page.setViewportSize({width:1440,height:1000});await page.goto('/');
  const trigger=page.locator('#nv-trigger-consultations');
+ await expect(trigger).toBeEnabled(); // the menu is disabled until the page's script has loaded
  await trigger.focus();await page.keyboard.press('ArrowDown');
  await expect(page.locator('#nv-panel-consultations a').first()).toBeFocused();
  await page.keyboard.press('Escape');await expect(trigger).toBeFocused();

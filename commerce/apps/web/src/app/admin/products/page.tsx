@@ -13,7 +13,7 @@ export default function Products() {
   const {data, error, loading} = useResource<P[]>(`/admin/products?${new URLSearchParams({...(q && {q}), ...(status && {status})})}`);
   return (
     <div className="stack">
-      <div className="row spread"><h1>Products</h1>{can('catalogue.write') && <Link className="btn" href="/admin/products/new">New product</Link>}</div>
+      <div className="row spread"><h1>Products</h1>{can('catalogue.write') && <div className="row"><Link className="btn ghost" href="/admin/products/import">Import</Link><Link className="btn" href="/admin/products/new">New product</Link></div>}</div>
       <div className="row"><input aria-label="Search" placeholder="Title, slug or SKU" value={q} onChange={(e) => setQ(e.target.value)} style={{maxWidth: 280}} /><select aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)} style={{maxWidth: 180}}><option value="">All</option><option>DRAFT</option><option>PUBLISHED</option><option>ARCHIVED</option></select></div>
       <Loading error={error} loading={loading} />
       <Table rows={data} cols={[['Product', (p) => <><Link href={`/admin/products/${p.id}`}>{p.title}</Link>{p.isDemo && <> <span className="badge demo">DEMO</span></>}</>], ['Category', (p) => p.category.title], ['Status', (p) => <span className="badge">{label(p.status)}</span>],

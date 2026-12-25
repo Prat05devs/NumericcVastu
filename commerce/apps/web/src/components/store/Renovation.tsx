@@ -1,4 +1,5 @@
-import {Art, SHOP, WhatsAppIcon} from './ui';
+import {Scene} from './photos';
+import {SHOP, WhatsAppIcon} from './ui';
 import {JoinForm} from './JoinForm';
 
 /**
@@ -8,10 +9,9 @@ import {JoinForm} from './JoinForm';
 export function Renovation() {
   return (
     <main className="reno" id="content">
-      <div className="reno__art" aria-hidden="true"><Art name="cluster" /><Art name="bracelet-rose" /><Art name="rudraksha" /></div>
+      <div className="reno__art" aria-hidden="true"><Scene name="bracelets" eager /></div>
       <div className="reno__card">
-        <span className="eyebrow">NumericcVaastu Crystal</span>
-        <h1 className="disp">We’re renovating<br /><em>our crystal shop.</em></h1>
+        <h1 className="disp">We’re renovating our crystal shop</h1>
         <p>We’re hand-picking new rudraksha, gemstones, crystals and yantras, and photographing each piece properly. The shop reopens soon.</p>
         <p className="reno__sub">Want to know the moment it opens? Leave your email.</p>
         <div className="join"><JoinForm source="home" /></div>

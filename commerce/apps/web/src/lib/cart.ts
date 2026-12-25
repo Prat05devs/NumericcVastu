@@ -9,7 +9,7 @@ const KEY = 'sc_cart_id';
 const COUNT = 'sc_cart_count';
 const EVENT = 'sc-cart-change';
 
-export type CartView = {id: string; items: {variantId: string; productId: string; sku: string; title: string; productTitle: string; qty: number; unitPricePaise: string; sellable: boolean; inStock: boolean; uniqueSpecimen: boolean}[]; breakdown: {subtotalPaise: string; discountPaise: string; totalPaise: string; notices: string[]; warnings: string[]}};
+export type CartView = {id: string; items: {variantId: string; productId: string; sku: string; title: string; productTitle: string; image: string | null; qty: number; unitPricePaise: string; sellable: boolean; inStock: boolean; uniqueSpecimen: boolean}[]; breakdown: {subtotalPaise: string; discountPaise: string; totalPaise: string; notices: string[]; warnings: string[]}};
 
 export const cartId = () => localStorage.getItem(KEY);
 export const cartCount = () => Number(localStorage.getItem(COUNT) ?? 0);

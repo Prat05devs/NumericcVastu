@@ -53,7 +53,13 @@ A second Node.js app from the same repository:
 | Entry file | `server.js` |
 
 Environment variables: `BUILD_TARGET=web`, `API_INTERNAL_URL` (the API address; fixed into the `/api/v1` proxy **at build time**, so
-redeploy after changing it), `NEXT_PUBLIC_SITE_URL` (this app's address), `WEB_REVALIDATE_SECRET` (same as the API).
+redeploy after changing it), `NEXT_PUBLIC_SITE_URL` (this app's address), `WEB_REVALIDATE_SECRET` (same as the API), and
+`STORE_OPEN=true` once the crystal shop may be seen (read at build and at run time; until then visitors get the "opening soon" page).
+
+`WEB_REVALIDATE_SECRET` must be the same in both apps for a second reason: with it the shop tells the API which visitor a
+request is from. Without it the API sees one address for everybody, and all shoppers share one request limit. To check,
+open `https://<api address>/api/v1/certificates/verify/none` and the same path on the shop from one computer, in turns:
+the `ratelimit-remaining` header must keep counting down across both.
 
 When the admin address changes, update the API's `APP_BASE_URL` and `CORS_ORIGINS` and redeploy the API too.
 The back office is at `/admin`.
@@ -64,10 +70,10 @@ hPanel → **Advanced → Cron Jobs**, custom command:
 Jobs are finite and leased; overlapping runs are safe. Without cron, unpaid orders and stock holds are not released.
 
 ## 5. Media
-With `STORAGE_DRIVER=local`, `STORAGE_LOCAL_DIR` must be a folder **outside** the app, for example
-`/home/<account>/numericcvaastu-media` (no name in the path may start with a dot). The default, `.storage`, sits inside the
-build folder, which **each redeploy replaces**: every uploaded blog and product photo is lost. Create the folder in hPanel →
-File Manager before the first upload; it then holds `journal/` and `products/`. Back it up like the database.
+With `STORAGE_DRIVER=local`, photos are kept in `/home/<account>/numericcvaastu-media`, **outside** the app, because each
+redeploy replaces the app's own folder with everything in it. Leave `STORAGE_LOCAL_DIR` unset, or give another full path
+outside the app (no name in it may start with a dot). The folder is made with the first upload and holds `journal/` and
+`products/`. Back it up like the database; to restore, extract the copy there in hPanel → File Manager.
 
 For many product photos use S3-compatible storage (Cloudflare R2 / Backblaze B2) with a CDN domain instead:
 `STORAGE_DRIVER=s3`, the `OBJECT_STORAGE_*` variables and `PUBLIC_MEDIA_BASE_URL`, and allow `PUT` from the web origin

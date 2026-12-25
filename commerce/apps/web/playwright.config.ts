@@ -10,7 +10,8 @@ const apiEnv = {
   APP_BASE_URL: 'http://localhost:3000', API_BASE_URL: 'http://localhost:4000', CORS_ORIGINS: 'http://localhost:3000',
   SESSION_SECRET: 'e2e-session-secret-0123456789abcdefghijklmnopqrstuvwxyz', ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
   CRON_JOB_SECRET: 'e2e-cron-secret-0123456789abcdefghijklmnopqrstuvwxyz', STORAGE_DRIVER: 'local', STORAGE_LOCAL_DIR: '.storage-e2e',
-  SHIPPING_WEBHOOK_SECRET: 'e2e-shipping-webhook-secret', WEB_REVALIDATE_SECRET: 'e2e-revalidate-secret',
+  SHIPPING_WEBHOOK_SECRET: 'e2e-shipping-webhook-secret', PIN_LOOKUP_URL: '',
+  LOAD_TEST_DISABLE_RATE_LIMITS: 'true', // every test shopper has this machine's address; the limits have their own API tests WEB_REVALIDATE_SECRET: 'e2e-revalidate-secret',
 };
 
 export default defineConfig({
@@ -29,7 +30,7 @@ export default defineConfig({
   ],
   webServer: [
     {command: 'npx tsx src/server.ts', cwd: '../api', port: 4000, reuseExistingServer: false, env: apiEnv, timeout: 60_000},
-    {command: 'rm -rf .next/cache/fetch-cache && npx next start -p 3000', port: 3000, reuseExistingServer: false, env: {API_INTERNAL_URL: 'http://localhost:4000', WEB_REVALIDATE_SECRET: 'e2e-revalidate-secret', NEXT_PUBLIC_SITE_URL: 'http://localhost:3000'}, timeout: 60_000},
+    {command: 'rm -rf .next/cache/fetch-cache && npx next start -p 3000', port: 3000, reuseExistingServer: false, env: {STORE_OPEN: 'true', API_INTERNAL_URL: 'http://localhost:4000', WEB_REVALIDATE_SECRET: 'e2e-revalidate-secret', NEXT_PUBLIC_SITE_URL: 'http://localhost:3000'}, timeout: 60_000},
   ],
 });
 export {apiEnv, E2E_DB};

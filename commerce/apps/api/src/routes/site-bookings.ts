@@ -12,8 +12,7 @@ import {maskEmail} from '../lib/redact.js';
 import {auditCtx, requireStaff} from '../middleware/auth.js';
 import {enqueue} from '../lib/outbox.js';
 import {transaction} from '../lib/tx.js';
-import {runOutbox} from '../services/jobs.js';
-import {logger} from '../lib/logger.js';
+import {runOutboxSoon} from '../services/jobs.js';
 import {getSetting} from '../lib/settings.js';
 
 /**
@@ -96,7 +95,7 @@ route(r, {method: 'post', path: '/internal/bookings', access: 'INTERNAL', tag: '
     return {booking, created: !existing, firstPaid};
   });
   // Send straight away; the cron job retries anything that fails.
-  if (result.firstPaid) setImmediate(() => { runOutbox().catch((err) => logger.error({err}, 'booking mail run failed')); });
+  if (result.firstPaid) runOutboxSoon();
   send(res, {id: result.booking.id, paymentStatus: result.booking.paymentStatus, created: result.created});
 });
 

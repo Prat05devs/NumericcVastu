@@ -1660,7 +1660,7 @@
         "tags": [
           "Catalogue"
         ],
-        "summary": "Category tree with filter definitions",
+        "summary": "Categories with the filters their published products can answer",
         "x-access": "PUBLIC",
         "security": [],
         "parameters": [],
@@ -3547,6 +3547,99 @@
           },
           {
             "name": "variantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/delivery/pin/{pin}": {
+      "get": {
+        "tags": [
+          "Checkout"
+        ],
+        "summary": "City, state and areas of a PIN code, to fill in the address",
+        "x-access": "PUBLIC",
+        "security": [],
+        "parameters": [
+          {
+            "name": "pin",
             "in": "path",
             "required": true,
             "schema": {
@@ -5704,7 +5797,7 @@
         "tags": [
           "Custom requests"
         ],
-        "summary": "Accept a specific unexpired quote version → order awaiting payment",
+        "summary": "Accept a specific unexpired quote version, with the delivery address → order awaiting payment",
         "x-access": "REQUEST_OWNER",
         "security": [
           {
@@ -5750,11 +5843,70 @@
                   "acceptTerms": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "shippingAddress": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "fullName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 120
+                      },
+                      "phone": {
+                        "type": "string",
+                        "pattern": "^[6-9]\\d{9}$"
+                      },
+                      "line1": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "line2": {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      "locality": {
+                        "type": "string",
+                        "maxLength": 120
+                      },
+                      "city": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "state": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80
+                      },
+                      "postalCode": {
+                        "type": "string",
+                        "pattern": "^[1-9]\\d{5}$"
+                      },
+                      "country": {
+                        "default": "IN",
+                        "type": "string",
+                        "const": "IN"
+                      }
+                    },
+                    "required": [
+                      "fullName",
+                      "phone",
+                      "line1",
+                      "city",
+                      "state",
+                      "postalCode"
+                    ]
                   }
                 },
                 "required": [
                   "version",
-                  "acceptTerms"
+                  "acceptTerms",
+                  "shippingAddress"
                 ]
               }
             }
@@ -6674,6 +6826,7 @@
                     "type": "string",
                     "enum": [
                       "PRODUCT",
+                      "ENQUIRY",
                       "CUSTOM_REQUEST"
                     ]
                   },
@@ -6735,6 +6888,10 @@
                     }
                   },
                   "isDemo": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "featured": {
                     "default": false,
                     "type": "boolean"
                   }
@@ -7016,6 +7173,9 @@
                         "boolean"
                       ]
                     }
+                  },
+                  "featured": {
+                    "type": "boolean"
                   },
                   "version": {
                     "type": "integer",
@@ -8214,6 +8374,8 @@
                       "GEMSTONE",
                       "CRYSTAL",
                       "YANTRA",
+                      "MALA",
+                      "HOME",
                       "WATCH",
                       "COURSE",
                       "CONSULTATION",
@@ -8387,6 +8549,8 @@
                       "GEMSTONE",
                       "CRYSTAL",
                       "YANTRA",
+                      "MALA",
+                      "HOME",
                       "WATCH",
                       "COURSE",
                       "CONSULTATION",
@@ -8540,6 +8704,7 @@
                       "DECIMAL",
                       "TEXT",
                       "ENUM",
+                      "LIST",
                       "BOOL"
                     ]
                   },
@@ -10111,6 +10276,454 @@
                 },
                 "required": [
                   "courier"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/dispatch": {
+      "get": {
+        "tags": [
+          "Admin orders"
+        ],
+        "summary": "Couriers to choose from, orders waiting for a tracking ID, and whether email is switched on",
+        "x-access": "STAFF:orders.fulfill",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin orders"
+        ],
+        "summary": "Mark orders shipped and email each buyer the tracking ID",
+        "x-access": "STAFF:orders.fulfill",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "parcels": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "orderId": {
+                          "type": "string",
+                          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+                        },
+                        "courier": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        },
+                        "trackingNo": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        }
+                      },
+                      "required": [
+                        "orderId",
+                        "courier",
+                        "trackingNo"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "parcels"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/dispatch/orders.csv": {
+      "get": {
+        "tags": [
+          "Admin orders"
+        ],
+        "summary": "Orders to send, as a sheet for the supplier to fill in and return",
+        "x-access": "STAFF:orders.fulfill",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success: {\"data\": …, \"meta\": {\"requestId\": …}}. Money is decimal paise strings."
+          },
+          "4XX": {
+            "description": "Stable error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "object",
+                      "properties": {
+                        "code": {
+                          "type": "string",
+                          "enum": [
+                            "VALIDATION_FAILED",
+                            "UNAUTHENTICATED",
+                            "FORBIDDEN",
+                            "NOT_FOUND",
+                            "CONFLICT",
+                            "INSUFFICIENT_STOCK",
+                            "PRICE_CHANGED",
+                            "IDEMPOTENCY_KEY_REUSED",
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "ILLEGAL_TRANSITION",
+                            "RATE_LIMITED",
+                            "MFA_REQUIRED",
+                            "INVALID_OTP",
+                            "PAYMENT_PROVIDER_UNAVAILABLE",
+                            "PAYMENT_NOT_CONFIGURED",
+                            "LIVE_PAYMENTS_LOCKED",
+                            "PUBLISH_BLOCKED",
+                            "COUPON_INVALID",
+                            "STALE_VERSION",
+                            "INTERNAL",
+                            "SERVICE_UNAVAILABLE",
+                            "CSRF"
+                          ]
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "details": {}
+                      },
+                      "required": [
+                        "code",
+                        "message"
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "requestId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/dispatch/check": {
+      "post": {
+        "tags": [
+          "Admin orders"
+        ],
+        "summary": "Match a tracking sheet to paid orders (changes nothing)",
+        "x-access": "STAFF:orders.fulfill",
+        "security": [
+          {
+            "staffSession": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        "phone": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "trackingNo": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "courier": {
+                          "type": "string",
+                          "maxLength": 80
+                        },
+                        "orderCode": {
+                          "type": "string",
+                          "maxLength": 40
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "phone",
+                        "trackingNo",
+                        "courier",
+                        "orderCode"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "rows"
                 ]
               }
             }

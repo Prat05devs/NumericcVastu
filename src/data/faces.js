@@ -11,8 +11,6 @@ export const faceBoxes = {
   '/images/adarshh/adarshh-pandey-certificate-event-04.webp': [0.139, 0.28, 0.728, 0.432],
   '/images/adarshh/adarshh-pandey-certificate-event-05.webp': [0.266, 0.418, 0.612, 0.555],
   '/images/adarshh/adarshh-pandey-certificate-event-06.webp': [0.216, 0.289, 0.751, 0.469],
-  '/images/adarshh/adarshh-pandey-studio-portrait.webp': [0.356, 0.051, 0.632, 0.455],
-  '/images/adarshh/adarshh-pandey-with-book.webp': [0.233, 0.004, 0.47, 0.351],
   '/images/gallery/award-book-of-the-year.webp': [0.251, 0.111, 0.989, 0.728],
   '/images/gallery/award-efi-conclave.webp': [0.493, 0.353, 0.639, 0.465],
   '/images/gallery/award-felicitation-stage.webp': [0.163, 0.046, 0.863, 0.406],

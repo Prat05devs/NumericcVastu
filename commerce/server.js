@@ -37,6 +37,7 @@ async function startWeb() {
   await app.prepare();
   const handle = app.getRequestHandler();
   const server = http.createServer((req, res) => {
+    nameVisitor(req);
     handle(req, res).catch((error) => {
       console.error('request failed', req.url, error);
       if (!res.headersSent) { res.statusCode = 500; res.end('Internal Server Error'); }
@@ -46,6 +47,19 @@ async function startWeb() {
   server.on('error', (error) => { console.error(error); process.exit(1); });
   for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => stop(server, signal));
   server.listen(port, '0.0.0.0', () => console.log(`web listening on ${port}`));
+}
+
+/**
+ * Browser calls to /api/v1 are passed on to the API, which limits requests per visitor. It believes the address given
+ * here because of the shared secret. The last address in X-Forwarded-For is the one Hostinger itself saw.
+ */
+function nameVisitor(req) {
+  delete req.headers['x-web-key'];
+  delete req.headers['x-visitor-address'];
+  const secret = process.env.WEB_REVALIDATE_SECRET;
+  if (!secret || !req.url.startsWith('/api/v1/')) return;
+  req.headers['x-web-key'] = secret;
+  req.headers['x-visitor-address'] = String(req.headers['x-forwarded-for'] ?? '').split(',').pop().trim() || req.socket.remoteAddress;
 }
 
 /** Finishes the requests in progress, then exits; after 10 seconds it exits anyway. */
