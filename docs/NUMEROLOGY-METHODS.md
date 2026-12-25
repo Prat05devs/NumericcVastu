@@ -75,11 +75,13 @@ Back office → Tools makes five reports. Only the complete report is sold on th
 | Report | Calculations used (all from the rules above) |
 |---|---|
 | How your 2027 will be | Universal year 2, personal year, Maha Dasha periods running in 2027 (split at the birthday), and Mulank, Bhagyank, name, phone and personal year compared with 2. The Mulank outlooks are Adarshh's own, from the 2027 article (`src/data/yearOutlooks.js`). |
-| Name numerology | Chaldean first-name and full-name totals against Mulank, Bhagyank and the combined rule; other spellings compared the same way; the total after adding one letter. |
+| Name numerology | Adarshh's order (feedback of 25 December 2026): first name, then full name, then soul energy number, each against Mulank, Bhagyank and the combined rule, with what each result means. Soul energy number = Chaldean values of the vowels A, E, I, O, U in the full name (Y not counted; to be confirmed, OWNER-QUESTIONS C10). Other spellings compared the same way; the total after adding one letter. |
 | Mobile number numerology | Adarshh's master sheet (see below): the total for Mulank and Bhagyank together, every pair of neighbouring digits, repeated digits, the avoid list and the preferred totals. |
 | Marriage compatibility | Mulank, Bhagyank, both cross pairs and name numbers on the friend/enemy chart; shared and filled missing numbers; personal years for five years. |
 
 Every problem is followed by its remedy: a habit, prayer or service, and items to wear or place. An item whose number is difficult for the person is marked for a check before buying. Remedy items are ordered through WhatsApp.
+
+Consultations appear once, at the end of each report: first what the report has already given the reader, then the one session that fits it. The complete report keeps its chapter 19 list of sessions and no longer has offer boxes inside the chapters. Remedy items are a plain line in the remedy kit, not an offer box.
 
 Left out because the client's material gives no rule: month-by-month predictions, compound-number meanings, a percentage match score, and an exact "best" spelling. The questions are in `docs/OWNER-QUESTIONS.md`, section C.
 

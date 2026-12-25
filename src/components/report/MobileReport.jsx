@@ -1,7 +1,7 @@
 import {MISSING, NUMBERS} from '../../lib/numerology';
 import {PHONE_READINGS} from '../../data/reportReadings';
 import {AVOIDED_PAIR, KING_LABELS, MOBILE_VERDICTS, PAIR_LABELS, PHONE_AFFIRMATIONS, PREFERRED_TOTALS, TOTAL_ISSUES} from '../../data/mobileMethod';
-import {Calc, Closing, CoreRemedy, Facts, list, Next, RemedyCase, RemedyKit} from './parts';
+import {Calc, Closing, CoreRemedy, Facts, list, RemedyCase, RemedyKit} from './parts';
 
 const planetOf = n => `${n} · ${NUMBERS[n].planet}`;
 const CHOICE = ['First choice', 'Second choice', 'Third choice', 'Fourth choice'];
@@ -50,8 +50,8 @@ export const MOBILE_CHAPTERS = [
     <CoreRemedy set={r.core}/>
     {r.missing.map(m => <RemedyCase key={m.number} title={`Missing number ${m.number} · ${m.set.planet}`} problem={MISSING[m.number]} set={m.set}/>)}
   </>],
-  ['Your remedy kit', (r, {currency}) => <RemedyKit kit={r.kit} colours={r.colours} person={r.names.name} currency={currency}/>],
-  ['Choosing a better number', (r, {currency}) => <>
+  ['Your remedy kit', r => <RemedyKit kit={r.kit} colours={r.colours} person={r.names.name}/>],
+  ['Choosing a better number', r => <>
     <h3>Step 1: choose the total</h3>
     <p>Add the digits of any number you are offered. These totals are lucky for both your Mulank and your Bhagyank, and preferred for a mobile number.</p>
     <table><thead><tr><th>Total</th><th>Best full total first</th><th>Choose it for</th></tr></thead><tbody>{r.choose.map(c => <tr key={c.number}><th scope="row">{c.number}</th><td>{c.order.join(' > ')}</td><td>{c.purpose}</td></tr>)}</tbody></table>
@@ -62,7 +62,6 @@ export const MOBILE_CHAPTERS = [
     <table><thead><tr><th>After</th><th>Benefic</th><th>Neutral</th></tr></thead><tbody>{r.next.map(n => <tr key={n.digit}><th scope="row">{n.digit}</th><td>{n.good.join(', ') || '–'}</td><td>{n.fine.join(', ') || '–'}</td></tr>)}</tbody></table>
     <p>Also avoid 00, 22, 44, 77, 88 and 99, and any digit three times in a row.</p>
     {!!r.alternatives.length && <><h3>The numbers you asked about</h3><p>The best choice comes first.</p><table><thead><tr><th>Mobile number</th><th>Total</th><th>In your chart</th><th>On the avoid list</th></tr></thead><tbody>{r.alternatives.map(a => <tr key={a.digits}><th scope="row" translate="no">{a.digits}</th><td>{a.total} / {a.number}</td><td>{KING_LABELS[a.result]}</td><td>{list(a.marked)}</td></tr>)}</tbody></table></>}
-    <Next id="consult-mobile" currency={currency}>Before you buy a new SIM, send Adarshh the numbers you are offered. Each one is checked against your full chart and the work you will use it for.</Next>
   </>],
   ['Changing your number and next steps', (r, {currency}) => <>
     <p>If you decide to change your number, do it in this order so that nothing is lost:</p>
@@ -72,6 +71,6 @@ export const MOBILE_CHAPTERS = [
     <p>Read these lines once every morning before the first call:</p>
     <ul>{PHONE_AFFIRMATIONS.map(line => <li key={line}>{line}</li>)}</ul>
     <p>Keep up your birth-number remedy during the change. A better number supports you; it does not replace the remedy.</p>
-    <Closing id="consult-name" currency={currency}>A phone number works together with the name people save it under. If your name number needs attention too, Adarshh checks both before you change either one.</Closing>
+    <Closing id="consult-mobile" currency={currency} gives="Your number read the way Adarshh reads it: its total against both birth numbers, every pair of digits, the remedy for each problem, and the exact steps to choose and switch to a better number.">This report gives you the method to check any number yourself. If you would rather choose with Adarshh, send him the numbers you are offered; he checks each one against your full chart and the work you will use it for.</Closing>
   </>],
 ];

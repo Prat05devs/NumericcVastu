@@ -17,6 +17,16 @@ export function nameNumbers(name) {
   return {name: clean, words, total, number: reduce(total), first: words[0], letterCount: words.reduce((sum, word) => sum + word.letters.length, 0)};
 }
 
+/** Vowels whose Chaldean values make the soul energy number. Y is not counted until Adarshh confirms (OWNER-QUESTIONS C10). */
+export const SOUL_VOWELS = 'AEIOU';
+/** Soul energy number: the Chaldean values of the vowels in the full name, added and reduced. Null when the name has no vowel. */
+export function soulNumber(names) {
+  const letters = names.words.flatMap(word => word.letters.filter(item => SOUL_VOWELS.includes(item.letter)));
+  if (!letters.length) return null;
+  const total = letters.reduce((sum, item) => sum + item.value, 0);
+  return {letters, total, number: reduce(total)};
+}
+
 /** Evaluate a national number only; country calling codes are deliberately excluded. */
 export function phoneNumbers(phone, mulank, bhagyank, nameNumber) {
   if (typeof phone !== 'string' || !/^[0-9 ()-]+$/.test(phone)) throw new Error('Enter your national phone number without the country code.');

@@ -1,6 +1,6 @@
 import {MISSING, NUMBERS} from '../../lib/numerology';
 import {COUPLE_ISSUES, COUPLE_LAYERS, COUPLE_OVERALL, COUPLE_QUESTIONS, COUPLE_REPEATED, COUPLE_RESULTS, COUPLE_SHORT} from '../../data/reportReadings';
-import {Closing, CoreRemedy, Facts, formatDay, list, Next, RemedyCase, RemedyKit} from './parts';
+import {Closing, CoreRemedy, Facts, formatDay, list, RemedyCase, RemedyKit} from './parts';
 
 const planetOf = n => `${n} · ${NUMBERS[n].planet}`;
 const Name = ({person}) => <span translate="no">{person.names.name}</span>;
@@ -52,11 +52,11 @@ export const COMPATIBILITY_CHAPTERS = [
     {r.people.map((p, i) => <CoreRemedy key={i} set={p.core} title={`${i ? 'Second' : 'First'} person: strengthen birth number ${p.core.number} · ${p.core.planet}`}/>)}
     {r.shared.map(set => <RemedyCase key={set.number} title={`Missing in both charts: ${set.number} · ${set.planet}`} problem={MISSING[set.number]} set={set}/>)}
   </>],
-  ['Your remedy kit as a couple', (r, {currency}) => <>
+  ['Your remedy kit as a couple', r => <>
     <h3>Colours that suit you both</h3>
     <p>{r.colours.length ? 'These are the colours of the numbers friendly to both of you. Use them in your bedroom, your clothes for important days and your gifts to each other.' : 'Your charts have no friendly number in common, so choose soft, light colours at home and let each person keep their own.'}</p>
     {!!r.colours.length && <Facts rows={[['Shared colours', r.colours.join(', ')], ['Friendly numbers you share', list(r.sharedFriendly)]]}/>}
-    <RemedyKit kit={r.kit} person={r.people.map(p => p.names.name).join(' & ')} currency={currency}/>
+    <RemedyKit kit={r.kit} person={r.people.map(p => p.names.name).join(' & ')}/>
   </>],
   ['Living together well', r => <>{r.people.map((p, i) => <section className="fr-missing" key={i}>
     <h3><Name person={p}/></h3>
@@ -75,6 +75,6 @@ export const COMPATIBILITY_CHAPTERS = [
   ['Questions to settle and next steps', (r, {currency}) => <>
     <p>{r.stage === 'married' ? 'Take one question a week. Listen to the full answer before you reply.' : 'Talk about these before you fix a date. Clear answers matter more than perfect numbers.'}</p>
     <ol>{COUPLE_QUESTIONS[r.stage].map(q => <li key={q}>{q}</li>)}</ol>
-    <Closing id="consult-relationship" currency={currency}>This report compares your numbers. In a compatibility session, Adarshh looks at both charts with your real situation, answers your questions and sets remedies for each of you.</Closing>
+    <Closing id="consult-relationship" currency={currency} gives="Both charts compared on every layer, what supports you and what needs care, the remedies for each of you, five years side by side and the questions to settle together.">This report compares your numbers. In a compatibility session, Adarshh looks at both charts with your real situation, answers your questions and sets remedies for each of you.</Closing>
   </>],
 ];

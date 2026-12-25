@@ -61,7 +61,7 @@ export function ReportDocument({report, locale, currency = 'INR'}) {
       <Facts rows={[["Date of birth", formatDay(report.dob, locale)], ["Mulank · birth number", c.mulank], ["Bhagyank · destiny number", c.bhagyank], ["Full name number", `${n.total} / ${n.number}`], ["First name number", `${n.first.total} / ${n.first.number}`], ["Month number", c.monthNumber], ["Year number", c.yearNumber], ["Kua", c.kua || 'Not included']]}/>
       <Calc title="How your core numbers are calculated" rows={coreWorkings(c)}/>
       <h3>How to read your report</h3><p>The opening chapters introduce each number. Later chapters apply the connections to work, love and practical choices. Each missing number is followed straight away by its remedies in chapter 8.</p>
-      <Next id="consult-blueprint" currency={currency}>This report explains your numbers one by one. In a Blueprint Session, Adarshh reads them together with your actual situation and answers the questions you bring, from career and money to marriage and timing.</Next>
+      <p>If you later want to go through your chart with Adarshh, chapter 19 lists the consultations and what each one is for.</p>
       <p className="fr-note">Numerology is an interpretive tradition, not a scientific prediction. This report does not guarantee outcomes or replace medical, financial, legal or other professional advice.</p>
     </Chapter>
     <Chapter number={2}>
@@ -88,9 +88,7 @@ export function ReportDocument({report, locale, currency = 'INR'}) {
       <p>Neutral alignment does not mean an unsuitable name. It describes a different number theme to understand; it is not an automatic instruction to change a spelling.</p>
       <h3>Putting your name theme into practice</h3><p>Compare what you intend with what another person actually receives from your words and actions. A name number is useful as a reflection on expression; it does not replace the need to communicate clearly.</p>
       <p>Friendly name numbers to discuss: {list(report.suggestedNames)}</p>
-      <Next id="consult-name" currency={currency}>Your report shows what your name adds up to. Changing it is a different job: the new spelling has to suit your Mulank, Bhagyank and grid together, still read naturally, and work for your documents and signature. Adarshh prepares and checks the options with you.</Next>
-      {report.mobile && <><h3>Phone number evaluation</h3><p translate="no">{report.mobile.digits}</p><p>{report.mobile.values.join(' + ')} = {report.mobile.total} → {report.mobile.number}</p><p>With Mulank: {RELATION[report.mobile.mulank] || report.mobile.mulank}</p><p>With Bhagyank: {RELATION[report.mobile.bhagyank] || report.mobile.bhagyank}</p><p>With name number: {RELATION[report.mobile.name] || report.mobile.name}</p><h4>Phone-total theme</h4><p>{NUMBERS[report.mobile.number].trait}</p><p>The phone number uses national digits only, without a country calling code. Its total is evaluated separately and does not add digits to either kundli.</p>
-        <Next id="consult-mobile" currency={currency}>Thinking of a new number? Adarshh checks your current number and the ones you are considering against your full chart before you switch.</Next></>}
+      {report.mobile && <><h3>Phone number evaluation</h3><p translate="no">{report.mobile.digits}</p><p>{report.mobile.values.join(' + ')} = {report.mobile.total} → {report.mobile.number}</p><p>With Mulank: {RELATION[report.mobile.mulank] || report.mobile.mulank}</p><p>With Bhagyank: {RELATION[report.mobile.bhagyank] || report.mobile.bhagyank}</p><p>With name number: {RELATION[report.mobile.name] || report.mobile.name}</p><h4>Phone-total theme</h4><p>{NUMBERS[report.mobile.number].trait}</p><p>The phone number uses national digits only, without a country calling code. Its total is evaluated separately and does not add digits to either kundli.</p></>}
     </Chapter>
     <Chapter number={5}>
       <div className="fr-grid-pair">{report.grids.map(grid => <div key={grid.name}><h3>{grid.name}</h3><div className="fr-grid">{grid.layout.map(number => <span key={number}>{grid.counts[number] ? String(number).repeat(grid.counts[number]) : '·'}<small>{NUMBERS[number].planet}</small></span>)}</div></div>)}</div>
@@ -110,30 +108,24 @@ export function ReportDocument({report, locale, currency = 'INR'}) {
     <Chapter number={7}><StrengthsReading report={report}/></Chapter>
     <Chapter number={8}>
       <GrowthReading report={report}/>
-      <Next id="consult-blueprint" label="Your personal remedy plan" currency={currency}>The remedies above are the traditional ones for each missing number. Which to start with, how long to follow it, and whether a gemstone, yantra or crystal suits you depends on your whole chart. Adarshh sets out your personal remedy plan in a Blueprint Session.</Next>
     </Chapter>
     <Chapter number={9}>
       <CareerReading report={report}/>
-      <Next id="consult-career" currency={currency}>Facing a choice between jobs, a career switch or starting out on your own? Adarshh compares your real options with your numbers and your coming personal years.</Next>
     </Chapter>
     <Chapter number={10}>
       <MoneyReading report={report}/>
-      <Next id="consult-business" currency={currency}>Starting or renaming a business? Adarshh checks the business name, the founders’ numbers, the phone number and the launch date together.</Next>
     </Chapter>
     <Chapter number={11}>
       <RelationshipReading report={report} locale={locale}/>
-      <Next id="consult-relationship" currency={currency}>This chapter reads your own numbers. A compatibility reading puts both charts side by side: where you support each other, where you clash, and what helps.</Next>
     </Chapter>
     <Chapter number={12}><WellbeingReading report={report}/></Chapter>
     <Chapter number={13}>
       <YearsReading report={report}/>
-      <Next id="consult-blueprint" label="Plan the timing with Adarshh" currency={currency}>Planning a big step such as a marriage, a move or a launch? Adarshh reads your personal years and current Maha Dasha together to help you choose the timing.</Next>
     </Chapter>
     <Chapter number={14}><PeriodsReading report={report}/></Chapter>
     <Chapter number={15}>
       <Facts rows={[["Traditional day", m.day], ["Colours of friendly numbers", [...new Set(c.compat.friend.map(number => NUMBERS[number].colour))].join(', ')], ["Colours of enemy numbers", [...new Set(c.compat.enemy.map(number => NUMBERS[number].colour))].join(', ') || 'None'], ["Kua group", c.kua ? KUA[c.kua].group : 'Not included']]}/>
-      {c.kua && <><h3>Your four Kua directions</h3><KuaDirections kua={c.kua}/>
-        <Next id="consult-home-vastu" currency={currency}>Your Kua directions are one part of the picture. A Vastu consultation works from your actual floor plan: the entrance, kitchen, bedrooms and where you work.</Next></>}
+      {c.kua && <><h3>Your four Kua directions</h3><KuaDirections kua={c.kua}/></>}
       <h3>Traditional gemstone</h3><p>{report.gemstone.stone} · {report.gemstone.hindi}</p>
       <p>A gemstone is a traditional association, not a purchase recommendation. Its weight, quality and the right finger and day to wear it need a personal check before you buy.</p>
       <RemedyReading report={report}/>

@@ -19,7 +19,7 @@ export const EDITIONS = {
   'year-2027': short('How your 2027 will be', ['Your 2027.', 'And its remedies.'], '2027', YEAR_CHAPTERS, YEAR_PARTS,
     'Personal year · Maha Dasha · career, money and love in 2027 · problems, remedies and a plan', (r) => [[r.personal.number, 'Personal year'], ...core(r)]),
   name: short('Name numerology report', ['Your name.', 'And its remedies.'], 'Name', NAME_CHAPTERS, NAME_PARTS,
-    'Chaldean name number · match with your birth numbers · problems, remedies and spelling guide', (r) => [[r.names.number, 'Name number'], ...core(r)]),
+    'First name, full name and soul energy number · alignment with your date of birth · remedies and spelling guide', (r) => [[r.names.number, 'Name number'], ...core(r)]),
   mobile: short('Mobile number report', ['Your mobile number.', 'And its remedies.'], 'Mobile', MOBILE_CHAPTERS, MOBILE_PARTS,
     'Mobile total · match with your birth numbers · every digit pair · problems, remedies and choosing a number', (r) => [[r.mobile.number, 'Mobile total'], ...core(r)]),
   compatibility: {

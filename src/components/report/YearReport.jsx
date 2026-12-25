@@ -1,12 +1,14 @@
 import {MISSING, NUMBERS} from '../../lib/numerology';
 import {CALLED_BY, COUPLE_RESULTS, YEAR_LAYERS, YEAR_STEPS, YEAR_WITH_BIRTH} from '../../data/reportReadings';
 import {LOVE_YEAR_THEMES} from '../../data/reportGuidance';
-import {Calc, Closing, CoreRemedy, Facts, formatDay, Next, RELATION, RemedyCase, RemedyKit} from './parts';
+import {Calc, Closing, CoreRemedy, Facts, formatDay, RELATION, RemedyCase, RemedyKit} from './parts';
+import LocalizedContent from '../../i18n/LocalizedContent';
 
 const plain = text => text.replace(/\*\*/g, '');
 const planetOf = n => `${n} · ${NUMBERS[n].planet}`;
 
-const Points = ({items}) => <ul>{items.map(item => <li key={item}>{item}</li>)}</ul>;
+/** A short list of points. Components own their translation boundary, so it wraps itself in LocalizedContent. */
+const Points = ({items}) => <LocalizedContent><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></LocalizedContent>;
 
 /** "How your 2027 will be": the year read through a person's own numbers, with a remedy for everything the year may disturb. */
 export const YEAR_PARTS = [
@@ -52,13 +54,12 @@ export const YEAR_CHAPTERS = [
     {r.missing.map(m => <RemedyCase key={m.number} title={`Missing number ${m.number} · ${m.set.planet}`} problem={[MISSING[m.number], ...(m.wanted ? [CALLED_BY[m.calledBy]] : [])]} set={m.set}/>)}
     {r.difficult.map(l => <RemedyCase key={l.key} title={`${YEAR_LAYERS[l.key].label} ${l.number} against 2027`} problem={YEAR_LAYERS[l.key].enemy} steps={YEAR_STEPS[l.key]}/>)}
   </>],
-  ['Your 2027 remedy kit', (r, {currency}) => <RemedyKit kit={r.kit} colours={r.colours} person={r.names.name} currency={currency}/>],
-  ['Career, business and money', (r, {currency}) => <>
+  ['Your 2027 remedy kit', r => <RemedyKit kit={r.kit} colours={r.colours} person={r.names.name}/>],
+  ['Career, business and money', r => <>
     <h3>Career in 2027</h3><p>{r.personal.career}</p><Points items={r.personal.points.career}/><p>{r.work.birth[1]}</p>
     <h3>Business in 2027</h3><Points items={r.personal.points.business}/>
     <h3>Money</h3><p>{r.personal.money}</p><p>{r.profiles.birth.money[0]}</p>
     <h3>Health and energy</h3><p>{r.personal.health}</p>
-    <Next id="consult-career" currency={currency}>Facing a job change, a new business or a large purchase in 2027? Adarshh compares your real options with your numbers and helps you choose the timing.</Next>
   </>],
   ['Love, marriage and family', (r, {locale}) => {
     const love = LOVE_YEAR_THEMES[r.personal.number], status = r.relationshipReading.status;
@@ -76,6 +77,6 @@ export const YEAR_CHAPTERS = [
   ['Your 2027 plan and next steps', (r, {currency}) => <>
     <table><thead><tr><th>Quarter</th><th>Your aim</th></tr></thead><tbody>{['January to March', 'April to June', 'July to September', 'October to December'].map((quarter, i) => <tr key={quarter}><th scope="row">{quarter}</th><td>{r.personal.plan[i]}</td></tr>)}</tbody></table>
     <p>Do your remedies first and the plan second. At the end of each quarter, note what changed and keep the practices that helped.</p>
-    <Closing id="consult-blueprint" currency={currency}>This report reads 2027 from your numbers. In a Blueprint Session, Adarshh looks at the decision in front of you and sets your remedies and timing around it.</Closing>
+    <Closing id="consult-blueprint" currency={currency} gives="Your personal year and Maha Dasha for 2027, what the year means for your work, business, money and relationships, the remedy for each point that needs one, and a plan for every quarter.">A report reads the year from your numbers; it cannot see the decision in front of you. In a session, Adarshh hears your situation, puts your remedies in the right order for it and helps you choose the timing.</Closing>
   </>],
 ];

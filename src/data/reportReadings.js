@@ -20,24 +20,83 @@ export const YEAR_WITH_BIRTH = {
   shortTerm: 'This personal year helps your birth number for short tasks. Avoid long commitments made in a hurry.',
 };
 
-/** The overall verdict on a name number, from Mulank and Bhagyank together. */
-export const NAME_VERDICTS = {
-  friend: ['Your name supports your birth numbers', 'The full name number is friendly in your chart. The name carries your effort forward, so use it in full and keep one spelling everywhere.'],
-  neutral: ['Your name is neutral to your birth numbers', 'The name neither lifts nor holds back your chart. Neutral does not mean unsuitable, and it is not a reason by itself to change a spelling.'],
-  enemy: ['Your name works against one of your birth numbers', 'The full name number is an enemy of your Mulank or Bhagyank in the compatibility chart. You may feel that your effort is noticed late. This is the case in which a spelling review is most useful.'],
-  shortTerm: ['Your name gives short-term support only', 'This number is accepted for short-term matters but not for long-term ones. A spelling review is worth considering before you use the name on something meant to last.'],
+/** The three name layers Adarshh checks, in his order: first name, then full name, then soul energy number. */
+export const NAME_LAYERS = {
+  nameFirst: {label: 'First name', intro: 'Your first name is the name you hear all day, from family, friends and colleagues. It shapes how people meet you and how everyday dealings go, so it has to suit your date of birth as much as your full name does.'},
+  nameFull: {label: 'Full name', intro: 'Your full name is the one on your papers, accounts and introductions. It works in formal life: career, reputation, approvals and anything meant to last.'},
+  soul: {label: 'Soul energy number', intro: 'The soul energy number comes from the vowels of your full name. It describes your inner drive: what you want deep down, what gives you peace and what drains you, whatever role you play outside.'},
 };
-/** Name numbers 1–9: first = how the first name is received in daily life, full = how the full name works in formal life. */
+/** What each result means for one name layer beside Mulank (nature, daily life) or Bhagyank (life path, long-term results). */
+export const NAME_ALIGNMENT = {
+  nameFirst: {
+    mulank: {friend: 'The name you hear every day suits your nature. People meet the real you, and daily dealings feel easy.', neutral: 'The name neither helps nor resists your nature. How you speak and behave decides the impression.', enemy: 'The name you hear every day pulls against your nature. Small misunderstandings and tiredness around people can follow.', shortTerm: 'The name suits your nature in short meetings. Long daily contact needs more effort to stay warm.'},
+    bhagyank: {friend: 'Your first name supports your life path, so everyday contacts tend to open useful doors.', neutral: 'Your first name neither opens nor closes doors on your life path. Your effort sets the pace.', enemy: 'Your first name pulls against your life path. Help can arrive late, or people may misjudge your aims.', shortTerm: 'Your first name helps your life path for short tasks; long plans need extra care.'},
+  },
+  nameFull: {
+    mulank: {friend: 'Your formal name matches your nature, so what you sign and present feels like you and is received that way.', neutral: 'Your formal name is neutral to your nature. It neither adds to nor takes from the impression you make.', enemy: 'Your formal name clashes with your nature. You may feel your work is noticed late or credited to others.', shortTerm: 'Your formal name suits your nature for short projects; in long ones it loses strength.'},
+    bhagyank: {friend: 'Your formal name supports your life path: approvals, career steps and long-term plans move more smoothly.', neutral: 'Your formal name is neutral to your life path. Results follow steady work rather than luck.', enemy: 'Your formal name works against your life path. Papers, approvals and big steps can meet delays.', shortTerm: 'Your formal name helps your life path for a while, then needs fresh effort.'},
+  },
+  soul: {
+    mulank: {friend: 'What you want inside matches how you naturally act, so you feel at ease with yourself.', neutral: 'Your inner wishes and your nature go separate ways without fighting. Make time for what you want inside.', enemy: 'What you want inside and how you act pull apart. You may feel restless or not at peace even when things go well.', shortTerm: 'Your inner wishes and your nature agree in the short run; over time they ask for balance.'},
+    bhagyank: {friend: 'Your inner drive supports your life path. Doing what your destiny asks also satisfies you.', neutral: 'Your inner drive and your life path are neutral to each other. Choose work that also feeds you inside.', enemy: 'Your inner drive pulls against your life path. Success may not feel satisfying until the two are balanced.', shortTerm: 'Your inner drive helps your life path in short stretches; build rest into long ones.'},
+  },
+};
+/** The verdict on each layer, from Mulank and Bhagyank together. Chapter numbers point into the name report. */
+export const NAME_ALIGNED = {
+  nameFirst: {friend: ['Your first name is aligned with your date of birth', 'It supports your birth numbers and clashes with neither. Keep using it as it is.'], neutral: ['Your first name is neutral to your date of birth', 'It neither helps nor harms. This alone is not a reason to change it.'], enemy: ['Your first name is not aligned with your date of birth', 'It is an enemy of your Mulank or Bhagyank. Chapter 6 gives the remedy, and chapter 8 shows how a spelling change would move your numbers.'], shortTerm: ['Your first name is aligned for short-term matters only', 'For anything meant to last, follow the remedy in chapter 6.']},
+  nameFull: {friend: ['Your full name is aligned with your date of birth', 'It supports your birth numbers and clashes with neither. Use it in full and keep one spelling everywhere.'], neutral: ['Your full name is neutral to your date of birth', 'It neither lifts nor holds back your chart. Neutral does not mean unsuitable.'], enemy: ['Your full name is not aligned with your date of birth', 'It is an enemy of your Mulank or Bhagyank. This is the case in which a spelling review is most useful. Chapter 6 gives the remedy.'], shortTerm: ['Your full name is aligned for short-term matters only', 'Consider a spelling review before you use the name on something meant to last.']},
+  soul: {friend: ['Your soul energy is aligned with your date of birth', 'Your inner drive and your birth numbers support each other.'], neutral: ['Your soul energy is neutral to your date of birth', 'Your inner drive follows its own course. Give it time and attention.'], enemy: ['Your soul energy is not aligned with your date of birth', 'Your inner drive and your birth numbers pull apart. Chapter 6 gives the remedy.'], shortTerm: ['Your soul energy is aligned for short spells only', 'Chapter 6 gives the remedy that keeps it steady.']},
+};
+/** First name numbers 1–9 in everyday life, explained point by point (Adarshh asked for more than one line, 25 December 2026). */
+export const FIRST_NAME_POINTS = {meet: 'How people meet you', talk: 'In conversation', helps: 'Where it helps you', watch: 'What to watch', most: 'Make the most of it'};
+export const SOUL_POINTS = {want: 'What you want deep down', peace: 'What gives you peace', drain: 'What drains you', care: 'How to look after it'};
+/** Name numbers 1–9: first = the first name in daily life, full = the full name in formal life, soul = the soul energy number. */
 export const NAME_READINGS = {
-  1: {first: 'People sense confidence and expect you to take the lead.', full: 'On papers, profiles and introductions, the name asks for authority. It suits founders, managers and independent professionals.'},
-  2: {first: 'People find you gentle and easy to speak with.', full: 'The name builds trust slowly and suits care, counselling, creative and partnership work. State your terms clearly so kindness is not taken for agreement.'},
-  3: {first: 'People come to you for advice and good conversation.', full: 'The name carries the tone of a teacher. It suits education, writing, consulting and any role where knowledge is the service.'},
-  4: {first: 'People find you different and hard to place at first.', full: 'The name suits technology, research and unusual ideas. Recognition can come suddenly, so keep your records and commitments in order.'},
-  5: {first: 'People find you quick, friendly and easy to remember.', full: 'The name moves well in business, sales, media and trade. Keep one clear message, because people meet you in many roles.'},
-  6: {first: 'People sense warmth, taste and care.', full: 'The name suits design, beauty, hospitality, family business and service. It attracts goodwill; protect it with fair boundaries.'},
-  7: {first: 'People find you thoughtful and a little private.', full: 'The name suits research, healing, spiritual and specialist work. Explain what you do in simple words, so that depth is not mistaken for distance.'},
-  8: {first: 'People take you seriously and expect responsibility.', full: 'The name suits administration, law, finance and long projects. Results come slowly and last; patience is part of the name.'},
-  9: {first: 'People feel your energy as soon as you enter.', full: 'The name suits leadership in action, medicine, defence, sport, property and social work. Pair its force with a calm manner.'},
+  1: {
+    first: {meet: 'People sense confidence before you speak. They expect you to know your mind and often hand you the lead without being asked.', talk: 'You speak directly and get to the point. People listen when you decide, but they can take a short reply as pride.', helps: 'Starting things, leading a team, meeting senior people and speaking for a group.', watch: 'Ordering instead of asking, and not hearing others out. People may feel managed rather than included.', most: 'Introduce yourself with a steady handshake, and ask one question before you give your view.'},
+    full: 'On papers, profiles and introductions, the name asks for authority. It suits founders, managers and independent professionals.',
+    soul: {want: 'To stand on your own feet, be respected and lead your own life.', peace: 'Freedom to decide, and work you can call your own.', drain: 'Being controlled, ignored or made to wait on others.', care: 'Keep one area of life where the decisions are yours.'},
+  },
+  2: {
+    first: {meet: 'People find you gentle, kind and easy to approach. They open up to you quickly and trust you with personal matters.', talk: 'You listen well and sense what is not said. You may agree to keep the peace and give your real view later, or never.', helps: 'Care work, counselling, partnerships, client relations and any role built on trust.', watch: 'Moods that change with the people around you, and saying yes when you mean no.', most: 'Say what you need in one clear sentence early in the conversation, and keep promises small and certain.'},
+    full: 'The name builds trust slowly and suits care, counselling, creative and partnership work. State your terms clearly so kindness is not taken for agreement.',
+    soul: {want: 'Closeness, love and a sense of belonging.', peace: 'Calm relationships, a secure home and being understood.', drain: 'Conflict, coldness and being taken for granted.', care: 'Tell close people what you need instead of waiting for them to guess.'},
+  },
+  3: {
+    first: {meet: 'People see you as someone who knows. They come to you for advice, an opinion or an explanation, often soon after meeting you.', talk: 'Good conversation comes naturally: you explain clearly, give examples and enjoy sharing what you have learnt. People leave feeling they gained something.', helps: 'Teaching, consulting, writing, guiding juniors and any work where people pay for your knowledge.', watch: 'Giving advice nobody asked for, or turning a talk into a lecture. Free advice can also eat up your time.', most: 'Ask what the other person wants before you advise. Decide which help is friendly and which is your paid work.'},
+    full: 'The name carries the tone of a teacher. It suits education, writing, consulting and any role where knowledge is the service.',
+    soul: {want: 'To learn, grow wiser and guide others.', peace: 'Study, teaching and being respected for what you know.', drain: 'Work without meaning and people who will not listen.', care: 'Learn something every week, and share it.'},
+  },
+  4: {
+    first: {meet: 'People find you different and hard to place at first. You may be remembered for an unusual idea or opinion.', talk: 'You question the usual way and say what others will not. It can sound like argument even when you mean it as a fresh idea.', helps: 'Technology, research, problem solving, new methods and work that needs a different view.', watch: 'Sudden changes of plan, and being misunderstood when others cannot follow your thinking.', most: 'Explain the reason behind an unusual idea before the idea itself, and confirm plans in writing.'},
+    full: 'The name suits technology, research and unusual ideas. Recognition can come suddenly, so keep your records and commitments in order.',
+    soul: {want: 'To do things your own way and change what does not work.', peace: 'Space to think differently and solve real problems.', drain: 'Rigid rules, routine for its own sake and being misunderstood.', care: 'Give your ideas a structure and a deadline so they reach the world.'},
+  },
+  5: {
+    first: {meet: 'People find you quick, friendly and easy to remember. You make contacts quickly and fit into most groups.', talk: 'You speak easily, with humour and examples, and can talk to anyone. Conversations with you rarely feel slow.', helps: 'Sales, business, media, travel, networking and any role that lives on communication.', watch: 'Promising too much in a lively moment, and moving to the next topic before finishing this one.', most: 'After each important talk, note what you promised and follow up within a day.'},
+    full: 'The name moves well in business, sales, media and trade. Keep one clear message, because people meet you in many roles.',
+    soul: {want: 'Freedom, variety and new experiences.', peace: 'Movement, travel, conversation and work that keeps changing.', drain: 'Being tied down, routine and long silence.', care: 'Plan change into your week so you do not break what is working.'},
+  },
+  6: {
+    first: {meet: 'People sense warmth, good taste and care. They feel comfortable with you and remember how you made them feel.', talk: 'You speak kindly and look for harmony. You make others feel welcome, though you may avoid a hard truth.', helps: 'Design, beauty, hospitality, family business, events and work that serves people.', watch: 'Pleasing everyone, and letting other people’s needs fill your time.', most: 'Keep your warmth and add clear terms: time, money and what you can and cannot do.'},
+    full: 'The name suits design, beauty, hospitality, family business and service. It attracts goodwill; protect it with fair boundaries.',
+    soul: {want: 'Love, beauty and a happy home.', peace: 'Harmony in the family, beautiful surroundings and caring for others.', drain: 'Quarrels, mess and feeling unappreciated.', care: 'Care for yourself as you care for others, and accept help.'},
+  },
+  7: {
+    first: {meet: 'People find you thoughtful and a little private. They sense depth but may need time to know you.', talk: 'You think before you speak and prefer one deep conversation to small talk. Your silence can be read as distance.', helps: 'Research, analysis, healing, spiritual work and specialist roles.', watch: 'Keeping feelings inside and being misunderstood, which can leave you feeling alone.', most: 'Share your thinking in simple words, and say what you feel, even briefly.'},
+    full: 'The name suits research, healing, spiritual and specialist work. Explain what you do in simple words, so that depth is not mistaken for distance.',
+    soul: {want: 'Truth, understanding and inner peace.', peace: 'Solitude, study, prayer and time in nature.', drain: 'Noise, shallow company and being rushed.', care: 'Keep a little quiet time every day, and share your inner world with one trusted person.'},
+  },
+  8: {
+    first: {meet: 'People take you seriously and expect responsibility from you. You come across as mature, sometimes older than your years.', talk: 'You speak carefully and keep your word. You rarely say more than needed, so people may find you strict or reserved.', helps: 'Administration, law, finance, long projects and roles that need patience and discipline.', watch: 'Recognition that comes late, and a serious mood that keeps people at a distance.', most: 'Show appreciation aloud, and let people see the care behind your seriousness.'},
+    full: 'The name suits administration, law, finance and long projects. Results come slowly and last; patience is part of the name.',
+    soul: {want: 'Security, achievement and lasting results.', peace: 'Order, steady progress and being trusted with responsibility.', drain: 'Waste, injustice and effort that goes unrewarded.', care: 'Celebrate progress along the way, not only the final result.'},
+  },
+  9: {
+    first: {meet: 'People feel your energy as soon as you enter. You come across as bold, active and ready to act.', talk: 'You speak with force and conviction and defend what you believe in. Heated moments can turn into arguments.', helps: 'Leadership in action, medicine, defence, sport, property and social work.', watch: 'Anger and impatience, especially when others are slow.', most: 'Pause before you reply when you feel the heat, and put your energy into the task, not the argument.'},
+    full: 'The name suits leadership in action, medicine, defence, sport, property and social work. Pair its force with a calm manner.',
+    soul: {want: 'To act, protect and make a difference.', peace: 'Brave work, helping others and physical activity.', drain: 'Injustice, helplessness and sitting idle.', care: 'Give your energy a cause and a daily outlet, such as exercise.'},
+  },
 };
 
 /** Phone totals 1–9 in everyday use. */
@@ -86,6 +145,11 @@ export const ISSUES = {
     enemy: 'Your full name number is an enemy of this core number. Effort can go unnoticed, papers and approvals can take longer, and people may form the wrong first impression.',
     shortTerm: 'Your full name number supports this core number for a short while only. Things begin well under this name and then lose strength.',
     steps: ['Keep one spelling everywhere: identity papers, bank, signature and profiles. Mixed spellings weaken any name.', 'Have a new spelling checked before you use it. It must be friendly to both your Mulank and your Bhagyank, not only one.', 'Until then, use the colours of your friendly numbers on your visiting card, profile picture and work desk.'],
+  },
+  soul: {
+    enemy: 'Your soul energy number is an enemy of this core number. Inner wishes and outer life pull apart, so even success may not bring peace of mind.',
+    shortTerm: 'Your soul energy number supports this core number for short spells only. Contentment comes and goes.',
+    steps: ['Give fifteen minutes a day to what feeds you inside: prayer, study, music or quiet.', 'Keep up your birth-number remedy, which steadies the inner and outer life together.', 'If a spelling is reviewed, have its vowels checked too, because they make the soul energy number.'],
   },
   nameFirst: {
     enemy: 'Your first name number is an enemy of this core number. It is the name you hear all day, so the strain shows in everyday dealings: small misunderstandings and tiredness around people.',

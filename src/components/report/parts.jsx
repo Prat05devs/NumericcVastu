@@ -52,8 +52,8 @@ export function CoreRemedy({set, title}) {
       <h5>Everyday practice</h5><p>{set.habit}</p></div>
   </section></LocalizedContent>;
 }
-/** The whole remedy plan in one place: colours, daily and weekly practices, then the items and how to get them. */
-export function RemedyKit({kit, colours, person, currency}) {
+/** The whole remedy plan in one place: colours, daily and weekly practices, then the items and how to get them. No offer box: the report's last page carries the only one. */
+export function RemedyKit({kit, colours, person}) {
   return <LocalizedContent><>
     <p>Everything from the earlier chapters, gathered into one routine. Start with the practices, which cost nothing, and add the items as support.</p>
     {colours && <><h3>Your colours</h3><Facts rows={[['Colours to use', colours.use.join(', ') || 'None'], ['Colours to avoid', colours.avoid.join(', ') || 'None']]}/></>}
@@ -62,20 +62,24 @@ export function RemedyKit({kit, colours, person, currency}) {
     {!!kit.items.length && <><h3>Your remedy items</h3>
       <table><thead><tr><th>Item</th><th>How to use it</th><th>Before you buy</th></tr></thead><tbody>{kit.items.map(p => <tr key={p.id}><th scope="row">{p.title}</th><td>{p.how}</td><td>{p.review ? 'Ask Adarshh first: this number needs care in your chart.' : 'Suitable to start with.'}</td></tr>)}</tbody></table>
       <GetItems items={kit.items} person={person}/></>}
-    <Next id="consult-blueprint" label="Your personal remedy plan" currency={currency}>Not sure which remedy to begin with, or for how long? Adarshh reads your whole chart and gives you a remedy plan in the right order, including which stone, mala or yantra suits you.</Next>
     <p className="fr-note">Remedies are traditional practices that support your own effort. They do not guarantee a result and do not replace medical, legal or financial advice.</p>
   </></LocalizedContent>;
 }
-/** Items are ordered on WhatsApp, where the team confirms the right piece. Point this at the shop once it opens. */
+/** Items are ordered on WhatsApp, where the team confirms the right piece. A plain line, not an offer box. Point this at the shop once it opens. */
 function GetItems({items, person}) {
   const message = `Namaste, I would like the remedy items from my numerology report${person ? ` (${person})` : ''}: ${items.map(p => p.title).join(', ')}.`;
-  return <LocalizedContent><aside className="fr-offer"><p className="fr-offer-label">Get your remedy items</p><h4>Ordered from NumericcVaastu, checked for your chart</h4><p className="fr-offer-price"/><p>Send us your list on WhatsApp. The team confirms which items suit your chart, the price and delivery before you pay.</p><p className="fr-offer-link"><a href={whatsappUrl(contact.whatsapp, message)}>Ask for my remedy items</a> <span translate="no">WhatsApp {contact.phone}</span></p></aside></LocalizedContent>;
+  return <LocalizedContent><p>If you would like the items from us, send your list on WhatsApp. The team confirms which ones suit your chart, the price and delivery before you pay.</p><p><a href={whatsappUrl(contact.whatsapp, message)}>Send my list on WhatsApp</a> <span translate="no">{contact.phone}</span></p></LocalizedContent>;
 }
-/** The last page of every short report. */
-export function Closing({currency, id, children, complete = true}) {
+/**
+ * The last page of every short report: what the reader now has, then the one consultation that fits this report.
+ * Offers appear only here, so the report reads as finished work and the session as a real next step, not a sales pitch.
+ */
+export function Closing({currency, id, gives, children, complete = true}) {
   return <LocalizedContent><>
-    <Next id={id} currency={currency}>{children}</Next>
-    {complete && <><h3>See all your numbers</h3><p>This report answers one question. The Complete Numerology Report reads your whole chart in 19 chapters: both grids, career, money, love, six years ahead and every missing number with its remedies.</p><p><a href={absoluteUrl('/numerology-report')}>See the complete report</a></p></>}
+    <h3>What this report has given you</h3><p>{gives}</p><p>You can act on all of it yourself, at your own pace.</p>
+    <h3>When a consultation helps</h3>
+    <Next id={id} label="One-to-one with Adarshh" currency={currency}>{children}</Next>
+    {complete && <><p>For your whole chart in one place, the Complete Numerology Report reads both grids, career, money, love and six years ahead.</p><p><a href={absoluteUrl('/numerology-report')}>See the complete report</a></p></>}
     <h3>Talk to the team</h3><p>Call or WhatsApp, or email, and mention this report.</p><p translate="no">{contact.phone} · {contact.email} · www.numericcvaastu.com</p>
     <p className="fr-note">Numerology is an interpretive tradition; this report does not replace medical, financial, legal or other professional advice.</p>
   </></LocalizedContent>;

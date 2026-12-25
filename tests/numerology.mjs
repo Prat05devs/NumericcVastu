@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readChart, validBirthDate, combine, NUMBERS, kuaNumber, KUA} from '../src/lib/numerology.js';
-import {nameNumbers, phoneNumbers, readProfile} from '../src/lib/profileNumbers.js';
+import {nameNumbers, phoneNumbers, readProfile, soulNumber} from '../src/lib/profileNumbers.js';
 import {createFullReport} from '../src/lib/fullReport.js';
 import {readFileSync} from 'node:fs';
 import {createTranslator} from '../src/i18n/translator.js';
@@ -55,6 +55,15 @@ assert(year.periods.length>=1&&year.periods.every(p=>p.starts<=p.ends));
 const named=REPORT_MODELS.name({...biyyani,otherNames:['Vikram Biyani']});
 assert.equal(named.current.total,33);assert.equal(named.current.status,'friend');assert.equal(named.alternatives.length,1);
 assert(named.additions.every(a=>a.total===33+a.value));
+// Soul energy number: the vowels of the full name with Chaldean values (Viekram I, E, A = 7; Biyyani I, A, I = 3; Y not counted).
+assert.equal(named.soul.total,10);assert.equal(named.soul.number,1);assert.deepEqual(named.soul.letters.map(l=>l.letter).join(''),'IEAIAI');
+assert.equal(named.current.soul.status,'enemy'); // 1 is an enemy of Mulank 8
+assert.deepEqual(named.issues.map(i=>i.layer),['soul']);
+assert.equal(soulNumber(nameNumbers('Lynn')),null);
+assert.equal(REPORT_MODELS.name({...biyyani,name:'Lynn'}).current.soul,null);
+// Every layer, core and result has words, and every number has a first-name and soul reading for each point.
+for(const layer of Object.keys(readings.NAME_LAYERS))for(const kind of ['friend','neutral','enemy','shortTerm']){assert(readings.NAME_ALIGNED[layer][kind][1]);for(const core of ['mulank','bhagyank'])assert(readings.NAME_ALIGNMENT[layer][core][kind]);if(kind!=='friend'&&kind!=='neutral')assert(readings.ISSUES[layer][kind]);}
+for(let n=1;n<=9;n++){for(const k of Object.keys(readings.FIRST_NAME_POINTS))assert(readings.NAME_READINGS[n].first[k]);for(const k of Object.keys(readings.SOUL_POINTS))assert(readings.NAME_READINGS[n].soul[k]);}
 const mobile=REPORT_MODELS.mobile(biyyani);
 assert.equal(mobile.mobile.total,45);assert.equal(mobile.mobile.number,9);assert.equal(mobile.mobile.result,'neutral');
 // Adarshh's completed reports: which totals are lucky, neutral and to be avoided for a birth date, and the pairs of one number.
