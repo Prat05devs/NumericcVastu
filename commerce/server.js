@@ -4,6 +4,10 @@
  * same installed node_modules the build used). Both are built by scripts/hostinger-build.mjs
  * (docs/runbooks/hostinger-deployment.md).
  */
+// Hostinger counts every thread of every app on the plan towards one shared process limit (120). Two helper threads are
+// enough for file, DNS and password work here instead of Node's four; must be set before anything uses them.
+process.env.UV_THREADPOOL_SIZE ??= '2';
+
 const http = require('node:http');
 const {join} = require('node:path');
 const {pathToFileURL} = require('node:url');
@@ -32,12 +36,23 @@ async function startWeb() {
   const app = next({dir, dev: false, hostname: '0.0.0.0', port});
   await app.prepare();
   const handle = app.getRequestHandler();
-  http.createServer((req, res) => {
+  const server = http.createServer((req, res) => {
     handle(req, res).catch((error) => {
       console.error('request failed', req.url, error);
       if (!res.headersSent) { res.statusCode = 500; res.end('Internal Server Error'); }
     });
-  }).listen(port, '0.0.0.0', () => console.log(`web listening on ${port}`));
+  });
+  // Without a port this copy can never serve anyone, so it must not stay behind and use up the process limit.
+  server.on('error', (error) => { console.error(error); process.exit(1); });
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, () => stop(server, signal));
+  server.listen(port, '0.0.0.0', () => console.log(`web listening on ${port}`));
+}
+
+/** Finishes the requests in progress, then exits; after 10 seconds it exits anyway. */
+function stop(server, signal) {
+  console.log(`${signal}: shutting down`);
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(1), 10_000).unref();
 }
 
 /** Unexpected errors are written to the process log instead of silently killing the server. */

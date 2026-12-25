@@ -29,10 +29,15 @@ Environment variables: **Import .env** with the API file (a filled copy of the A
 `API_BASE_URL` (this app's address), `ALLOW_LIVE_PAYMENTS=false`, `DEV_TOOLS=false`, and for the first deploy
 `BOOTSTRAP_OWNER_EMAIL`, `BOOTSTRAP_OWNER_NAME`, `STAFF_PASSWORD` (12+ characters).
 
-The build then runs `prisma generate`, compiles contracts and API, `prisma migrate deploy`, the idempotent base seed,
+The build then runs `prisma generate`, compiles contracts and API, applies any new migrations (`prisma migrate deploy`
+runs only when the database is missing one), the idempotent base seed,
 and creates the owner if that email has no account. After the first successful deploy, **delete `STAFF_PASSWORD`**
 from the app's variables (the owner keeps the password; the owner enrols an authenticator at first sign-in).
 Set `SKIP_MIGRATIONS=true` to build without touching the database.
+
+If the build stops at `prisma migrate deploy` with `spawn … schema-engine … EACCES`, Hostinger refused to run Prisma's
+migration program. The old version stays live. Ask Hostinger to allow it, or apply the migration from a computer that can
+reach the database, then redeploy: with nothing left to apply, the build does not need the program.
 
 Check `https://<api address>/api/v1/health/ready` → `{"status":"ready"}`.
 
@@ -76,3 +81,18 @@ place a test order end to end → follow `go-live.md`.
 ## Updating
 Push to `main`; both apps rebuild. Migrations are additive, but take a database backup (hPanel → Databases →
 phpMyAdmin → Export, or the daily backups) before deploying a change that adds one.
+
+## 8. Process limit ("Max processes")
+The plan allows 120 processes for **all** its websites together, and Hostinger counts every thread: one Next.js app uses
+about 11. `www` and the bare domain each run their own copy. At the limit, sites answer slowly or with 503.
+
+In **every** Node.js app (website, API, admin, crystal shop) set these two variables, then restart the app:
+```
+UV_THREADPOOL_SIZE=2
+NODE_OPTIONS=--v8-pool-size=2
+```
+`server.js` already sets the first one for the API and admin; the second only works as a variable.
+
+If the limit is reached: hPanel → the plan's **Resource Usage** → **Stop running processes**, then open each site once.
+Copies left by older deployments keep running until this is done or the app is restarted. See Hostinger's
+[503 and too many processes](https://www.hostinger.com/support/how-to-fix-503-and-too-many-processes-errors-on-node-js-websites-at-hostinger/) guide.

@@ -56,8 +56,8 @@ describe('main-website bookings', () => {
     const link = 'https://www.numericcvaastu.com/my-report/open?pass=addon-pass&lang=en';
     const {body} = await site.post('/internal/bookings', booking(orderId, 'CREATED', {offerName: name, customer: {name: 'Bump Test', email: 'bump@example.test'}, details: {addOn: 'Complete Numerology Report', reportName: 'Bump Test'}}), auth);
     await site.post('/internal/bookings', {environment: 'live', providerOrderId: orderId, providerPaymentId: 'pay_bump', paymentStatus: 'PAID', reportUrl: link}, auth);
-    await runOutbox();
-    const mail = devMailbox().find((m) => m.to === 'bump@example.test')!;
+    // The server sends it right after answering, so wait for it rather than running the queue at the same time.
+    const mail = await vi.waitFor(() => devMailbox().find((m) => m.to === 'bump@example.test') ?? Promise.reject(new Error('not sent yet')));
     expect(mail.text).toContain(link);
     const support = await staff('SUPPORT');
     expect((await support.get(`/admin/bookings/${body.data.id}/report`)).body.data.customerLink).toBe(link);

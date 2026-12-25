@@ -6,14 +6,15 @@
  * Hostinger's Express preset runs no build command, so `postinstall` also calls this with --postinstall: it builds
  * when BUILD_TARGET is set (Hostinger) and does nothing otherwise (local installs, CI).
  *
- *   api → prisma generate, build contracts + API, then (unless SKIP_MIGRATIONS=true) apply migrations, seed the base
+ *   api → prisma generate, build contracts + API, then (unless SKIP_MIGRATIONS=true) apply any new migrations, seed the base
  *         taxonomy (idempotent) and, when BOOTSTRAP_OWNER_EMAIL + STAFF_PASSWORD are set, create the owner if missing.
  *         Entry file: server.js (starts apps/api/dist/server.js)
  *   web → build contracts + the Next app (served in place from apps/web).
  *         Entry file: server.js (both targets)
  */
-import {execSync} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {execFileSync, execSync} from 'node:child_process';
+import {chmodSync, existsSync, readdirSync, realpathSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -30,6 +31,24 @@ const run = (tool, args, dir = '.') => {
   execSync(`"${bin}" ${args}`, {cwd, stdio: 'inherit', env: process.env});
 };
 
+// The API's own compiled scripts, run by Node itself: no other program has to be allowed to run on the host.
+const script = (name, args = [], stdio = 'inherit') => {
+  console.log(`\n$ (apps/api) node dist/scripts/${name}.js`);
+  return execFileSync(process.execPath, [`dist/scripts/${name}.js`, ...args], {cwd: join(root, 'apps/api'), stdio, env: process.env});
+};
+/**
+ * Prisma applies migrations with a separate program (schema-engine-*) that Hostinger has refused to run (EACCES), which
+ * failed the whole deployment. So it is started only when a migration is waiting, after restoring its execute permission.
+ */
+const migrate = () => {
+  const pending = script('pending-migrations', [], ['ignore', 'pipe', 'inherit']).toString().split('\n').filter(Boolean);
+  if (!pending.length) return console.log('Database is up to date: no migrations to apply.');
+  console.log(`Migrations to apply: ${pending.join(', ')}`);
+  const engines = dirname(createRequire(realpathSync(join(root, 'node_modules/prisma/package.json'))).resolve('@prisma/engines/package.json'));
+  for (const file of readdirSync(engines)) if (file.startsWith('schema-engine-')) chmodSync(join(engines, file), 0o755);
+  run('prisma', 'migrate deploy');
+};
+
 if (target === 'api') {
   run('prisma', 'generate');
   run('tsc', '-p tsconfig.json', 'packages/contracts');
@@ -38,12 +57,12 @@ if (target === 'api') {
     console.log('\nSKIP_MIGRATIONS=true: database left unchanged.');
   } else {
     if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is not set; add it in hPanel → the API app → Environment variables.');
-    run('prisma', 'migrate deploy');
-    run('tsx', 'src/scripts/seed.ts', 'apps/api');
+    migrate();
+    script('seed');
     const {BOOTSTRAP_OWNER_EMAIL: email, BOOTSTRAP_OWNER_NAME: name = 'Owner', STAFF_PASSWORD: password} = process.env;
     if (email) {
       if (!password) throw new Error('BOOTSTRAP_OWNER_EMAIL is set but STAFF_PASSWORD is not.');
-      run('tsx', `src/scripts/create-staff.ts --if-missing ${JSON.stringify(email)} ${JSON.stringify(name)} OWNER`, 'apps/api');
+      script('create-staff', ['--if-missing', email, name, 'OWNER']);
     }
   }
 } else if (target === 'web') {

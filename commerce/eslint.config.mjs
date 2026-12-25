@@ -14,5 +14,7 @@ export default tseslint.config(
   },
   {files: ['apps/web/**/*.tsx', 'apps/web/**/*.ts'], plugins: {'react-hooks': reactHooks}, rules: {'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn'}},
   {files: ['**/scripts/**', '**/tests/**', 'apps/web/**'], rules: {'no-console': 'off'}},
-  {files: ['scripts/**/*.mjs'], languageOptions: {globals: {process: 'readonly', console: 'readonly', fetch: 'readonly', performance: 'readonly', Buffer: 'readonly', URL: 'readonly', setTimeout: 'readonly'}}},
+  {files: ['server.js', 'scripts/**/*.mjs'], languageOptions: {globals: {process: 'readonly', console: 'readonly', fetch: 'readonly', performance: 'readonly', Buffer: 'readonly', URL: 'readonly', setTimeout: 'readonly'}}},
+  // The Hostinger entry file is CommonJS: its launcher loads it with require().
+  {files: ['server.js'], languageOptions: {sourceType: 'commonjs', globals: {require: 'readonly', __dirname: 'readonly'}}, rules: {'@typescript-eslint/no-require-imports': 'off', 'no-console': 'off'}},
 );
