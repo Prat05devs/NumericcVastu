@@ -1,5 +1,8 @@
 import {test,expect} from '@playwright/test';
 
+// A running sale opens a pop-up over the page after a few seconds; start as a visitor who has already closed it.
+test.beforeEach(({page})=>page.addInitScript(()=>sessionStorage.setItem('nv-offer-toast','closed')));
+
 test('consultation page, WhatsApp enquiry and checkout',async({page})=>{
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/consultations');

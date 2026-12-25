@@ -1,21 +1,6 @@
 import {Cormorant_Garamond, Manrope, Noto_Serif_Devanagari} from 'next/font/google';
-import '../tailwind.css';
-import '../styles.css';
-import '../multipage.css';
-import '../heritage-bands.css';
-import '../sales-conversion.css';
-import '../course-detail.css';
-import '../gallery.css';
-import '../catalogue.css';
-import '../glass-cards.css';
-import '../home.css';
-import '../video-sections.css';
-import '../motion.css';
-import '../guide.css';
-import '../navigation.css';
-import '../seo-pages.css';
+import '../site.css';
 import {LocaleProvider} from '../i18n/LocaleProvider';
-import '../i18n/locale.css';
 import { ViewTransition } from 'react';
 import { SiteHeader } from '../components/SiteChrome';
 import Ambient from '../components/Ambient';
@@ -66,5 +51,5 @@ export const viewport = { themeColor: '#4A1F7A' };
 export default async function RootLayout({ children }) {
   // Running sales (back office → Sales & festive themes) reach every price and the top strip; refreshed each minute.
   const [sales] = await Promise.all([getWebsiteSales(), loadFigures()]);
-  return <html lang="en" className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:currencyScript}}/><link rel="preload" href="/fonts/manrope-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/></head><body><LocaleProvider><SaleProvider sales={sales}><SiteHeader/><ViewTransition default="nv-page">{children}</ViewTransition><Ambient/><SiteGuide/><AgentTools/><CurrencyPreview/><OfferToast/><FestiveDecoration/><VisitTracker/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteGraph())}/></SaleProvider></LocaleProvider></body></html>;
+  return <html lang="en" className={fontVariables} data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:currencyScript}}/><link rel="preload" href="/fonts/nv-digits.woff2" as="font" type="font/woff2" crossOrigin="anonymous"/></head><body><LocaleProvider><SaleProvider sales={sales}><SiteHeader/><ViewTransition default="nv-page">{children}</ViewTransition><Ambient/><SiteGuide/><AgentTools/><CurrencyPreview/><OfferToast/><FestiveDecoration/><VisitTracker/><script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteGraph())}/></SaleProvider></LocaleProvider></body></html>;
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readChart, validBirthDate, combine, NUMBERS, kuaNumber, KUA} from '../src/lib/numerology.js';
+import {readChart, validBirthDate, combine, NUMBERS, kuaCalculation, KUA} from '../src/lib/numerology.js';
 import {nameNumbers, phoneNumbers, readProfile, soulNumber} from '../src/lib/profileNumbers.js';
 import {createFullReport} from '../src/lib/fullReport.js';
 import {readFileSync} from 'node:fs';
@@ -26,11 +26,11 @@ assert.equal(profile.phoneAnalysis.mulank,'neutral');assert.equal(profile.phoneA
 assert.equal(profile.nameAnalysis.total,29);assert.equal(profile.nameAnalysis.number,2);
 assert.deepEqual(profile.vedicCounts,{1:0,2:2,3:1,4:0,5:2,6:0,7:0,8:0,9:1});
 assert.equal(profile.phoneAnalysis.name,'enemy');
-assert.equal(kuaNumber(2002,'male'),7);
+assert.equal(kuaCalculation(2002,'male').number,7);
 assert.deepEqual(KUA[7].favourable.map(p=>[p.key,p.direction]),[['growth','West'],['wellbeing','South-west'],['success','North-west'],['relationships','North-east']]);
 for(const entry of Object.values(KUA)){assert.equal(new Set(entry.favourable.map(p=>p.direction)).size,4);assert.equal(entry.best,entry.favourable.find(p=>p.key==='success').direction)}
-assert.equal(kuaNumber(1990,'male'),1);assert.equal(kuaNumber(1990,'female'),8);
-assert.equal(kuaNumber(2000,'male'),9);assert.equal(kuaNumber(2000,'female'),6);
+assert.equal(kuaCalculation(1990,'male').number,1);assert.equal(kuaCalculation(1990,'female').number,8);
+assert.equal(kuaCalculation(2000,'male').number,9);assert.equal(kuaCalculation(2000,'female').number,6);
 assert(validBirthDate('2000-02-29',today));
 for(const dob of ['1900-02-29','1990-02-31','0000-01-01','1899-12-31','2027-01-01','1990-00-00','invalid']){
  assert(!validBirthDate(dob,today));assert.throws(()=>readChart(dob,'',today));

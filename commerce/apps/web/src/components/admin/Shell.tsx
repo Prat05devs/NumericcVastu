@@ -141,13 +141,13 @@ export function Shell({children}: {children: React.ReactNode}) {
 
   return (
     <Ctx.Provider value={staff}>
-      <div className="nva min-h-screen bg-background font-sans text-foreground lg:grid lg:grid-cols-[268px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen border-r border-sidebar-border bg-sidebar lg:block" aria-label="Back office menu">{sidebar}</aside>
+      <div className="nva min-h-screen bg-background font-sans text-foreground lg:grid lg:grid-cols-[268px_minmax(0,1fr)] print:block">
+        <aside className="sticky top-0 hidden h-screen border-r border-sidebar-border bg-sidebar lg:block print:hidden" aria-label="Back office menu">{sidebar}</aside>
         <Sheet open={menu} onOpenChange={setMenu}>
           <SheetContent side="left" className="bg-sidebar p-0"><SheetTitle>Menu</SheetTitle><SheetDescription>Back office pages</SheetDescription>{sidebar}</SheetContent>
         </Sheet>
         <div className="flex min-w-0 flex-col">
-          <header className="sticky top-0 z-30 flex items-center gap-3 border-b bg-background/85 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-30 flex items-center gap-3 print:hidden border-b bg-background/85 px-4 py-3 backdrop-blur-md sm:px-6 lg:px-8">
             <Button variant="outline" size="icon" className="lg:hidden" aria-label="Open menu" onClick={() => setMenu(true)}><Menu /></Button>
             <h1 className="m-0 hidden truncate text-xl font-extrabold text-deep sm:block">{current?.text ?? 'Back office'}</h1>
             <button onClick={() => setSearch(true)} className="ml-auto flex h-10 w-full max-w-[340px] cursor-pointer items-center gap-2.5 rounded-lg border bg-white px-3 text-sm text-muted-foreground shadow-xs hover:bg-accent sm:w-[300px]">

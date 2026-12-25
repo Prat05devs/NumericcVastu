@@ -3,6 +3,7 @@ import {Fragment, useMemo, useState} from 'react';
 import {ChevronDown, ChevronRight, MessageCircle, MousePointerClick, Search} from 'lucide-react';
 import {FUNNELS, type AnalyticsSummary, type Funnel, type FunnelId} from '@sc/contracts';
 import {useResource, Loading} from '@/components/admin/kit';
+import {Stat} from '@/components/admin/Stat';
 import {Card, CardContent, CardDescription, CardHeader, CardTitle} from '@/components/ui/card';
 import {Badge} from '@/components/ui/badge';
 import {Input} from '@/components/ui/input';
@@ -55,10 +56,6 @@ export default function Analytics() {
       </Card>}
     </>}
   </>;
-}
-
-function Stat({label, value, foot}: {label: string; value: string; foot: string}) {
-  return <Card><CardContent className="grid gap-1 pt-6"><span className="text-sm font-semibold text-muted-foreground">{label}</span><b className="truncate text-[28px] leading-tight font-extrabold text-deep tabular-nums">{value}</b><span className="text-xs text-muted-foreground">{foot}</span></CardContent></Card>;
 }
 
 function Daily({daily}: {daily: AnalyticsSummary['daily']}) {

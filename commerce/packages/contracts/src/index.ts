@@ -6,4 +6,5 @@ export * from './catalogue.js';
 export * from './schemas.js';
 export * from './journal.js';
 export * from './analytics.js';
+export * from './reports.js';
 export * from './figures.js';

@@ -52,6 +52,11 @@ describe('journal', () => {
     expect(saved.status).toBe(200);
     expect(saved.body.data.version).toBe(1);
 
+    // An uploaded photo is public; one whose file is gone is "not found", and that answer is never cached.
+    expect((await pub.get(`/media/${cover}`)).status).toBe(200);
+    const gone = await pub.get(`/media/${cover.replace(/[^/]+$/, '01MAMA0999DVMPVR6SXZ029NYF.webp')}`);
+    expect([gone.status, gone.headers['cache-control']]).toEqual([404, 'no-store']);
+
     // Drafts never reach the website.
     expect((await pub.get('/site/journal/numerology-for-beginners')).status).toBe(404);
 

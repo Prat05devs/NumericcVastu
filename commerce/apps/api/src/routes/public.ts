@@ -295,7 +295,8 @@ route(r, {method: 'get', path: '/media/*key', access: 'PUBLIC', tag: 'Content', 
     if (!media) throw notFound();
   }
   res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-  res.sendFile(key, {root: env().STORAGE_LOCAL_DIR, dotfiles: 'deny'});
+  await new Promise<void>((done, fail) => res.sendFile(key, {root: env().STORAGE_LOCAL_DIR, dotfiles: 'deny'},
+    (error) => { if (!error || res.headersSent) done(); else fail((error as {status?: number}).status === 404 ? notFound('File') : error); }));
 });
 
 // ───────────── Partner link click (→ signed attribution token; the web app sets it as a first-party cookie)

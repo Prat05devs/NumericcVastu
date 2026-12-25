@@ -35,7 +35,6 @@ export function asset(rel) {
   }
   throw new Error(`Report asset missing: ${rel} (looked in ${candidateRoots().join(', ')})`);
 }
-export const assetRoots = candidateRoots;
 const FONTS = {
   Manrope: [['Manrope-400', 400], ['Manrope-700', 700], ['Manrope-800', 800]],
   Cormorant: [['Cormorant-600', 600], ['Cormorant-700', 700], ['Cormorant-600i', 600, 'italic']],

@@ -45,3 +45,6 @@
 @layer base {
   * { @apply border-border outline-ring/50; }
 }
+
+/* Printing or saving as PDF: shadows come out as grey blocks on paper. */
+@media print { .nva * { box-shadow: none !important; } }

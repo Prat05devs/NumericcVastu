@@ -7,6 +7,7 @@ import {AppError, notFound} from '../lib/errors.js';
 import {ulid} from '../lib/ids.js';
 import {noStore, param, parse, route, send, toPlain, mounted} from '../lib/http.js';
 import {audit} from '../lib/audit.js';
+import {csv} from '../lib/csv.js';
 import {enqueue} from '../lib/outbox.js';
 import {getSetting} from '../lib/settings.js';
 import {transaction, isUniqueViolation} from '../lib/tx.js';
@@ -55,11 +56,9 @@ route(r, {method: 'put', path: '/discounts/:id', access: 'STAFF:marketing.write'
 route(r, {method: 'get', path: '/newsletter/export', access: 'STAFF:marketing.write', tag: 'Admin marketing', summary: 'CSV of active newsletter subscribers'}, staff('marketing.write'), async (_req, res) => {
   noStore(res);
   const rows = await prisma.newsletterSubscriber.findMany({where: {unsubscribedAt: null}, orderBy: {createdAt: 'desc'}});
-  const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-  const csv = ['email,source,subscribed_at', ...rows.map((s) => [s.email, s.source, s.createdAt.toISOString()].map(cell).join(','))].join('\n');
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="newsletter-${new Date().toISOString().slice(0, 10)}.csv"`);
-  res.send(csv);
+  res.send(csv([['email', 'source', 'subscribed_at'], ...rows.map((s) => [s.email, s.source, s.createdAt.toISOString()])]));
 });
 
 // ───────────── Festive / sale campaigns (automatic discount + site decoration)

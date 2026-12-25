@@ -64,8 +64,12 @@ hPanel → **Advanced → Cron Jobs**, custom command:
 Jobs are finite and leased; overlapping runs are safe. Without cron, unpaid orders and stock holds are not released.
 
 ## 5. Media
-`STORAGE_DRIVER=local` keeps uploads inside the build folder, which **each redeploy replaces**. Fine for a demo; before
-real products are uploaded use S3-compatible storage (Cloudflare R2 / Backblaze B2) with a CDN domain:
+With `STORAGE_DRIVER=local`, `STORAGE_LOCAL_DIR` must be a folder **outside** the app, for example
+`/home/<account>/numericcvaastu-media` (no name in the path may start with a dot). The default, `.storage`, sits inside the
+build folder, which **each redeploy replaces**: every uploaded blog and product photo is lost. Create the folder in hPanel →
+File Manager before the first upload; it then holds `journal/` and `products/`. Back it up like the database.
+
+For many product photos use S3-compatible storage (Cloudflare R2 / Backblaze B2) with a CDN domain instead:
 `STORAGE_DRIVER=s3`, the `OBJECT_STORAGE_*` variables and `PUBLIC_MEDIA_BASE_URL`, and allow `PUT` from the web origin
 in the bucket's CORS.
 

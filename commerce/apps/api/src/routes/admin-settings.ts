@@ -9,12 +9,14 @@ import {logger} from '../lib/logger.js';
 import {hashPassword} from '../lib/crypto.js';
 import {noStore, param, parse, route, send, toPlain, mounted} from '../lib/http.js';
 import {audit} from '../lib/audit.js';
+import {csv} from '../lib/csv.js';
 import {SETTINGS, getSetting, putSetting, type SettingKey} from '../lib/settings.js';
 import {deleteSecret, secretSummary, setSecret} from '../lib/secrets.js';
 import {isUniqueViolation} from '../lib/tx.js';
 import {auditCtx, requireStaff, staffOf} from '../middleware/auth.js';
 import {keyStatus, paymentMode, PROVIDERS, secretName} from '../providers/payments/index.js';
 import {runJobs, JOBS, type JobName} from '../services/jobs.js';
+import {salesReport, salesRows} from '../services/reports.js';
 
 export const adminSettingsRouter = mounted(Router(), '/admin');
 const r = adminSettingsRouter;
@@ -61,23 +63,20 @@ route(r, {method: 'get', path: '/overview', access: 'STAFF:overview.read', tag: 
   }));
 });
 const ReportQuery = z.object({from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), format: z.enum(['json', 'csv']).default('json')});
-route(r, {method: 'get', path: '/reports/sales', access: 'STAFF:reports.read', tag: 'Admin reports', summary: 'Daily paid sales, discounts, refunds; CSV export', query: ReportQuery}, staff('reports.read'), async (req, res) => {
+route(r, {method: 'get', path: '/reports/sales', access: 'STAFF:reports.read', tag: 'Admin reports', summary: 'Paid website and shop sales for a date range (IST days): totals, items and days, or one row per sale as CSV', query: ReportQuery}, staff('reports.read'), async (req, res) => {
   noStore(res);
   const q = parse(ReportQuery, req.query);
-  const from = new Date(`${q.from}T00:00:00Z`), to = new Date(`${q.to}T23:59:59.999Z`);
-  if (to < from || to.getTime() - from.getTime() > 400 * 86_400_000) throw new AppError('VALIDATION_FAILED', 422, 'Choose a range of up to 400 days.');
-  const rows = await prisma.$queryRaw<{day: string; orders: bigint; gross: bigint; discount: bigint; shipping: bigint; tax: bigint; refunded: bigint}[]>`
-    SELECT DATE_FORMAT(paid_at, '%Y-%m-%d') AS day, COUNT(*) AS orders, SUM(total_paise) AS gross, SUM(discount_paise) AS discount, SUM(shipping_paise) AS shipping, SUM(tax_paise) AS tax, SUM(refunded_paise) AS refunded
-    FROM orders WHERE paid_at BETWEEN ${from} AND ${to} GROUP BY day ORDER BY day`;
-  const data = rows.map((r) => ({day: r.day, orders: Number(r.orders), grossPaise: String(r.gross ?? 0), discountPaise: String(r.discount ?? 0), shippingPaise: String(r.shipping ?? 0), taxPaise: String(r.tax ?? 0), refundedPaise: String(r.refunded ?? 0)}));
-  await audit(prisma, auditCtx(req, res), 'report.sales', 'report', null, {from: q.from, to: q.to, format: q.format});
+  const from = new Date(`${q.from}T00:00:00+05:30`), to = new Date(`${q.to}T23:59:59.999+05:30`);
+  if (!(to >= from) || to.getTime() - from.getTime() > 400 * 86_400_000) throw new AppError('VALIDATION_FAILED', 422, 'Choose a start date before the end date, up to 400 days apart.');
   if (q.format === 'csv') {
+    const file = csv(await salesRows(from, to));
+    await audit(prisma, auditCtx(req, res), 'report.sales', 'report', null, {from: q.from, to: q.to, format: q.format});
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-    res.setHeader('Content-Disposition', `attachment; filename="sales-${q.from}-${q.to}.csv"`);
-    res.send(['day,orders,gross_paise,discount_paise,shipping_paise,tax_paise,refunded_paise', ...data.map((d) => [d.day, d.orders, d.grossPaise, d.discountPaise, d.shippingPaise, d.taxPaise, d.refundedPaise].join(','))].join('\n'));
+    res.setHeader('Content-Disposition', `attachment; filename="sales-${q.from}-to-${q.to}.csv"`);
+    res.send(file);
     return;
   }
-  send(res, data);
+  send(res, {from: q.from, to: q.to, ...(await salesReport(from, to))} satisfies C.SalesReport);
 });
 route(r, {method: 'get', path: '/audit', access: 'STAFF:audit.read', tag: 'Admin audit', summary: 'Audit viewer (redacted)'}, staff('audit.read'), async (req, res) => {
   noStore(res);

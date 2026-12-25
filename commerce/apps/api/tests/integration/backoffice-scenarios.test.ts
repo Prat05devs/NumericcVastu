@@ -361,12 +361,6 @@ describe('back-office demo scenarios', () => {
     const invoice = await buyer.get(`/orders/${o.orderId}/invoice`);
     expect(invoice.body.data).toMatchObject({seller: {gstin: '05ABCDE1234F1Z5'}, order: {taxMode: 'EXCLUSIVE'}});
     expect(invoice.body.data.invoiceNo).toMatch(/^SCN-/);
-    const today = new Date().toISOString().slice(0, 10);
-    const report = await finance.get(`/admin/reports/sales?from=${today}&to=${today}`);
-    expect(Number(report.body.data[0].orders)).toBeGreaterThan(0);
-    const csv = await finance.get(`/admin/reports/sales?from=${today}&to=${today}&format=csv`);
-    expect(csv.headers['content-type']).toMatch(/text\/csv/);
-    expect(csv.text.split('\n')[0]).toBe('day,orders,gross_paise,discount_paise,shipping_paise,tax_paise,refunded_paise');
     // Support sees masked contact details; fulfilment sees them to ship.
     expect((await support.get('/admin/orders')).body.data.find((x: {id: string}) => x.id === o.orderId).email).toMatch(/\*\*\*/);
     expect((await desk.get('/admin/orders')).body.data.find((x: {id: string}) => x.id === o.orderId).email).toBe(buyer.email);

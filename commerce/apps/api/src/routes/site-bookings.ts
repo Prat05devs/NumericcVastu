@@ -7,6 +7,7 @@ import {ulid} from '../lib/ids.js';
 import {decrypt, encrypt, safeEqual} from '../lib/crypto.js';
 import {noStore, param, parse, route, send, toPlain} from '../lib/http.js';
 import {audit} from '../lib/audit.js';
+import {csv} from '../lib/csv.js';
 import {maskEmail} from '../lib/redact.js';
 import {auditCtx, requireStaff} from '../middleware/auth.js';
 import {enqueue} from '../lib/outbox.js';
@@ -204,16 +205,15 @@ route(r, {method: 'get', path: '/admin/bookings/export', access: 'STAFF:requests
   noStore(res);
   const consent = req.query.consent === '1';
   const rows = await prisma.serviceBooking.findMany({where: {paymentStatus: {in: ['PAID', 'REFUNDED']}, ...(consent && {marketingConsent: true})}, orderBy: {paidAt: 'desc'}, take: 5000});
-  const cell = (v: unknown) => { const t = String(v ?? '').replace(/\r?\n/g, ' '); return /[",]/.test(t) || /^[=+\-@]/.test(t) ? `"${t.replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"` : t; };
   const head = ['Paid on', 'Booking', 'Type', 'Amount', 'Currency', 'Coupon', 'Payment status', 'Follow-up', 'Name', 'WhatsApp', 'Email', 'City', 'Agreed to offers', 'Payment ID'];
   const lines = rows.map((b) => {
     const {customer} = contactOf(b.contactRef);
-    return [b.paidAt?.toISOString().slice(0, 10), b.offerName, b.kind, (Number(b.amountMinor) / 100).toFixed(2), b.currency, b.couponCode, b.paymentStatus, b.status, customer.name, customer.phone, customer.email, customer.city, b.marketingConsent ? 'Yes' : 'No', b.providerPaymentId].map(cell).join(',');
+    return [b.paidAt?.toISOString().slice(0, 10), b.offerName, b.kind, (Number(b.amountMinor) / 100).toFixed(2), b.currency, b.couponCode, b.paymentStatus, b.status, customer.name, customer.phone, customer.email, customer.city, b.marketingConsent ? 'Yes' : 'No', b.providerPaymentId];
   });
   await audit(prisma, auditCtx(req, res), 'booking.export', 'service_booking', consent ? 'consented' : 'all', {count: rows.length});
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="numericcvaastu-${consent ? 'opted-in-customers' : 'website-bookings'}-${new Date().toISOString().slice(0, 10)}.csv"`);
-  res.send('\uFEFF' + [head.join(','), ...lines].join('\r\n'));
+  res.send(csv([head, ...lines]));
 });
 
 route(r, {method: 'get', path: '/admin/bookings/:id', access: 'STAFF:requests.read', tag: 'Admin requests', summary: 'Open a booking with contact and intake details (audited)'}, requireStaff('requests.read'), async (req, res) => {

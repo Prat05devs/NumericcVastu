@@ -136,19 +136,16 @@ export function getPrice(offer: Offer, currency: Currency = 'INR', now = new Dat
   const discount = promotion.discountUsdCents ?? Math.round(offer.priceUsdCents * promotion.discountPaise / offer.pricePaise / 100) * 100;
   return Math.max(0, offer.priceUsdCents - discount);
 }
-export function getPricePaise(offer: Offer, now = new Date()): number {
-  return getPrice(offer, 'INR', now);
-}
 export function formatPrice(offer: Offer, now = new Date(), currency: Currency = 'INR'): string {
   return new Intl.NumberFormat(currency === 'INR' ? 'en-IN' : 'en-US', {style:'currency',currency,maximumFractionDigits:0}).format(getPrice(offer, currency, now)/100);
 }
-/** Both labels, for pages that are cached once and shown to visitors in and outside India. */
 /** The struck-out price and badge, while the offer's promotion window is open. */
 export function promoFor(offer: Offer, now = new Date()) {
   if (!offer.wasPaise || !offer.promoUntil || now.getTime() > Date.parse(offer.promoUntil)) return null;
   return {label: offer.promoLabel ?? '', wasPaise: offer.wasPaise, wasUsdCents: offer.wasUsdCents ?? null};
 }
 
+/** Both labels, for pages that are cached once and shown to visitors in and outside India. */
 export function priceLabels(offer: Offer, now = new Date()): Record<Currency, string> {
   return {INR: formatPrice(offer, now, 'INR'), USD: formatPrice(offer, now, 'USD')};
 }

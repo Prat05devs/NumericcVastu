@@ -15812,7 +15812,7 @@
         "tags": [
           "Admin reports"
         ],
-        "summary": "Daily paid sales, discounts, refunds; CSV export",
+        "summary": "Paid website and shop sales for a date range (IST days): totals, items and days, or one row per sale as CSV",
         "x-access": "STAFF:reports.read",
         "security": [
           {

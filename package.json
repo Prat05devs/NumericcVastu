@@ -17,14 +17,12 @@
   "dependencies": {
     "@react-pdf/renderer": "^4.9.0",
     "astronomy-engine": "^2.1.19",
-    "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
     "motion": "^13.4.6",
     "next": "^16.5.3",
     "node-html-parser": "^7.1.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "tailwind-merge": "^3.7.0"
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.58.0",

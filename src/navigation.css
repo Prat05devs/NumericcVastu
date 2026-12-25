@@ -39,7 +39,6 @@ html { scroll-padding-top: calc(var(--site-header-height, 170px) + 16px); }
 .nv-nav-trigger[aria-expanded=true] svg { transform: rotate(180deg); }
 .nv-mega-panel { position: absolute; top: 100%; left: 0; right: 0; background: var(--ivory); border-top: 1px solid var(--line); border-bottom: 1px solid var(--gold-soft); box-shadow: 0 24px 36px #2a10461a; max-height: calc(100dvh - var(--site-header-height, 174px) - 20px); overflow-y: auto; overscroll-behavior: contain; }
 .nv-mega-inner { padding-top: 28px; padding-bottom: 26px; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 38px; }
-.nv-menu-content { min-width: 0; }
 .nv-menu-intro { color: var(--muted); font-size: 12px; padding: 0 0 21px; margin: 0; }
 .nv-menu-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .nv-menu-column { min-width: 0; }

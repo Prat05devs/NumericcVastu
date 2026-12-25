@@ -199,7 +199,6 @@ export function reductionSteps(total) {
   while (steps.at(-1) > 9) steps.push(String(steps.at(-1)).split('').reduce((sum, d) => sum + Number(d), 0));
   return steps;
 }
-export const kuaNumber = (year, gender) => kuaCalculation(year, gender).number;
 
 /** One-line themes for each life period, condensed from the full report's Maha Dasha chapter. */
 export const PERIOD_THEME = {

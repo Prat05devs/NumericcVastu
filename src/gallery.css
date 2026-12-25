@@ -72,24 +72,3 @@
 }
 
 /* Curated photo strip used on the homepage and About page. */
-.photo-strip{padding:90px 0 20px}
-.photo-strip-heading{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:end;margin-bottom:38px}
-.photo-strip-heading h2 em{color:var(--terra)}
-.photo-strip-heading p{font-size:15px;margin-bottom:10px}
-.photo-strip-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;grid-template-rows:230px 230px;gap:16px}
-.photo-strip-grid figure{margin:0;position:relative;border-radius:14px;overflow:hidden;background:var(--sand)}
-.photo-strip-grid figure:first-child{grid-row:1/span 2}
-.photo-strip-image{position:absolute;inset:0}
-.photo-strip-image img{object-fit:cover;object-position:center 30%}
-.photo-strip-grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:36px 16px 14px;background:linear-gradient(transparent,#1e1a24d0);color:var(--ivory);font-size:14.5px;line-height:1.45;font-weight:600}
-.photo-strip-grid figcaption small{display:block;font-size:12.5px;letter-spacing:1.5px;text-transform:uppercase;color:#c39ce6;margin-bottom:3px}
-@media(max-width:800px){
- .photo-strip{padding-top:65px}
- .photo-strip-heading{grid-template-columns:1fr;gap:16px}
- .photo-strip-grid{grid-template-columns:1fr 1fr;grid-template-rows:280px 200px 200px}
- .photo-strip-grid figure:first-child{grid-row:auto;grid-column:1/-1}
-}
-@media(max-width:600px){
- .photo-strip-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:240px}
- .photo-strip-grid figure:first-child{grid-column:auto}
-}
