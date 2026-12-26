@@ -6,6 +6,7 @@ import {attributionToken} from '../../src/services/affiliates.js';
 import {createHmac} from 'node:crypto';
 import {presignS3Put} from '../../src/lib/storage.js';
 import {resetEnvForTests} from '../../src/config/env.js';
+import {allowedOrigins} from '../../src/middleware/core.js';
 
 describe('crypto', () => {
   it('AES-GCM round-trips and detects tampering', () => {
@@ -75,5 +76,18 @@ describe('S3 presign', () => {
     expect(url.searchParams.get('X-Amz-Signature')).toMatch(/^[0-9a-f]{64}$/);
     Object.assign(process.env, {STORAGE_DRIVER: 'local'});
     resetEnvForTests();
+  });
+});
+
+describe('allowed addresses', () => {
+  it('accepts each listed address with and without www, and nothing else', () => {
+    const before = process.env['CORS_ORIGINS'];
+    process.env['CORS_ORIGINS'] = 'https://admin.shop.example, https://www.shop.example';
+    resetEnvForTests();
+    const allowed = allowedOrigins();
+    process.env['CORS_ORIGINS'] = before;
+    resetEnvForTests();
+    for (const o of ['https://admin.shop.example', 'https://www.shop.example', 'https://shop.example']) expect(allowed.has(o)).toBe(true);
+    for (const o of ['http://shop.example', 'https://evil.example', 'https://shop.example.evil.example', 'https://wwwshop.example']) expect(allowed.has(o)).toBe(false);
   });
 });

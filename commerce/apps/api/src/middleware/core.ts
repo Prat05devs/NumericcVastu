@@ -24,9 +24,11 @@ export function requestContext(req: Request, res: Response, next: NextFunction) 
 
 export const cookies = (res: Response): Record<string, string | undefined> => res.locals['cookies'] ?? {};
 
+/** An address with and without its `www.`: one website, one owner, and visitors arrive at both. */
+const bothForms = (origin: string): string[] => [origin, origin.includes('://www.') ? origin.replace('://www.', '://') : origin.replace('://', '://www.')];
 /** Allowlisted CORS with credentials. Webhooks and cron are server-to-server and need no CORS. */
 export function allowedOrigins(): Set<string> {
-  return new Set(env().CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean));
+  return new Set(env().CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean).flatMap(bothForms));
 }
 export function cors(req: Request, res: Response, next: NextFunction) {
   const origin = req.get('Origin');
