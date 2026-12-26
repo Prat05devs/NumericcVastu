@@ -75,6 +75,11 @@ redeploy replaces the app's own folder with everything in it. Leave `STORAGE_LOC
 outside the app (no name in it may start with a dot). The folder is made with the first upload and holds `journal/` and
 `products/`. Back it up like the database; to restore, extract the copy there in hPanel → File Manager.
 
+The main website's videos can live here too, so that a deployment does not download them every time: upload the `.mp4`
+files of `public/videos` to `numericcvaastu-media/website/videos` (and those of `public/videos/bg` to `website/videos/bg`).
+Open `https://<api address>/api/v1/media/website/videos/student-feedback-01.mp4`; when every video plays there, delete it
+from `public/videos`. Its address on the website stays the same. Keep the posters in the repository.
+
 For many product photos use S3-compatible storage (Cloudflare R2 / Backblaze B2) with a CDN domain instead:
 `STORAGE_DRIVER=s3`, the `OBJECT_STORAGE_*` variables and `PUBLIC_MEDIA_BASE_URL`, and allow `PUT` from the web origin
 in the bucket's CORS.

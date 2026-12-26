@@ -38,6 +38,9 @@ const nextConfig={
     {source:'/my-report/:path*',headers:[{key:'Cache-Control',value:'private, no-store'},{key:'X-Robots-Tag',value:'noindex'}]},
     {source:'/checkout',headers:[{key:'X-Robots-Tag',value:'noindex'}]},
   ];},
+  // A video that is not in public/videos comes from the back office's media folder on the server
+  // (commerce/docs/runbooks/hostinger-deployment.md, "Media"), so large files can stay out of the repository.
+  async rewrites(){return [{source:'/videos/:path*',destination:`${(process.env.COMMERCE_API_URL||'https://api.numericcvaastu.com').replace(/\/+$/,'')}/api/v1/media/website/videos/:path*`}]},
   async redirects(){return [
     // Hostinger serves the bare domain directly; send it to the canonical www address.
     {source:'/:path*',has:[{type:'host',value:'numericcvaastu.com'}],destination:'https://www.numericcvaastu.com/:path*',permanent:true},
