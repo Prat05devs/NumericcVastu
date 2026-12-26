@@ -39,7 +39,7 @@ See [calculation references and differences requiring review](docs/NUMEROLOGY-ME
 
 Use the navigation **EN / हिं** button to switch the interface and report between English and Hindi. The choice persists locally. See [localization conventions](docs/LOCALIZATION.md). Original quotations and external provider content retain their own language.
 
-Checks: `npm run test:numerology`, `npm run typecheck`, `npm run build`, `npm run test:catalogue` (after building), and `npm test`.
+Checks: `npm run test:payments`, `npm run test:checkout`, `npm run test:numerology`, `npm run typecheck`, `npm run build`, `npm run test:catalogue` (after building), and `npm test`. GitHub runs all but the last on every push ([website.yml](.github/workflows/website.yml)).
 
 The grouped header and page search are documented in [docs/NAVIGATION.md](docs/NAVIGATION.md). Use `npm run build` followed by `npx playwright test --config=playwright.production.config.js` for a complete browser check against production on port 3002. The development preview remains on port 3001.
 
@@ -59,7 +59,6 @@ Agents can read any page as Markdown (send `Accept: text/markdown`; `src/proxy.j
 
 Articles are written in the commerce back office (**Journal (website blog)**) or in code (`src/data/posts/`); `src/lib/journal.js` merges both for every page, the sitemap and `llms.txt`. See [docs/JOURNAL.md](docs/JOURNAL.md).
 
-## Back office (backend)
+## Back office and crystal shop (commerce)
 
-`backend/` is a separate Next.js app: the back office dashboard and the commerce API shared by this website and numericcvaastucrystal.in. Coupons, affiliate links, festive sales and their decorations, Razorpay and PayPal test and live keys, and AI model keys are managed there instead of in code. Run it with `cd backend && npm install && npm run dev` (port 4000). See [backend/README.md](backend/README.md) and the design in [docs/BACKEND.md](docs/BACKEND.md). The website does not call it yet.
-
+[`commerce/`](commerce/README.md) holds the crystal shop, the API and the back office that both websites share: coupons, partner links, festive sales, bookings, reports, the journal and payment keys. This website reads sales, coupons and articles from that API, and sends it every booking (`src/lib/bookings.js`, `COMMERCE_API_URL`, `SITE_BOOKINGS_SECRET`).

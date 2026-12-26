@@ -38,7 +38,6 @@ Apple M1 / 8 cores / local MySQL, one API process, rate limits off: browse 444 r
 5. Real product list, original photos, lab reports.
 6. SMTP mailbox (e.g. orders@…), object storage (Cloudflare R2/B2) credentials.
 7. Partner programme: commission rates, hold period, minimum payout, and whether TDS applies (Section 194H, 2 % above ₹20,000/year as of FY 2025-26 — confirm with your accountant).
-8. Whether to delete the superseded `backend/` prototype at the repo root.
 
 ## Unsupported on Hostinger shared hosting (by design, documented)
 No Redis/queues/WebSockets: jobs run from cron every minute (emails can lag up to ~1 minute; sign-in codes are sent immediately). Rate limits are per process (fine for one API process). Local disk is not durable for media → object storage required.

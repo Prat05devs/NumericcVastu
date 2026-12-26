@@ -20,7 +20,7 @@ Instagram does not let websites read follower counts by scraping the profile pag
 5. **Get the Page token, which does not expire.** Run `GET /me/accounts` with the long-lived token. Copy the Page's `access_token` and `id`.
 6. **Get the Instagram account ID.** Run `GET /PAGE_ID?fields=instagram_business_account` with the Page token. Copy `instagram_business_account.id`.
 7. **Check it.** Paste the Page token into the [Access Token Debugger](https://developers.facebook.com/tools/debug/accesstoken/). *Expires* should say **Never**.
-8. **Add both to Vercel** (*Project → Settings → Environment Variables*), then redeploy:
+8. **Add both to the website's environment variables** in Hostinger (hPanel), then redeploy:
    - `INSTAGRAM_ACCESS_TOKEN` = the Page token
    - `INSTAGRAM_USER_ID` = the Instagram account ID
 
