@@ -819,6 +819,7 @@ model ServiceBooking {
   couponCode        String?   @map("coupon_code") @db.VarChar(40)
   discountMinor     BigInt    @default(0) @map("discount_minor") // amountMinor is after the discount
   listAmountMinor   BigInt?   @map("list_amount_minor")
+  refundedMinor     BigInt    @default(0) @map("refunded_minor") // given back so far; a part refund leaves paymentStatus PAID
   customerKey       String?   @map("customer_key") @db.Char(64) // sha256 of the WhatsApp number: per-customer coupon limits, repeat clients
   marketingConsent  Boolean   @default(false) @map("marketing_consent")
   mailedAt          DateTime? @map("mailed_at") @db.DateTime(3) // confirmation emails queued

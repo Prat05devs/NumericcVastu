@@ -450,11 +450,12 @@ route(r, {method: 'post', path: '/orders/:id/cancel', access: 'ORDER_OWNER', tag
     }
     if (['PAID', 'PROCESSING'].includes(o.status)) {
       await tx.orderEvent.create({data: {id: ulid(), orderId: o.id, actorId: customerOf(res)?.user.id ?? null, fromStatus: o.status, toStatus: o.status, reason: `CANCELLATION_REQUESTED: ${reason ?? 'no reason given'}`}});
-      await enqueue(tx, 'finance.alert', {orderId: o.id, kind: 'CANCELLATION_REQUESTED'}, `cancel_req:${o.id}`);
+      await enqueue(tx, 'finance.alert', {orderId: o.id, kind: 'CANCELLATION_REQUESTED', reason}, `cancel_req:${o.id}`);
       return {status: o.status, cancellationRequested: true, message: 'We have received your request; our team will confirm and refund if the order has not shipped.'};
     }
     throw new AppError('ILLEGAL_TRANSITION', 409, 'This order can no longer be cancelled. You may be able to request a return after delivery.');
   });
+  runOutboxSoon();
   send(res, outcome);
 });
 route(r, {method: 'post', path: '/orders/:id/returns', access: 'ORDER_OWNER', tag: 'Orders', summary: 'Request a return where the configured policy allows', body: C.ReturnRequest}, async (req, res) => {

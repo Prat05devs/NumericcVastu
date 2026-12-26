@@ -14,7 +14,7 @@ import {idempotent} from '../lib/idempotency.js';
 import {maskEmail} from '../lib/redact.js';
 import {transaction, affected} from '../lib/tx.js';
 import {auditCtx, requireStaff, staffOf} from '../middleware/auth.js';
-import {lockOrder, moveOrder, releaseHolds, restock} from '../services/orders.js';
+import {lockOrder, moveOrder, notShipped, releaseHolds, restock} from '../services/orders.js';
 import {requestRefund} from '../services/refunds.js';
 import {couriers} from '../providers/shipping/manual.js';
 import {dispatchParcels, matchSheet, ordersToSend} from '../services/dispatch.js';
@@ -43,7 +43,7 @@ route(r, {method: 'get', path: '/orders', access: 'STAFF:orders.read', tag: 'Adm
 function allowedActions(status: string, paymentStatus: string) {
   return {
     markProcessing: status === 'PAID', fulfill: ['PAID', 'PROCESSING'].includes(status), cancelUnpaid: ['AWAITING_PAYMENT', 'PAYMENT_FAILED'].includes(status),
-    refund: ['CAPTURED', 'PARTIALLY_REFUNDED'].includes(paymentStatus), approveReview: status === 'PAID_REVIEW', reconcile: ['AWAITING_PAYMENT', 'PAYMENT_FAILED', 'CANCELLED'].includes(status),
+    refund: ['CAPTURED', 'PARTIALLY_REFUNDED'].includes(paymentStatus), restock: notShipped(status), approveReview: status === 'PAID_REVIEW', reconcile: ['AWAITING_PAYMENT', 'PAYMENT_FAILED', 'CANCELLED'].includes(status),
   };
 }
 route(r, {method: 'get', path: '/orders/:id', access: 'STAFF:orders.read', tag: 'Admin orders', summary: 'Order timeline with action gating'}, staff('orders.read'), async (req, res) => {
@@ -137,13 +137,13 @@ route(r, {method: 'patch', path: '/delivery-feedback/:id', access: 'STAFF:orders
   if (n.count !== 1) throw notFound('Feedback');
   send(res, {id: param(req, 'id'), status});
 });
-route(r, {method: 'post', path: '/orders/:id/refund', access: 'STAFF:refunds.write', tag: 'Admin orders', summary: 'Refund: limit-guarded, idempotent, with reason', body: C.RefundCreate.extend({restock: z.boolean().default(false)}), idempotent: true}, staff('refunds.write'), async (req, res) => {
-  const b = parse(C.RefundCreate.extend({restock: z.boolean().default(false)}), req.body);
+route(r, {method: 'post', path: '/orders/:id/refund', access: 'STAFF:refunds.write', tag: 'Admin orders', summary: 'Refund: limit-guarded, idempotent, with reason', body: C.RefundCreate, idempotent: true}, staff('refunds.write'), async (req, res) => {
+  const b = parse(C.RefundCreate, req.body);
   const id = param(req, 'id');
   const actorId = staffOf(res).user.id;
   const result = await idempotent(req, 'refund', id, async (idem) => {
-    const out = await requestRefund(id, BigInt(b.amountPaise), b.reason, {actorId, restock: b.restock, idem});
-    await audit(prisma, auditCtx(req, res), 'order.refund', 'order', id, {amountPaise: b.amountPaise, reason: b.reason, refundId: out.refundId, restock: b.restock});
+    const out = await requestRefund(id, BigInt(b.amountPaise), b.reason, {actorId, restockLineIds: b.restockLineIds, idem});
+    await audit(prisma, auditCtx(req, res), 'order.refund', 'order', id, {amountPaise: b.amountPaise, reason: b.reason, refundId: out.refundId, restockLineIds: b.restockLineIds});
     return {status: 202, body: out};
   });
   send(res, result.body, result.status);
@@ -180,8 +180,11 @@ route(r, {method: 'post', path: '/orders/:id/approve-review', access: 'STAFF:ord
     const payment = await tx.payment.findFirst({where: {orderId: id, status: 'CAPTURED'}});
     if (!payment || payment.amountPaise !== o.totalPaise || payment.failureReason) throw new AppError('CONFLICT', 409, 'The captured amount does not match; refund instead.');
     await moveOrder(tx, id, 'PAID_REVIEW', 'PAID', staffOf(res).user.id, `Review approved: ${note}`);
+    // The first email only said the payment arrived; now the order is confirmed.
+    await enqueue(tx, 'email.order_paid', {orderId: id}, `order_approved:${id}`);
     await audit(tx, auditCtx(req, res), 'order.approve_review', 'order', id, {note});
   });
+  runOutboxSoon();
   send(res, {id, status: 'PAID'});
 });
 route(r, {method: 'post', path: '/orders/:id/reconcile', access: 'STAFF:orders.read', tag: 'Admin orders', summary: 'Ask the payment provider for this order’s payments now'}, staff('orders.read'), async (req, res) => {
@@ -209,7 +212,7 @@ route(r, {method: 'patch', path: '/returns/:id', access: 'STAFF:returns.write', 
     if (b.status === 'REJECTED' && o.status === 'RETURN_REQUESTED') await moveOrder(tx, o.id, 'RETURN_REQUESTED', 'DELIVERED', staffOf(res).user.id, `Return rejected: ${b.note}`);
     if (b.status === 'RECEIVED') {
       if (o.status === 'RETURN_REQUESTED') await moveOrder(tx, o.id, 'RETURN_REQUESTED', 'RETURNED', staffOf(res).user.id, `Return received: ${b.note}`);
-      if (b.restock) await restock(tx, o.id, staffOf(res).user.id, `Return ${rr.id} received in sellable condition`);
+      if (b.restock) await restock(tx, o.id, rr.lineIdsJson as string[], staffOf(res).user.id, `Return ${rr.id} received in sellable condition`);
     }
     await audit(tx, auditCtx(req, res), 'return.decision', 'return', rr.id, {status: b.status, restock: b.restock, note: b.note});
     return {id: rr.id, status: b.status};

@@ -44,6 +44,22 @@ describe('main-website bookings', () => {
     expect((await support.patch(`/admin/bookings/${row.id}`, {status: 'CONTACTED'})).body.data.status).toBe('CONTACTED');
   });
 
+  it('a part refund leaves the booking paid and remembers how much was given back', async () => {
+    const site = await new Client().init();
+    const orderId = `order_${ulid()}`;
+    const send = (paymentStatus: string, extra: Record<string, unknown> = {}) => site.post('/internal/bookings', {environment: 'live', providerOrderId: orderId, paymentStatus, ...extra}, auth);
+    const saved = async () => { const {paymentStatus, refundedMinor} = await prisma.serviceBooking.findFirstOrThrow({where: {providerOrderId: orderId}}); return [paymentStatus, refundedMinor]; };
+    await site.post('/internal/bookings', booking(orderId, 'PAID'), auth);
+    expect(await saved()).toEqual(['PAID', 0n]);
+    await send('PAID', {refundedMinor: 500000});
+    expect(await saved()).toEqual(['PAID', 500000n]);
+    await send('PAID', {refundedMinor: 200000}); // an older event arriving late
+    await send('PAID');
+    expect(await saved()).toEqual(['PAID', 500000n]);
+    await send('REFUNDED', {refundedMinor: 1499900});
+    expect(await saved()).toEqual(['REFUNDED', 1499900n]);
+  });
+
   it('an id-only update for an unknown order is refused', async () => {
     const site = await new Client().init();
     expect((await site.post('/internal/bookings', {environment: 'live', providerOrderId: `order_${ulid()}`, paymentStatus: 'PAID'}, auth)).status).toBe(422);
@@ -106,7 +122,9 @@ describe('website coupons and booking emails', () => {
     const jobs = await prisma.jobOutbox.findMany({where: {dedupeKey: {in: [`site-booking-customer:${b!.id}`, `site-booking-team:${b!.id}`]}}});
     expect(jobs).toHaveLength(2);
     await runOutbox(new Date(Date.now() + 1000));
-    const mine = devMailbox().filter((m) => m.to === 'mail@example.test' || (m.to === 'team@example.test' && m.subject.includes('Mail Test')));
+    const mails = () => devMailbox().filter((m) => m.to === 'mail@example.test' || (m.to === 'team@example.test' && m.subject.includes('Mail Test')));
+    await expect.poll(() => mails().length).toBe(2); // the run started by the payment may still be sending one of them
+    const mine = mails();
     const customer = mine.find((m) => m.to === 'mail@example.test')!;
     expect(customer.subject).toBe('Booking confirmed: Personal Numerology Blueprint Session');
     expect(customer.text).toContain(`coupon ${d.code} saved ₹1,500`);

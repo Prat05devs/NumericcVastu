@@ -9,7 +9,7 @@ import {reconcilePayment} from './payments.js';
 import {submitRefund} from './refunds.js';
 import {syncShipments} from './shipping.js';
 import type {OrderStatus} from '@sc/contracts';
-import {orderPaidMail, orderShippedMail, orderTeamMail, orderUnpaidMail, orderUpdateMail} from './order-mail.js';
+import {orderAlertMail, orderPaidMail, orderShippedMail, orderTeamMail, orderUnpaidMail, orderUpdateMail} from './order-mail.js';
 import {enquiryTeamMail, quoteSentMail, requestReceivedMail, type EnquiryKind} from './request-mail.js';
 import {customerBookingMail, teamBookingMail} from './site-mail.js';
 import {purgeOldEvents} from './analytics.js';
@@ -78,11 +78,15 @@ export async function cancelUnpaid(now = new Date()) {
   return {cancelled, rescued};
 }
 
-/** Payments created 5+ minutes ago that are still not captured: ask the provider (lost browser / missed webhook). */
+/**
+ * Payments created 5+ minutes ago that are still not captured: ask the provider (lost browser / missed webhook). The
+ * newest first, so many abandoned checkouts never keep a fresh payment waiting; an older one is asked again before its
+ * order is cancelled.
+ */
 export async function reconcile(now = new Date()) {
   const stale = await prisma.payment.findMany({
     where: {status: {in: ['CREATED', 'AUTHORIZED', 'FAILED']}, createdAt: {lt: new Date(now.getTime() - 5 * 60_000), gt: new Date(now.getTime() - 3 * 86_400_000)}, order: {status: {in: ['AWAITING_PAYMENT', 'PAYMENT_FAILED', 'CANCELLED']}}},
-    select: {id: true}, take: 50, orderBy: {createdAt: 'asc'},
+    select: {id: true}, take: 50, orderBy: {createdAt: 'desc'},
   });
   const results: Record<string, number> = {};
   for (const p of stale) {
@@ -94,17 +98,10 @@ export async function reconcile(now = new Date()) {
 
 /** Commissions whose hold period has passed on a delivered (or completed custom) order become APPROVED. */
 export async function approveCommissions(now = new Date()) {
-  const due = await prisma.affiliateCommission.findMany({where: {status: 'PENDING', approvableAt: {lte: now}}, include: {}, take: BATCH});
-  let approved = 0;
-  for (const c of due) {
-    const order = await prisma.order.findUnique({where: {id: c.orderId}, select: {status: true, customRequestId: true}});
-    const custom = order?.customRequestId ? await prisma.customRequest.findUnique({where: {id: order.customRequestId}, select: {status: true}}) : null;
-    const settled = order && (order.status === 'DELIVERED' || custom?.status === 'COMPLETED');
-    if (!settled) continue;
-    const n = await prisma.affiliateCommission.updateMany({where: {id: c.id, status: 'PENDING'}, data: {status: 'APPROVED', decisionNote: 'Approved automatically after the return window'}});
-    approved += n.count;
-  }
-  return {approved};
+  const n = await prisma.$executeRaw`UPDATE affiliate_commissions c JOIN orders o ON o.id=c.order_id LEFT JOIN custom_requests r ON r.id=o.custom_request_id
+    SET c.status='APPROVED', c.decision_note='Approved automatically after the return window', c.updated_at=UTC_TIMESTAMP(3)
+    WHERE c.status='PENDING' AND c.approvable_at<=${now} AND (o.status='DELIVERED' OR r.status='COMPLETED')`;
+  return {approved: affected(n)};
 }
 
 // ---- Outbox
@@ -124,7 +121,7 @@ const HANDLERS: Record<string, (payload: Record<string, unknown>) => Promise<voi
   'email.request_received': (p) => requestReceivedMail(String(p['requestId'])),
   'email.enquiry_team': (p) => enquiryTeamMail(p['kind'] as EnquiryKind, String(p['reference']), String(p['id'])),
   'email.partner_invite': async (p) => { if (p['email']) await sendMail({to: String(p['email']), subject: 'You are invited to the NumericcVaastu partner programme', text: `Sign in with this email address at ${site()}/partner to see your links, clicks, orders and earnings.`, tag: 'partner_invite'}); },
-  'finance.alert': async (p) => { logger.warn({alert: p}, 'finance alert'); },
+  'finance.alert': async (p) => { logger.warn({alert: p}, 'finance alert'); await orderAlertMail(p); },
   'refund.submit': async (p) => { await submitRefund(String(p['refundId'])); },
   'web.revalidate': async (p) => {
     const secret = env().WEB_REVALIDATE_SECRET;

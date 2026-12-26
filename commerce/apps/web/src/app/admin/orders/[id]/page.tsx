@@ -13,7 +13,7 @@ type O = {
   shipments: {id: string; provider: string; courier: string; trackingNo: string; status: string; labelUrl: string | null; events: {status: string; occurredAt: string; location: string | null; applied: boolean}[]}[];
   events: {fromStatus: string | null; toStatus: string; reason: string | null; createdAt: string}[]; reservations: {variantId: string; qty: number; status: string; expiresAt: string}[];
   commission: {amountPaise: string; status: string; affiliate: {name: string}} | null;
-  actions: {markProcessing: boolean; fulfill: boolean; cancelUnpaid: boolean; refund: boolean; approveReview: boolean; reconcile: boolean};
+  actions: {markProcessing: boolean; fulfill: boolean; cancelUnpaid: boolean; refund: boolean; restock: boolean; approveReview: boolean; reconcile: boolean};
 };
 const SHIP_NEXT = ['PACKED', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED', 'RETURNED'];
 
@@ -24,7 +24,7 @@ export default function OrderDetail({params}: {params: Promise<{id: string}>}) {
   const canShip = Boolean(o?.actions.fulfill) && can('orders.fulfill');
   const {data: dispatch} = useResource<{couriers: Courier[]}>(canShip ? '/admin/dispatch' : null);
   const [ship, setShip] = useState({provider: 'manual', courier: '', trackingNo: '', expectedBy: ''});
-  const [refund, setRefund] = useState({rupees: '', reason: '', restock: false});
+  const [refund, setRefund] = useState({rupees: '', reason: '', restockLineIds: [] as string[]});
   const [note, setNote] = useState('');
   if (!o) return <Loading error={error} loading={loading} />;
   const ad = o.addresses.find((a) => a.type === 'SHIPPING')?.snapshotJson;
@@ -61,8 +61,10 @@ export default function OrderDetail({params}: {params: Promise<{id: string}>}) {
           {o.actions.refund && can('refunds.write') && (
             <div className="card stack"><h2>Refund</h2><p className="small">Up to {inr(remaining.toString())} can still be refunded. The provider is called after the refund is recorded; a retry never refunds twice.</p>
               <div className="row"><label>Amount (₹)<input value={refund.rupees} onChange={(e) => setRefund({...refund, rupees: e.target.value})} inputMode="decimal" /></label><label style={{flex: 1}}>Reason<input value={refund.reason} onChange={(e) => setRefund({...refund, reason: e.target.value})} /></label></div>
-              <label className="check"><input type="checkbox" checked={refund.restock} onChange={(e) => setRefund({...refund, restock: e.target.checked})} /> Put items back in stock (only for orders not yet shipped)</label>
-              <Action label="Issue refund" idempotent confirm="Refund this amount to the customer?" path={`/admin/orders/${o.id}/refund`} body={() => ({amountPaise: rupeesToPaise(refund.rupees) ?? '0', reason: refund.reason, restock: refund.restock})} onDone={(r) => r.ok && reload()} />
+              {o.actions.restock && <fieldset className="stack"><legend>Put back in stock</legend>
+                {o.lines.map((l) => <label key={l.id} className="check"><input type="checkbox" checked={refund.restockLineIds.includes(l.id)} onChange={(e) => setRefund({...refund, restockLineIds: e.target.checked ? [...refund.restockLineIds, l.id] : refund.restockLineIds.filter((id) => id !== l.id)})} /> {l.titleSnapshot} × {l.qty}</label>)}
+              </fieldset>}
+              <Action label="Issue refund" idempotent confirm="Refund this amount to the customer?" path={`/admin/orders/${o.id}/refund`} body={() => ({amountPaise: rupeesToPaise(refund.rupees) ?? '0', reason: refund.reason, restockLineIds: refund.restockLineIds})} onDone={(r) => r.ok && reload()} />
             </div>
           )}
           {o.actions.approveReview && can('orders.cancel') && (

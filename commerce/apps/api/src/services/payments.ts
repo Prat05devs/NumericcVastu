@@ -110,7 +110,6 @@ export async function applyCapture(tx: Tx, providerName: string, providerOrderId
   }
   await enqueue(tx, 'email.order_paid', {orderId: order.id}, `order_paid:${order.id}`);
   await enqueue(tx, 'email.order_team', {orderId: order.id}, `order_team:${order.id}`);
-  if (to === 'PAID_REVIEW') await enqueue(tx, 'finance.alert', {orderId: order.id, kind: 'PAID_REVIEW'}, `paid_review:${order.id}`);
   return to;
 }
 

@@ -1,5 +1,6 @@
 import type {SalesFigures, SalesReport} from '@sc/contracts';
 import {prisma} from '../lib/db.js';
+import {istTime} from '../lib/india-time.js';
 
 /**
  * Sales report over both places money comes in: website bookings and crystal shop orders. A sale counts on the day it
@@ -26,7 +27,7 @@ export async function salesReport(from: Date, to: Date): Promise<Omit<SalesRepor
   const [website, shop] = await Promise.all([
     prisma.$queryRaw<Group[]>`
       SELECT DATE_FORMAT(CONVERT_TZ(paid_at, '+00:00', '+05:30'), '%Y-%m-%d') AS day, currency, kind, MAX(offer_name) AS name, COUNT(*) AS sales,
-        SUM(discount_minor) AS discount, SUM(amount_minor) AS received, SUM(IF(payment_status = 'REFUNDED', amount_minor, 0)) AS refunded
+        SUM(discount_minor) AS discount, SUM(amount_minor) AS received, SUM(refunded_minor) AS refunded
       FROM service_bookings WHERE paid_at BETWEEN ${from} AND ${to} AND payment_status IN ('PAID', 'REFUNDED') AND environment = 'live'
       GROUP BY day, currency, kind, offer_id`,
     prisma.$queryRaw<Group[]>`
@@ -46,7 +47,6 @@ export async function salesReport(from: Date, to: Date): Promise<Omit<SalesRepor
 
 const KIND: Record<string, string> = {course: 'Course', consultation: 'Consultation', report: 'Report'};
 const amount = (minor: bigint) => (Number(minor) / 100).toFixed(2);
-const istTime = (d: Date | null) => (d ? new Date(d.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 16).split('T') : ['', '']);
 
 /** The same sales one by one, for the spreadsheet download. No names or contact details: those need the Bookings export. */
 export async function salesRows(from: Date, to: Date): Promise<unknown[][]> {
@@ -56,7 +56,7 @@ export async function salesRows(from: Date, to: Date): Promise<unknown[][]> {
     prisma.order.findMany({where: {paidAt, payments: {some: {environment: 'live'}}}, select: {paidAt: true, publicCode: true, currency: true, totalPaise: true, discountPaise: true, refundedPaise: true}}),
   ]);
   const sales = [
-    ...bookings.map((b) => ({paidAt: b.paidAt, type: KIND[b.kind] ?? b.kind, name: b.offerName, discount: b.discountMinor, received: b.amountMinor, refunded: b.paymentStatus === 'REFUNDED' ? b.amountMinor : 0n, currency: b.currency, coupon: b.couponCode ?? '', reference: b.providerPaymentId ?? b.providerOrderId})),
+    ...bookings.map((b) => ({paidAt: b.paidAt, type: KIND[b.kind] ?? b.kind, name: b.offerName, discount: b.discountMinor, received: b.amountMinor, refunded: b.refundedMinor, currency: b.currency, coupon: b.couponCode ?? '', reference: b.providerPaymentId ?? b.providerOrderId})),
     ...orders.map((o) => ({paidAt: o.paidAt, type: 'Crystal shop', name: 'Shop order', discount: o.discountPaise, received: o.totalPaise, refunded: o.refundedPaise, currency: o.currency, coupon: '', reference: o.publicCode})),
   ].sort((a, b) => Number(a.paidAt) - Number(b.paidAt));
   const totals = [...new Set(sales.map((s) => s.currency))].map((currency) => {
@@ -65,7 +65,7 @@ export async function salesRows(from: Date, to: Date): Promise<unknown[][]> {
   });
   return [
     ['Paid on', 'Time (India)', 'Type', 'Item', 'Discount', 'Received', 'Refunded', 'Kept', 'Currency', 'Coupon', 'Payment or order number'],
-    ...sales.map((s) => [...istTime(s.paidAt), s.type, s.name, amount(s.discount), amount(s.received), amount(s.refunded), amount(s.received - s.refunded), s.currency, s.coupon, s.reference]),
+    ...sales.map((s) => [...(s.paidAt ? istTime(s.paidAt) : ['', '']), s.type, s.name, amount(s.discount), amount(s.received), amount(s.refunded), amount(s.received - s.refunded), s.currency, s.coupon, s.reference]),
     ...totals,
   ];
 }

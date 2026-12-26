@@ -20,6 +20,13 @@ function staffSession(req: Request, res: Response, next: NextFunction) {
   next();
 }
 
+/** Wrong passwords and wrong authenticator codes count together. The fifth in a row locks the account for a while. */
+async function failedSignIn(req: Request, res: Response, userId: string) {
+  const {failedLogins: fails} = await prisma.user.update({where: {id: userId}, data: {failedLogins: {increment: 1}}, select: {failedLogins: true}});
+  if (fails >= LOCK_AFTER) await prisma.user.update({where: {id: userId}, data: {failedLogins: 0, lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000)}});
+  await audit(prisma, {actorId: userId, ip: req.ip, requestId: res.locals['requestId']}, 'staff.login_failed', 'user', userId, {fails});
+}
+
 route(r, {method: 'post', path: '/auth/staff/login', access: 'PUBLIC', tag: 'Staff auth', summary: 'Staff password + TOTP sign-in (lockout after 5 failures)', body: C.StaffLogin}, limit, async (req, res) => {
   noStore(res);
   const {email, password, totp} = parse(C.StaffLogin, req.body);
@@ -29,18 +36,14 @@ route(r, {method: 'post', path: '/auth/staff/login', access: 'PUBLIC', tag: 'Sta
   if (user?.lockedUntil && user.lockedUntil > new Date()) throw new AppError('RATE_LIMITED', 429, 'Too many attempts. Try again later.');
   const ok = await verifyPassword(password, isStaff ? user.passwordHash : null);
   if (!isStaff || !ok) {
-    if (user) {
-      const fails = user.failedLogins + 1;
-      await prisma.user.update({where: {id: user.id}, data: {failedLogins: fails >= LOCK_AFTER ? 0 : fails, ...(fails >= LOCK_AFTER && {lockedUntil: new Date(Date.now() + LOCK_MINUTES * 60_000)})}});
-      await audit(prisma, {actorId: user.id, ip: req.ip, requestId: res.locals['requestId']}, 'staff.login_failed', 'user', user.id, {fails});
-    }
+    if (user) await failedSignIn(req, res, user.id);
     throw generic;
   }
   let mfaVerified = false;
   if (user.mfaEnabledAt && user.mfaSecretEnc) {
     if (!totp) throw new AppError('MFA_REQUIRED', 401, 'Enter the 6-digit code from your authenticator app.');
     if (!verifyTotp(decrypt(user.mfaSecretEnc), totp)) {
-      await prisma.user.update({where: {id: user.id}, data: {failedLogins: {increment: 1}}});
+      await failedSignIn(req, res, user.id);
       throw generic;
     }
     mfaVerified = true;

@@ -7,7 +7,7 @@ import {getSetting} from '../lib/settings.js';
 import {openReports} from './numerology-reports.js';
 import {courierTrackingUrl} from '../providers/shipping/manual.js';
 
-/** Emails for crystal shop orders: the reminder to pay, the receipt, the dispatch notice with the tracking ID, later updates, and the team's alert. */
+/** Emails for crystal shop orders: the reminder to pay, the receipt, the dispatch notice with the tracking ID, later updates, and what the team needs to know. */
 export const day = (d: Date) => new Intl.DateTimeFormat('en-IN', {day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata'}).format(d);
 const clock = (d: Date) => new Intl.DateTimeFormat('en-IN', {hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata'}).format(d);
 /** Opens the order, its receipt and its tracking without signing in. */
@@ -43,19 +43,24 @@ export async function orderUnpaidMail(orderId: string) {
     `Trouble paying, or a question first? Ask us on WhatsApp or by replying here. If you have changed your mind, you need not do anything; the order closes by itself.`]});
 }
 
+/** The receipt, sent when the money arrives. While the team still has to check the order, it promises no delivery. */
 export async function orderPaidMail(orderId: string) {
   const o = await load(orderId);
   if (!o) return;
+  const checking = o.status === 'PAID_REVIEW';
   const seller = await getSetting('invoice');
   const {from, to} = deliveryWindow(o.paidAt ?? o.createdAt);
-  await sendStyled({to: o.email, title: 'Thank you. Your order is confirmed.', subject: `Order ${o.publicCode} confirmed: your receipt`, tag: 'order_paid', button: {label: 'View your order', href: orderLink(o.id)}, blocks: [
+  await sendStyled({to: o.email, tag: 'order_paid', button: {label: 'View your order', href: orderLink(o.id)},
+    title: checking ? 'We have received your payment and are checking your order.' : 'Thank you. Your order is confirmed.',
+    subject: checking ? `Order ${o.publicCode}: payment received, we are checking your order` : `Order ${o.publicCode} confirmed: your receipt`, blocks: [
     o.hello, `We have received your payment. This email is your receipt.`,
     `<b>Order ${esc(o.publicCode)}</b> · ${day(o.paidAt ?? o.createdAt)}${o.paymentId ? `<br>Payment ID: ${esc(o.paymentId)}` : ''}`,
     receipt(o),
     ...o.reports.map((r) => (r.link ? `<b>Your ${r.label} is ready.</b><br><a href="${esc(r.link)}" style="color:#4a1f7a">Open my report</a>, in English or Hindi. You can also open it from your order page.` : `Your <b>${r.label}</b> opens from your order page once we have checked your order.`)),
     ...(seller ? [`Sold by ${esc(seller.sellerLegalName)}, ${esc(seller.address)}${seller.gstin ? `<br>GSTIN: ${esc(seller.gstin)}` : ''}`] : []),
     `<b>Delivering to</b><br>${o.addressText}`,
-    `<b>What happens next:</b> ${o.customRequestId ? 'we now make your watch, in the time written in your quotation.' : `your order arrives in ${DELIVERY_TIME}, between ${day(from)} and ${day(to)}.`} We will email you the courier’s name and your tracking ID as soon as it is dispatched.`]});
+    checking ? '<b>What happens next:</b> your payment reached us after the time we could keep your items for you, so we are checking that we still have them. We will write to you shortly. If we cannot send your order, you get all your money back.'
+      : `<b>What happens next:</b> ${o.customRequestId ? 'we now make your watch, in the time written in your quotation.' : `your order arrives in ${DELIVERY_TIME}, between ${day(from)} and ${day(to)}.`} We will email you the courier’s name and your tracking ID as soon as it is dispatched.`]});
 }
 
 export async function orderShippedMail(orderId: string, courier: string, trackingNo: string) {
@@ -83,9 +88,30 @@ export async function orderTeamMail(orderId: string) {
   const to = env().TEAM_EMAIL;
   const o = await load(orderId);
   if (!to || !o) return;
-  await sendStyled({to, title: 'New shop order', subject: `New shop order ${o.publicCode} · ${formatInr(o.totalPaise)} · ${o.address.fullName ?? ''}`.trim(), tag: 'order_team', replyTo: o.email, button: {label: 'Open the order', href: `${env().APP_BASE_URL}/admin/orders/${o.id}`}, blocks: [
-    `<b>${esc(o.publicCode)}</b>${o.status === 'PAID_REVIEW' ? '<br><b>Check stock first:</b> this payment arrived after the item was no longer held.' : ''}`,
+  const title = o.status === 'PAID_REVIEW' ? 'Check stock first: new shop order' : 'New shop order';
+  await sendStyled({to, title, subject: `${title} ${o.publicCode} · ${formatInr(o.totalPaise)} · ${o.address.fullName ?? ''}`.trim(), tag: 'order_team', replyTo: o.email, button: {label: 'Open the order', href: `${env().APP_BASE_URL}/admin/orders/${o.id}`}, blocks: [
+    `<b>${esc(o.publicCode)}</b>${o.status === 'PAID_REVIEW' ? '<br>This payment arrived after the items were no longer kept for the buyer. Approve the order if you can send it, or refund it.' : ''}`,
     {rows: [...o.lines.map((l) => ({label: `${esc(l.titleSnapshot)}<br>${esc(l.skuSnapshot)}`, value: `× ${l.qty}`})), ...o.reports.map((r) => ({label: `${r.label}<br>PDF, sent to the buyer automatically`, value: '× 1'})), {label: 'Total paid', value: formatInr(o.totalPaise), strong: true}]},
     `<b>Send to</b><br>${o.addressText}<br>${esc(o.address.phone ?? '')}<br>${esc(o.email)}`,
     'When the supplier sends the tracking IDs, upload the sheet under Shop orders → Send tracking IDs.']});
+}
+
+/** Things only a person can settle. Each says what happened and what to do; the button opens the order. */
+const ALERTS: Record<string, {title: string; todo: string}> = {
+  CANCELLATION_REQUESTED: {title: 'Buyer asks to cancel', todo: 'The buyer asked us to cancel this paid order. Please do not send it. Refund it from the order page, or write to the buyer if the parcel has already left.'},
+  DUPLICATE_CAPTURE: {title: 'Buyer paid twice', todo: 'A second payment arrived for an order that was already paid. Give it back in the Razorpay or PayPal dashboard, using the payment ID below.'},
+  AMOUNT_MISMATCH: {title: 'Amount paid is not the order total', todo: 'Please do not send this order. Compare the payment with the order, then refund it from the order page.'},
+  REFUND_FAILED: {title: 'Refund did not go through', todo: 'The buyer has not received the money. Please try the refund again from the order page.'},
+  SHIPMENT_FAILED: {title: 'Courier could not deliver', todo: 'Please call the buyer and agree a new delivery with the courier.'},
+  SHIPMENT_RETURNED: {title: 'Parcel is coming back', todo: 'The courier is returning this parcel. Please ask the buyer whether to send it again or refund it.'},
+};
+export async function orderAlertMail(p: Record<string, unknown>) {
+  const to = env().TEAM_EMAIL;
+  const alert = ALERTS[String(p['kind'])];
+  const o = alert && p['orderId'] ? await load(String(p['orderId'])) : null;
+  if (!to || !alert || !o) return;
+  const row = (label: string, value: unknown) => (value ? [{label, value: esc(String(value))}] : []);
+  await sendStyled({to, title: alert.title, subject: `${alert.title}: order ${o.publicCode}`, tag: 'order_alert', replyTo: o.email, button: {label: 'Open the order', href: `${env().APP_BASE_URL}/admin/orders/${o.id}`}, blocks: [
+    alert.todo,
+    {rows: [...row('Order', o.publicCode), {label: 'Order total', value: formatInr(o.totalPaise)}, ...row('Payment ID', p['providerPaymentId']), ...row('Amount', p['amountMinor'] && `${(Number(p['amountMinor']) / 100).toFixed(2)} ${String(p['currency'])}`), ...row('Reason', p['reason']), ...row('Buyer', `${o.address.fullName ?? ''} ${o.address.phone ?? ''} ${o.email}`.trim())]}]});
 }

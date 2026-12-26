@@ -9,6 +9,7 @@ import {decrypt, encrypt, safeEqual} from '../lib/crypto.js';
 import {noStore, param, parse, route, send, toPlain} from '../lib/http.js';
 import {audit} from '../lib/audit.js';
 import {csv} from '../lib/csv.js';
+import {istTime} from '../lib/india-time.js';
 import {maskEmail} from '../lib/redact.js';
 import {auditCtx, requireStaff} from '../middleware/auth.js';
 import {enqueue} from '../lib/outbox.js';
@@ -45,6 +46,8 @@ const Ingest = z.object({
   couponCode: text(40).optional(),
   discountMinor: z.union([z.number().int().nonnegative(), z.string().regex(/^\d{1,12}$/)]).optional(),
   listAmountMinor: z.union([z.number().int().nonnegative(), z.string().regex(/^\d{1,12}$/)]).optional(),
+  /** Everything given back so far. A part refund comes with PAID; REFUNDED always means the full amount. */
+  refundedMinor: z.union([z.number().int().nonnegative(), z.string().regex(/^\d{1,12}$/)]).optional(),
   customerKey: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   marketingConsent: z.boolean().optional(),
   reportUrl: z.string().url().max(1000).optional(),
@@ -66,6 +69,7 @@ route(r, {method: 'post', path: '/internal/bookings', access: 'INTERNAL', tag: '
       ...(b.listAmountMinor !== undefined && {listAmountMinor: BigInt(b.listAmountMinor)}), ...(b.customerKey && {customerKey: b.customerKey}),
       ...(b.marketingConsent !== undefined && {marketingConsent: b.marketingConsent}),
     };
+    const refunded = (amount: bigint) => (b.paymentStatus === 'REFUNDED' ? amount : BigInt(b.refundedMinor ?? 0));
     let booking;
     if (!existing) {
       if (!b.offerId || !b.offerName || !b.kind || !b.currency || b.amountMinor === undefined) throw new AppError('VALIDATION_FAILED', 422, 'A new booking needs the offer, amount and currency.');
@@ -73,6 +77,7 @@ route(r, {method: 'post', path: '/internal/bookings', access: 'INTERNAL', tag: '
         id: ulid(), offerId: b.offerId, offerName: b.offerName, kind: b.kind, currency: b.currency, amountMinor: BigInt(b.amountMinor),
         provider: b.provider, environment: b.environment, providerOrderId: b.providerOrderId, providerPaymentId: b.providerPaymentId ?? null,
         paymentStatus: b.paymentStatus, failureReason: b.failureReason ?? null, ...(b.paymentStatus === 'PAID' && {paidAt: new Date()}), ...extras,
+        refundedMinor: refunded(BigInt(b.amountMinor)),
         contactRef: encrypt(JSON.stringify({customer: b.customer ?? {}, details: b.details ?? {}, links: b.reportUrl ? {report: b.reportUrl} : {}})),
       }});
     } else {
@@ -83,6 +88,7 @@ route(r, {method: 'post', path: '/internal/bookings', access: 'INTERNAL', tag: '
       booking = await tx.serviceBooking.update({where, data: {
         ...(b.providerPaymentId && {providerPaymentId: b.providerPaymentId}),
         ...(forward && b.paymentStatus !== existing.paymentStatus && {paymentStatus: b.paymentStatus, ...(b.paymentStatus === 'PAID' && !existing.paidAt && {paidAt: new Date()}), ...(b.failureReason && {failureReason: b.failureReason})}),
+        ...(refunded(existing.amountMinor) > existing.refundedMinor && {refundedMinor: refunded(existing.amountMinor)}),
         ...(!existing.couponCode && extras), contactRef: encrypt(JSON.stringify(next)),
       }});
     }
@@ -137,7 +143,7 @@ async function websiteSales(kind?: string) {
 const FLOOR = 100n; // Razorpay's smallest charge is ₹1 / $1: nothing becomes free through checkout.
 
 route(r, {method: 'get', path: '/site/events', access: 'PUBLIC', tag: 'Content', summary: 'NumericcVaastu events for the website calendar (back office → Settings → Website events)'}, async (_req, res) => {
-  const today = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+  const [today] = istTime(new Date());
   const s = await getSetting('siteEvents');
   res.setHeader('Cache-Control', 'public, max-age=60');
   send(res, (s?.events ?? []).filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)));
@@ -206,10 +212,10 @@ route(r, {method: 'get', path: '/admin/bookings/export', access: 'STAFF:requests
   noStore(res);
   const consent = req.query.consent === '1';
   const rows = await prisma.serviceBooking.findMany({where: {paymentStatus: {in: ['PAID', 'REFUNDED']}, ...(consent && {marketingConsent: true})}, orderBy: {paidAt: 'desc'}, take: 5000});
-  const head = ['Paid on', 'Booking', 'Type', 'Amount', 'Currency', 'Coupon', 'Payment status', 'Follow-up', 'Name', 'WhatsApp', 'Email', 'City', 'Agreed to offers', 'Payment ID'];
+  const head = ['Paid on', 'Booking', 'Type', 'Amount', 'Currency', 'Refunded', 'Coupon', 'Payment status', 'Follow-up', 'Name', 'WhatsApp', 'Email', 'City', 'Agreed to offers', 'Payment ID'];
   const lines = rows.map((b) => {
     const {customer} = contactOf(b.contactRef);
-    return [b.paidAt?.toISOString().slice(0, 10), b.offerName, b.kind, (Number(b.amountMinor) / 100).toFixed(2), b.currency, b.couponCode, b.paymentStatus, b.status, customer.name, customer.phone, customer.email, customer.city, b.marketingConsent ? 'Yes' : 'No', b.providerPaymentId];
+    return [b.paidAt?.toISOString().slice(0, 10), b.offerName, b.kind, (Number(b.amountMinor) / 100).toFixed(2), b.currency, (Number(b.refundedMinor) / 100).toFixed(2), b.couponCode, b.paymentStatus, b.status, customer.name, customer.phone, customer.email, customer.city, b.marketingConsent ? 'Yes' : 'No', b.providerPaymentId];
   });
   await audit(prisma, auditCtx(req, res), 'booking.export', 'service_booking', consent ? 'consented' : 'all', {count: rows.length});
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');

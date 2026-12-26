@@ -122,7 +122,8 @@ export const SHEET_ROW_STATES = ['READY', 'CHECK_NAME', 'NOT_FOUND', 'SEVERAL', 
 export type SheetRowState = (typeof SHEET_ROW_STATES)[number];
 export type SheetMatch = {row: number; state: SheetRowState; orderId: string | null; orderCode: string | null; buyer: string | null};
 export const DispatchOrders = z.object({parcels: z.array(z.object({orderId: Id, courier: trimmed(80), trackingNo: trimmed(80)})).min(1).max(500)});
-export const RefundCreate = z.object({amountPaise: PaiseString, reason: trimmed(500)});
+/** `restockLineIds`: the order's items that go back in stock (only before the order is shipped). */
+export const RefundCreate = z.object({amountPaise: PaiseString, reason: trimmed(500), restockLineIds: z.array(Id).default([])});
 export const QuoteCreate = z.object({items: z.array(z.object({description: trimmed(300), qty: z.number().int().min(1).max(100), unitPaise: PaiseString, taxPaise: PaiseString.default('0')})).min(1), validDays: z.number().int().min(1).max(60), terms: trimmed(4000)});
 export const RequestStatusPatch = z.object({status: z.enum(['REVIEWING', 'DECLINED', 'CANCELLED', 'IN_PROGRESS', 'COMPLETED', 'REFUND_REVIEW']), note: z.string().max(1000).optional()});
 export const CertificateCreate = z.object({variantId: Id, issuer: trimmed(160), reportNo: trimmed(80), reportType: trimmed(80), issuedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), objectKey: z.string().max(400).optional(), disclosure: z.record(z.string(), z.string()).default({}), evidenceNote: trimmed(500)});

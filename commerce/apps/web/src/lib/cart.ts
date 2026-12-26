@@ -20,11 +20,13 @@ export function remember(view: CartView | null) {
   window.dispatchEvent(new Event(EVENT));
 }
 
+/** The buyer's cart, or a new one if it is gone (404). If the shop cannot be reached, null: a full cart is never replaced. */
 export async function ensureCart(): Promise<string | null> {
   const existing = cartId();
   if (existing) {
     const r = await call<CartView>('GET', `/carts/${existing}`);
     if (r.ok) return existing;
+    if (r.status !== 404) return null;
   }
   const created = await post<{cartId: string}>('/carts');
   if (!created.ok) return null;
@@ -34,7 +36,7 @@ export async function ensureCart(): Promise<string | null> {
 
 export async function setQty(variantId: string, qty: number) {
   const id = await ensureCart();
-  if (!id) return {ok: false as const, status: 0, error: {code: 'CART', message: 'Could not create a cart. Please try again.'}};
+  if (!id) return {ok: false as const, status: 0, error: {code: 'CART', message: 'We could not open your cart. Please check your internet connection and try again.'}};
   const r = qty > 0 ? await call<CartView>('PUT', `/carts/${id}/items/${variantId}`, {qty}) : await call<CartView>('DELETE', `/carts/${id}/items/${variantId}`);
   if (r.ok) remember(r.data);
   return r;

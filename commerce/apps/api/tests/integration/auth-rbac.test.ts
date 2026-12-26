@@ -94,6 +94,14 @@ describe('staff authentication and RBAC', () => {
     for (let i = 0; i < 5; i++) await c.post('/auth/staff/login', {email: s.email, password: 'wrong password'});
     expect((await c.post('/auth/staff/login', {email: s.email, password: s.password})).status).toBe(429);
   });
+  it('locks the account after repeated wrong authenticator codes, even with the right password', async () => {
+    const s = await staff('SUPPORT');
+    const {totp} = await import('../../src/lib/crypto.js');
+    const c = await new Client().init();
+    const right = totp(s.secret), wrong = right === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i++) expect((await c.post('/auth/staff/login', {email: s.email, password: s.password, totp: wrong})).status).toBe(401);
+    expect((await c.post('/auth/staff/login', {email: s.email, password: s.password, totp: right})).status).toBe(429);
+  });
   it('customer sessions never open the back office', async () => {
     const a = await customer();
     expect((await a.get('/admin/overview')).status).toBe(401);

@@ -10,6 +10,7 @@ import {hashPassword} from '../lib/crypto.js';
 import {noStore, param, parse, route, send, toPlain, mounted} from '../lib/http.js';
 import {audit} from '../lib/audit.js';
 import {csv} from '../lib/csv.js';
+import {istMidnight, istTime} from '../lib/india-time.js';
 import {SETTINGS, getSetting, putSetting, type SettingKey} from '../lib/settings.js';
 import {deleteSecret, secretSummary, setSecret} from '../lib/secrets.js';
 import {isUniqueViolation} from '../lib/tx.js';
@@ -27,7 +28,7 @@ route(r, {method: 'get', path: '/overview', access: 'STAFF:overview.read', tag: 
   noStore(res);
   const role = staffOf(res).user.role as C.StaffRole;
   const since = new Date(Date.now() - 30 * 86_400_000);
-  const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00Z');
+  const today = istMidnight(istTime(new Date())[0]);
   const threshold = (await getSetting('catalogue'))?.lowStockThreshold ?? 2;
   const [awaiting, toShip, review, openRequests, newLeads, newBookings, lowStock, deadJobs, todayOrders, revenue, pendingCommission] = await Promise.all([
     prisma.order.count({where: {status: {in: ['AWAITING_PAYMENT', 'PAYMENT_FAILED']}}}),
@@ -46,13 +47,13 @@ route(r, {method: 'get', path: '/overview', access: 'STAFF:overview.read', tag: 
   const fortnight = new Date(today.getTime() - 13 * 86_400_000);
   const [web30, reports30, webDaily] = C.can(role, 'requests.read') ? await Promise.all([
     prisma.serviceBooking.aggregate({where: {paymentStatus: 'PAID', currency: 'INR', paidAt: {gte: since}}, _sum: {amountMinor: true}, _count: true}),
-    prisma.serviceBooking.aggregate({where: {paymentStatus: 'PAID', kind: 'report', paidAt: {gte: since}}, _sum: {amountMinor: true}, _count: true}),
-    prisma.$queryRaw<{day: Date; gross: bigint | null; n: bigint}[]>`SELECT DATE(paid_at) AS day, SUM(amount_minor) AS gross, COUNT(*) AS n FROM service_bookings WHERE payment_status='PAID' AND currency='INR' AND paid_at >= ${fortnight} GROUP BY DATE(paid_at)`,
+    prisma.serviceBooking.aggregate({where: {paymentStatus: 'PAID', currency: 'INR', kind: 'report', paidAt: {gte: since}}, _sum: {amountMinor: true}, _count: true}),
+    prisma.$queryRaw<{day: string; gross: bigint | null; n: bigint}[]>`SELECT DATE_FORMAT(CONVERT_TZ(paid_at, '+00:00', '+05:30'), '%Y-%m-%d') AS day, SUM(amount_minor) AS gross, COUNT(*) AS n FROM service_bookings WHERE payment_status='PAID' AND currency='INR' AND paid_at >= ${fortnight} GROUP BY day`,
   ]) : [null, null, null];
   const daily = webDaily ? Array.from({length: 14}, (_, i) => {
-    const d = new Date(fortnight.getTime() + i * 86_400_000).toISOString().slice(0, 10);
-    const row = webDaily.find((r) => new Date(r.day).toISOString().slice(0, 10) === d);
-    return {day: d, grossPaise: row?.gross ?? 0n, count: Number(row?.n ?? 0)};
+    const [day] = istTime(new Date(fortnight.getTime() + i * 86_400_000));
+    const row = webDaily.find((r) => r.day === day);
+    return {day, grossPaise: row?.gross ?? 0n, count: Number(row?.n ?? 0)};
   }) : null;
   send(res, toPlain({
     ...(web30 && reports30 && daily && {website: {paid30: web30._count, grossPaise30: web30._sum.amountMinor ?? 0n, reports30: reports30._count, reportsGross30: reports30._sum.amountMinor ?? 0n, daily}}),
@@ -66,7 +67,7 @@ const ReportQuery = z.object({from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to:
 route(r, {method: 'get', path: '/reports/sales', access: 'STAFF:reports.read', tag: 'Admin reports', summary: 'Paid website and shop sales for a date range (IST days): totals, items and days, or one row per sale as CSV', query: ReportQuery}, staff('reports.read'), async (req, res) => {
   noStore(res);
   const q = parse(ReportQuery, req.query);
-  const from = new Date(`${q.from}T00:00:00+05:30`), to = new Date(`${q.to}T23:59:59.999+05:30`);
+  const from = istMidnight(q.from), to = new Date(`${q.to}T23:59:59.999+05:30`);
   if (!(to >= from) || to.getTime() - from.getTime() > 400 * 86_400_000) throw new AppError('VALIDATION_FAILED', 422, 'Choose a start date before the end date, up to 400 days apart.');
   if (q.format === 'csv') {
     const file = csv(await salesRows(from, to));

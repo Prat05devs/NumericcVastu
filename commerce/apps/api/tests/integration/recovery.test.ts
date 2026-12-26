@@ -39,7 +39,6 @@ describe('recovery and fault scenarios', () => {
     await handlePaymentWebhook('mock', charge.body, {'x-razorpay-signature': charge.signature, 'x-razorpay-event-id': charge.eventId});
     expect((await prisma.order.findUniqueOrThrow({where: {id: late.orderId}})).status).toBe('PAID_REVIEW');
     expect(await inventory(p.variantId)).toMatchObject({onHandQty: 0, reservedQty: 0});
-    expect(await prisma.jobOutbox.count({where: {dedupeKey: `paid_review:${late.orderId}`}})).toBe(1);
     // Approving the review is refused while there is no stock; refunding resolves it.
     const support = await staff('OWNER');
     expect((await support.post(`/admin/orders/${late.orderId}/approve-review`, {note: 'Try to approve'})).body.error.code).toBe('INSUFFICIENT_STOCK');

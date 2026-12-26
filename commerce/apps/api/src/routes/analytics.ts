@@ -4,6 +4,7 @@ import {env} from '../config/env.js';
 import {AppError} from '../lib/errors.js';
 import {safeEqual} from '../lib/crypto.js';
 import {noStore, parse, route, send} from '../lib/http.js';
+import {istMidnight} from '../lib/india-time.js';
 import {requireStaff} from '../middleware/auth.js';
 import {rateLimit} from '../middleware/core.js';
 import {analyticsSummary, EventsIn, recordEvents} from '../services/analytics.js';
@@ -42,7 +43,7 @@ route(r, {method: 'get', path: '/admin/analytics', access: 'STAFF:analytics.read
   noStore(res);
   const q = parse(SummaryQuery, req.query);
   // Whole days in India time.
-  const from = new Date(`${q.from}T00:00:00+05:30`), to = new Date(`${q.to}T23:59:59.999+05:30`);
+  const from = istMidnight(q.from), to = new Date(`${q.to}T23:59:59.999+05:30`);
   if (to < from || to.getTime() - from.getTime() > 400 * 86_400_000) throw new AppError('VALIDATION_FAILED', 422, 'Choose a range of up to 400 days.');
   send(res, {from: q.from, to: q.to, ...(await analyticsSummary(from, to, q.site))});
 });

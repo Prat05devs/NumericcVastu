@@ -2,6 +2,7 @@
 import {afterAll, beforeAll, describe, expect, it} from 'vitest';
 import {encrypt} from '../../src/lib/crypto.js';
 import {ulid} from '../../src/lib/ids.js';
+import {istTime} from '../../src/lib/india-time.js';
 import {cartWith, checkout, configureShipping, Client, payMock, prisma, product, staff} from '../support/helpers.js';
 
 // A month no other test uses.
@@ -22,8 +23,8 @@ describe('sales report', () => {
     await configureShipping();
     await cleanUp();
     const consult = {offerId: 'consult-career', offerName: 'Career Session', kind: 'consultation'};
-    await sale({...consult, amountMinor: 700_000n, discountMinor: 300_000n, couponCode: 'NEWYEAR', paidAt: '2031-03-09T19:00:00Z'}); // 10 March, 00:30 in India
-    await sale({...consult, amountMinor: 1_000_000n, paymentStatus: 'REFUNDED', paidAt: '2031-03-10T06:00:00Z'});
+    await sale({...consult, amountMinor: 700_000n, refundedMinor: 20_000n, discountMinor: 300_000n, couponCode: 'NEWYEAR', paidAt: '2031-03-09T19:00:00Z'}); // 10 March, 00:30 in India
+    await sale({...consult, amountMinor: 1_000_000n, paymentStatus: 'REFUNDED', refundedMinor: 1_000_000n, paidAt: '2031-03-10T06:00:00Z'});
     await sale({offerId: 'report', offerName: '=Report "2027", full', kind: 'report', currency: 'USD', amountMinor: 1_000n, paidAt: '2031-03-12T06:00:00Z'});
     await sale({...consult, amountMinor: 9_999_999n, environment: 'test', paidAt: '2031-03-10T06:00:00Z'});
     await sale({...consult, amountMinor: 9_999_999n, paymentStatus: 'FAILED', paidAt: '2031-03-10T06:00:00Z'});
@@ -44,7 +45,7 @@ describe('sales report', () => {
     const finance = await staff('FINANCE');
     const {data} = (await finance.get(`/admin/reports/sales?${RANGE}`)).body;
     expect(data.totals).toEqual([
-      {currency: 'INR', sales: 3, discountMinor: '300000', receivedMinor: '1950000', refundedMinor: '1050000'},
+      {currency: 'INR', sales: 3, discountMinor: '300000', receivedMinor: '1950000', refundedMinor: '1070000'},
       {currency: 'USD', sales: 1, discountMinor: '0', receivedMinor: '1000', refundedMinor: '0'},
     ]);
     expect(data.items.map((i: {name: string; kind: string; sales: number}) => [i.kind, i.name, i.sales])).toEqual([['consultation', 'Career Session', 2], ['shop', 'Crystal shop orders', 1], ['report', '=Report "2027", full', 1]]);
@@ -58,10 +59,28 @@ describe('sales report', () => {
     expect(file.headers['content-disposition']).toContain('sales-2031-03-01-to-2031-03-31.csv');
     const lines = file.text.replace('\uFEFF', '').split('\r\n');
     expect(lines).toHaveLength(1 + 4 + 2);
-    expect(lines[1]).toMatch(/^2031-03-10,00:30,Consultation,Career Session,3000\.00,7000\.00,0\.00,7000\.00,INR,NEWYEAR,order_/);
+    expect(lines[1]).toMatch(/^2031-03-10,00:30,Consultation,Career Session,3000\.00,7000\.00,200\.00,6800\.00,INR,NEWYEAR,order_/);
     expect(file.text).toContain(`"'=Report ""2027"", full"`);
-    expect(lines.at(-2)).toBe('Total,,,,3000.00,19500.00,10500.00,9000.00,INR,,');
+    expect(lines.at(-2)).toBe('Total,,,,3000.00,19500.00,10700.00,8800.00,INR,,');
     expect(file.text).not.toContain('Riya');
+  });
+
+  it('the overview counts a sale on its day in India, and only rupees as rupees', async () => {
+    const owner = await staff('OWNER');
+    const website = async () => (await owner.get('/admin/overview')).body.data.website as {reportsGross30: string; daily: {day: string; count: number}[]};
+    const before = await website();
+    const [today] = istTime(new Date());
+    expect(before.daily).toHaveLength(14);
+    expect(before.daily.at(-1)!.day).toBe(today);
+    // Half past midnight in India is still the day before in UTC, where the server's clock runs.
+    const ids = [
+      await sale({offerId: 'report', offerName: 'Report', kind: 'report', amountMinor: 69_900n, paidAt: `${today}T00:30:00+05:30`}),
+      await sale({offerId: 'report', offerName: 'Report', kind: 'report', currency: 'USD', amountMinor: 1_000n, paidAt: `${today}T00:30:00+05:30`}),
+    ].map((b) => b.id);
+    const after = await website();
+    await prisma.serviceBooking.deleteMany({where: {id: {in: ids}}});
+    expect(after.daily.at(-1)!.count).toBe(before.daily.at(-1)!.count + 1);
+    expect(Number(after.reportsGross30) - Number(before.reportsGross30)).toBe(69_900);
   });
 
   it('is empty but valid without sales, and refuses wrong dates and other roles', async () => {

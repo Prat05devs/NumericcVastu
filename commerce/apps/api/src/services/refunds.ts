@@ -5,7 +5,7 @@ import {enqueue} from '../lib/outbox.js';
 import {transaction, affected} from '../lib/tx.js';
 import type {IdemHandle} from '../lib/idempotency.js';
 import {providerFor} from '../providers/payments/index.js';
-import {moveOrder, restock} from './orders.js';
+import {moveOrder, notShipped, restock} from './orders.js';
 import {reverseCommission} from './affiliates.js';
 import type {OrderStatus} from '@sc/contracts';
 
@@ -14,7 +14,7 @@ import type {OrderStatus} from '@sc/contracts';
  * together with the Refund row and the idempotency result; the provider is called after commit; the order only
  * moves to (PARTIALLY_)REFUNDED once the provider confirms. A replayed key returns the first result.
  */
-export async function requestRefund(orderId: string, amountPaise: bigint, reason: string, opts: {actorId: string; restock: boolean; idem: IdemHandle}) {
+export async function requestRefund(orderId: string, amountPaise: bigint, reason: string, opts: {actorId: string; restockLineIds: string[]; idem: IdemHandle}) {
   if (amountPaise <= 0n) throw new AppError('VALIDATION_FAILED', 422, 'Refund amount must be positive.');
   const refundId = await transaction(async (tx) => {
     const order = await tx.order.findUnique({where: {id: orderId}, include: {payments: true}});
@@ -33,10 +33,10 @@ export async function requestRefund(orderId: string, amountPaise: bigint, reason
     const providerAmountMinor = fresh.providerCurrency === fresh.currency ? amountPaise
       : fresh.refundedPaise === fresh.amountPaise ? fresh.providerAmountMinor - priorMinor : (amountPaise * fresh.providerAmountMinor) / fresh.amountPaise;
     await tx.refund.create({data: {id, paymentId: payment.id, orderId, amountPaise, providerAmountMinor, reason, requestedBy: opts.actorId, status: 'PROCESSING'}});
-    await tx.orderEvent.create({data: {id: ulid(), orderId, actorId: opts.actorId, fromStatus: order.status, toStatus: order.status, reason: `Refund of ${amountPaise} paise requested${opts.restock ? ' (restock)' : ''}: ${reason}`}});
-    if (opts.restock) {
-      if (['SHIPPED', 'DELIVERED', 'RETURN_REQUESTED'].includes(order.status)) throw new AppError('CONFLICT', 409, 'Shipped items are restocked when the return is received, not at refund time.');
-      await restock(tx, orderId, opts.actorId, 'Restocked with refund (items never shipped)');
+    await tx.orderEvent.create({data: {id: ulid(), orderId, actorId: opts.actorId, fromStatus: order.status, toStatus: order.status, reason: `Refund of ${amountPaise} paise requested${opts.restockLineIds.length ? ' (restock)' : ''}: ${reason}`}});
+    if (opts.restockLineIds.length) {
+      if (!notShipped(order.status)) throw new AppError('CONFLICT', 409, 'Shipped items are restocked when the return is received, not at refund time.');
+      await restock(tx, orderId, opts.restockLineIds, opts.actorId, 'Restocked with refund (items never shipped)');
     }
     await opts.idem.complete(tx, {status: 202, body: {refundId: id, status: 'PROCESSING', amountPaise: amountPaise.toString()}});
     return id;

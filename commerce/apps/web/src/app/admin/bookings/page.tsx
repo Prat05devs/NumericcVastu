@@ -11,7 +11,7 @@ import {Tabs, TabsList, TabsTrigger} from '@/components/ui/tabs';
 import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table';
 import {ReportTool, waLink, type ReportLinks} from '@/components/admin/ReportTool';
 
-type B = {id: string; offerName: string; kind: string; currency: string; amountMinor: string; environment: string; paymentStatus: string; status: string; providerOrderId: string; providerPaymentId: string | null; customerName: string; email: string; phone: string; createdAt: string; paidAt: string | null; couponCode: string | null; discountMinor: string; marketingConsent: boolean};
+type B = {id: string; offerName: string; kind: string; currency: string; amountMinor: string; environment: string; paymentStatus: string; status: string; providerOrderId: string; providerPaymentId: string | null; customerName: string; email: string; phone: string; createdAt: string; paidAt: string | null; couponCode: string | null; discountMinor: string; refundedMinor: string; marketingConsent: boolean};
 type Opened = {customer: Record<string, string>; details: Record<string, string>};
 
 const FILTERS: [string, string][] = [['PAID', 'Paid'], ['CREATED', 'Not paid yet'], ['FAILED', 'Failed'], ['REFUNDED', 'Refunded'], ['', 'All']];
@@ -36,7 +36,7 @@ export default function Bookings() {
     if (!data || !t) return data;
     return data.filter((b) => [b.customerName, b.offerName, b.providerPaymentId, b.providerOrderId, b.phone, b.email, b.couponCode].some((v) => String(v ?? '').toLowerCase().includes(t)));
   }, [data, q]);
-  const amount = (b: B) => (b.currency === 'USD' ? usd(b.amountMinor) : inr(b.amountMinor));
+  const money = (b: B, minor: string) => (b.currency === 'USD' ? usd(minor) : inr(minor));
   async function details(b: B) {
     setBusy(`open:${b.id}`);
     const r = await call<Opened>('GET', `/admin/bookings/${b.id}`);
@@ -80,7 +80,7 @@ export default function Bookings() {
         return <TableRow key={b.id}>
           <TableCell label="Received" className="whitespace-nowrap">{dateTime(b.createdAt)}{b.paidAt && <div className="text-xs text-muted-foreground">Paid {dateTime(b.paidAt)}</div>}</TableCell>
           <TableCell label="Booking" className="min-w-[200px]"><b>{b.offerName}</b><div className="text-xs text-muted-foreground"><span className="capitalize">{b.kind}</span>{b.environment === 'test' ? ' · test payment' : ''}</div><div className="font-mono text-[11.5px] break-all text-muted-foreground">{b.providerPaymentId || b.providerOrderId}</div></TableCell>
-          <TableCell label="Amount"><b className="tabular-nums">{amount(b)}</b>{b.couponCode && <div className="text-xs text-muted-foreground">{b.couponCode} · −{b.currency === 'USD' ? usd(b.discountMinor) : inr(b.discountMinor)}</div>}<div className="mt-1"><Badge variant={pv} dot>{pt}</Badge></div></TableCell>
+          <TableCell label="Amount"><b className="tabular-nums">{money(b, b.amountMinor)}</b>{b.couponCode && <div className="text-xs text-muted-foreground">{b.couponCode} · −{money(b, b.discountMinor)}</div>}{b.paymentStatus === 'PAID' && Number(b.refundedMinor) > 0 && <div className="text-xs text-muted-foreground">{money(b, b.refundedMinor)} refunded</div>}<div className="mt-1"><Badge variant={pv} dot>{pt}</Badge></div></TableCell>
           <TableCell label="Customer" className="min-w-[240px]">
             <b>{b.customerName || '—'}</b>{b.marketingConsent && <Badge variant="default" className="ml-2 align-middle">Offers OK</Badge>}
             {!o && <div className="text-xs text-muted-foreground">{[b.email, b.phone].filter(Boolean).join(' · ')}</div>}

@@ -45,9 +45,14 @@ export async function releaseCoupon(tx: Tx, orderId: string) {
   }
 }
 
-/** Puts consumed stock back (cancelled-after-payment, refunds before shipping, received returns). */
-export async function restock(tx: Tx, orderId: string, actorId: string | null, note: string) {
-  const consumed = await tx.inventoryReservation.findMany({where: {orderId, status: 'CONSUMED'}});
+/** Paid orders whose items are still here, so a refund can put them back in stock. */
+export const notShipped = (status: string) => ['PAID', 'PAID_REVIEW', 'PROCESSING', 'CANCELLED'].includes(status);
+
+/** Puts the stock of these order lines back (refunds before shipping, received returns), once per line. */
+export async function restock(tx: Tx, orderId: string, lineIds: string[], actorId: string, note: string) {
+  const lines = await tx.orderLine.findMany({where: {orderId, id: {in: lineIds}}, select: {variantId: true}});
+  if (lines.length !== lineIds.length) throw new AppError('VALIDATION_FAILED', 422, 'Unknown order line.');
+  const consumed = await tx.inventoryReservation.findMany({where: {orderId, status: 'CONSUMED', variantId: {in: lines.map((l) => l.variantId)}}});
   for (const r of consumed) {
     const dedupe = await tx.inventoryMovement.findFirst({where: {referenceType: 'order_restock', referenceId: r.id}, select: {id: true}});
     if (dedupe) continue;
