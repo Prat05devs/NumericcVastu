@@ -57,7 +57,7 @@ export const FAMILIES: {family: Family; slug: string; title: string; productType
   ]},
   {family: 'YANTRA', slug: 'yantras', title: 'Yantras', productType: 'PRODUCT', attributes: [
     {code: 'yantra_name', label: 'Yantra', type: 'TEXT', required: true, filterable: true},
-    {code: 'material', label: 'Material', type: 'ENUM', required: true, filterable: true, options: ['Silver', 'Copper', 'Brass', 'Silver-plated', 'Gold-plated', 'Panchdhatu', 'Stone', 'Paper / print']},
+    {code: 'material', label: 'Material', type: 'ENUM', required: true, filterable: true, options: ['Silver', 'Copper', 'Brass', 'Silver-plated', 'Gold-plated', 'Panchdhatu', 'Stone', 'Paper / print', NOT_STATED]},
     {code: 'width_mm', label: 'Width', type: 'DECIMAL', unit: 'mm', required: false, filterable: true},
     {code: 'height_mm', label: 'Height', type: 'DECIMAL', unit: 'mm', required: false, filterable: true},
     {code: 'yantra_finish', label: 'Finish / frame', type: 'TEXT', required: false, filterable: true},

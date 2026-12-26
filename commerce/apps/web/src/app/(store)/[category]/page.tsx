@@ -12,7 +12,7 @@ const FAMILIES: Record<string, {title: string; description: string; intro: strin
   crystals: {title: 'Crystals', description: 'Crystal bracelets, jewellery, towers, pyramids, trees and décor, with natural, dyed or man-made status stated.', intro: 'Everything in crystal: bracelets, jewellery, stones, and Vaastu pieces for the home. Treated and man-made stones are always named as such.'},
   malas: {title: 'Malas', description: 'Crystal, tulsi and sandalwood (chandan) malas of 108 beads for japa and daily wear, in more than seventy stones.', intro: 'Malas of 108 beads in crystal, tulsi and chandan, for japa and daily wear. Delivery is included in every price.', scene: 'rudraksha-mala'},
   'sprays-and-sage': {title: 'Sprays, sage and camphor', description: 'Room sprays with crystals in the bottle, hand-tied sage, Bhimseni camphor and a camphor diffuser.', intro: 'Room sprays with crystals in the bottle, sage to burn at home, and camphor for aarti.'},
-  yantras: {title: 'Yantras', description: 'Surya, Budh, Gayatri and Saraswati yantra lockets in silver, and Kuber, Navgraha and Vyapar Vridhi yantras engraved on stone.', intro: 'Silver lockets to wear, and engraved stone plates for the temple, the cash box or the office.'},
+  yantras: {title: 'Yantras', description: 'Surya, Budh, Gayatri and Saraswati yantra lockets in silver, the Shri Yantra plate, and Kuber, Navgraha and Vyapar Vridhi yantras engraved on stone.', intro: 'Silver lockets to wear, and engraved plates for the temple, the cash box or the office.'},
 };
 
 export async function generateMetadata({params}: {params: Promise<{category: string}>}): Promise<Metadata> {

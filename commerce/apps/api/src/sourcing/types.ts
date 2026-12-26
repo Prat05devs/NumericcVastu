@@ -65,7 +65,7 @@ const MALA = z.object({range: z.literal('MALA'), ...words, material: options('ma
 const JAAP_MALA = z.object({range: z.literal('JAAP_MALA'), ...words, ...stone});
 /** Any other crystal piece: jewellery, loose stones, and things for the home. */
 const PIECE = z.object({range: z.literal('PIECE'), ...words, ...stone, form: options('product_form')});
-const YANTRA = z.object({range: z.literal('YANTRA'), ...words, yantra: z.string().min(3), material: options('material')});
+const YANTRA = z.object({range: z.literal('YANTRA'), ...words, yantra: z.string().min(3), material: options('material').optional()});
 const HOME = z.object({range: z.literal('HOME'), ...words, item: options('home_item')});
 /** What a piece is, whether or not it has a price. */
 export const CatalogueItem = z.discriminatedUnion('range', [BRACELET, RUDRAKSHA, MALA, JAAP_MALA, PIECE, YANTRA, HOME]);
@@ -75,6 +75,8 @@ const bought = {
   /** Things the dealer has not told us. Customers see "Not stated by supplier" until they are cleared. */
   askDealer: z.array(z.string()).default([]),
   sizes: z.array(SupplierSize).min(1),
+  /** Further photos of the whole product, shown after the first. */
+  morePhotos: z.array(z.string()).default([]),
 };
 export const SupplierItem = z.discriminatedUnion('range', [BRACELET.extend(bought), RUDRAKSHA.extend(bought), MALA.extend(bought), JAAP_MALA.extend(bought), PIECE.extend(bought), YANTRA.extend(bought), HOME.extend(bought)]);
 export type SupplierItem = z.infer<typeof SupplierItem>;
@@ -88,7 +90,7 @@ export const EnquiryItem = z.union([
     category: Slug, ...words, ...photos, attributes: z.record(z.string(), z.string()),
     purposes: z.array(z.enum(PURPOSES.map((p) => p.label))).default([]), rashis: z.array(z.enum(RASHIS.map((r) => r.label))).default([]), mulanks: z.array(z.number().int().min(1).max(9)).default([]),
   }),
-  JAAP_MALA.extend(photos), PIECE.extend(photos),
+  JAAP_MALA.extend(photos), PIECE.extend(photos), YANTRA.extend(photos),
 ]);
 export const EnquiryFile = z.object({items: z.array(EnquiryItem)});
 

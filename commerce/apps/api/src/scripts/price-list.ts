@@ -34,7 +34,7 @@ const guidance = ({purposes, rashis, mulanks}: Guidance) => Object.fromEntries(O
 function facts(item: CatalogueItem): Record<string, string | number> {
   if (item.range === 'BRACELET' || item.range === 'PIECE') return {crystal_mineral: item.stone, product_form: item.range === 'PIECE' ? item.form : 'Bracelet', natural_status: item.natural ?? NOT_STATED};
   if (item.range === 'JAAP_MALA') return {mala_material: 'Crystal', mala_stone: item.stone, mala_natural_status: item.natural ?? NOT_STATED};
-  if (item.range === 'YANTRA') return {yantra_name: item.yantra, material: item.material};
+  if (item.range === 'YANTRA') return {yantra_name: item.yantra, material: item.material ?? NOT_STATED};
   if (item.range === 'HOME') return {home_item: item.item};
   if (item.range === 'MALA') return {mala_material: item.material};
   return {mukhi_count: item.mukhi, bead_type: item.form, rudraksha_origin: item.origin ?? NOT_STATED, certification_status: 'None'};
@@ -48,7 +48,10 @@ function toProduct(item: SupplierItem, priced: PricedSize[], shown: PricedSize[]
     category: categoryOf(item), slug: item.slug, title: item.title, productType: 'PRODUCT', shortDescription: item.summary, body: item.body, featured: item.featured, attributes: {...facts(item), ...guidance(guidanceFor(item))},
     variants: priced.map((p) => ({sku: sku(item, p.size), title: p.size.label, options: {size: p.size.label}, pricePaise: p.pricePaise.toString(), weightGrams: p.size.weightGrams, uniqueSpecimen: false, attributes: beadSize(item, p.size)})),
     // One photo stands for the whole product; several are each tied to the size they show.
-    photos: shown.map((p) => ({file: `${p.size.photo}.jpg`, ...(shown.length > 1 ? {alt: `${item.title}, ${p.size.label}`, sku: sku(item, p.size)} : {alt: item.title})})),
+    photos: [
+      ...shown.map((p) => ({file: `${p.size.photo}.jpg`, ...(shown.length > 1 ? {alt: `${item.title}, ${p.size.label}`, sku: sku(item, p.size)} : {alt: item.title})})),
+      ...item.morePhotos.map((photo, i) => ({file: `${photo}.jpg`, alt: `${item.title}, photo ${shown.length + i + 1}`})),
+    ],
   };
 }
 

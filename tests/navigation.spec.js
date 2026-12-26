@@ -5,7 +5,7 @@ test('desktop menus expose catalogue links and close after navigation',async({pa
  const errors=[];page.on('pageerror',error=>errors.push(error.message));
  await page.goto('/');
  const nav=page.getByRole('navigation',{name:'Main navigation',exact:true});
- // Shop is hidden from the menu until the crystal store is live (store.inNavigation in src/data/shop.js).
+ // Shop is hidden from the menu until the crystal store is live (store.linked in src/data/shop.js).
  await expect(nav.locator('.nv-nav-trigger')).toHaveCount(6);
  await expect(nav.getByRole('link',{name:'All pages',exact:true})).toHaveCount(0);
  await expect(nav.getByRole('link',{name:'Shop',exact:true})).toHaveCount(0);

@@ -7,15 +7,15 @@ import {filterPath, formEntries, formPhoto} from '@/components/store/forms';
 import {JoinForm} from '@/components/store/JoinForm';
 import {stocked} from '@/components/store/nav';
 import {familyPhoto, guidePhoto, Scene, SceneFrame, Tile, type SceneName} from '@/components/store/photos';
-import {Shelf} from '@/components/store/Shelf';
 import {Icon, ProductCard, SHOP, Unavailable, waLink, WhatsAppIcon, type Card} from '@/components/store/ui';
 
 export const revalidate = 60;
 
+const BRACELETS = filterPath('crystals', {product_form: 'Bracelet'});
 const FAMILIES: [string, string, string, string][] = [
-  ['Bracelets', 'Beads, cuffs and links, by stone, purpose or Rashi', filterPath('crystals', {product_form: 'Bracelet'}), familyPhoto('bracelets')],
+  ['Bracelets', 'Beads, cuffs and links, by stone, purpose or Rashi', BRACELETS, familyPhoto('bracelets')],
   ['Jewellery', 'Pendants, rings, necklaces and key chains', '/crystal-jewellery', formPhoto('Pendant')],
-  ['Rudraksha', '1 to 14 Mukhi, with the origin stated', '/rudraksha', familyPhoto('rudraksha')],
+  ['Rudraksha', '1 to 14 Mukhi, Ganesh and Gauri Shankar', '/rudraksha', familyPhoto('rudraksha')],
   ['Malas', '108 beads in crystal, tulsi and chandan', '/malas', familyPhoto('malas')],
   ['Stones and towers', 'Towers, balls, palm stones and tumbled stones', '/stones-and-towers', formPhoto('Tower')],
   ['Sprays, sage and camphor', 'For aarti, and to freshen a room', '/sprays-and-sage', familyPhoto('sprays')],
@@ -44,15 +44,21 @@ export default async function Home() {
   const moods = PURPOSES.map((p) => ({...p, href: guidePath('purpose', p.label)})).filter((p) => inStock(p.href));
   return (
     <>
-      <section className="hero-shelf" aria-labelledby="hero-h">
-        <div className="w hs-copy">
-          <h1 className="disp" id="hero-h">Crystals for your home, your desk and your wrist</h1>
-          <div>
-            <p>Pyramids, trees and selenite for Vaastu. Bracelets, rudraksha and malas to wear. Chosen with Adarshh Panndey, and described as they are.</p>
-            <div className="row"><Link prefetch={false} className="btn" href={inStock('/vaastu-and-home') ? '/vaastu-and-home' : '/shop'}>Shop Vaastu and home</Link><a className="btn light" href="#finder">Find mine by birthday</a></div>
-          </div>
-        </div>
-        <Shelf shown={inStock} />
+      <section className="duo" aria-label="Bracelets and rudraksha">
+        <Link prefetch={false} className="stones" href={BRACELETS}>
+          <Scene name="bracelets" sizes="(max-width: 1020px) 100vw, 50vw" eager />
+          <span className="eyebrow">Crystal bracelets</span>
+          <h1 className="disp">Choose stones <br />with purpose</h1>
+          <p>Hand-strung in natural stone and rudraksha. Find yours by purpose, Rashi or Mulank.</p>
+          <span className="btn">Shop bracelets <Arrow /></span>
+        </Link>
+        <Link prefetch={false} className="beads" href="/rudraksha">
+          <Scene name="rudraksha-mala" sizes="(max-width: 1020px) 100vw, 50vw" eager />
+          <span className="eyebrow">Rudraksha and malas</span>
+          <h2 className="disp">Rudraksha, <br />worn with faith</h2>
+          <p>Beads from 1 to 14 Mukhi to wear every day, and malas for japa.</p>
+          <span className="btn">Shop rudraksha <Arrow /></span>
+        </Link>
       </section>
 
       <div className="w">
@@ -93,18 +99,7 @@ export default async function Home() {
             <div className="grid4">{picks.map((p) => <ProductCard key={p.id} p={p} />)}</div>
           </section>
         )}
-      </div>
 
-      <section className="band" aria-labelledby="band-h">
-        <Scene name="rudraksha-mala" />
-        <div className="w"><div className="bcopy">
-          <h2 className="disp" id="band-h">Rudraksha, for japa and for every day</h2>
-          <p>Beads from 1 to 14 Mukhi and malas in several sizes, each with its origin stated.</p>
-          <div className="row"><Link prefetch={false} className="btn" href="/rudraksha">Shop rudraksha <Arrow /></Link><Link prefetch={false} className="btn light" href="/malas">See malas</Link></div>
-        </div></div>
-      </section>
-
-      <div className="w">
         <section className="section watches" aria-labelledby="watch-h">
           <div className="watch-pair"><SceneFrame name="watch-gold" sizes="(max-width: 1020px) 50vw, 28vw" /><SceneFrame name="watch-green-dial" sizes="(max-width: 1020px) 50vw, 28vw" /></div>
           <div>

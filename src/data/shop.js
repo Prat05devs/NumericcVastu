@@ -1,6 +1,6 @@
 /**
- * Adarshh's product store, numericcvaastucrystal.in (a WooCommerce shop). The Shop menu, footer and homepage open
- * the store directly; the site guide, structured data and llms.txt read this file.
+ * Adarshh's product store, numericcvaastucrystal.in (a WooCommerce shop). With `linked` on, the Shop menu, footer and
+ * homepage open the store directly; the site guide, structured data and llms.txt read this file.
  *
  * The store blocks automated visits, so its category pages could not be checked when this was written
  * (November 2026). Each category links to the store's own product search for its name. To link a category page
@@ -14,8 +14,8 @@ export const store = {
   name: 'NumericcVaastu Crystal',
   url: 'https://numericcvaastucrystal.in/',
   domain: 'numericcvaastucrystal.in',
-  /** Show "Shop" in the main menu. Off at the client's request (December 2026) until the store is live. */
-  inNavigation: false,
+  /** Show links to the shop in the main menu, the footer, the site guide and on the home page. Off (December 2026) until Adarshh has approved the new shop. */
+  linked: false,
 };
 
 const search = (term) => `${store.url}?s=${encodeURIComponent(term)}&post_type=product`;

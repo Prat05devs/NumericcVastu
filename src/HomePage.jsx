@@ -280,7 +280,7 @@ export default async function HomePage() {
             <a href={contact.mapUrl} className="hv-link" target="_blank" rel="noopener noreferrer">Directions to the office <ArrowUpRight size={17}/></a>
           </SectionHead>
           <ul className="hv-near__places">{locations.map((l) => <li key={l.slug}><Link href={`/${l.slug}`}><MapPin size={18} aria-hidden="true"/><span><b>{l.eyebrow}</b><small>{l.card}</small></span><ArrowUpRight size={16} aria-hidden="true"/></Link></li>)}</ul>
-          <a className="hv-near__shop" href={store.url} target="_blank" rel="noopener noreferrer"><ShoppingBag size={22} aria-hidden="true"/><span><b>Rudraksha, crystals, gemstones and yantras</b><small>From Adarshh’s own store, with wristwatches made to order.</small></span><ArrowUpRight size={18} aria-hidden="true"/></a>
+          {store.linked && <a className="hv-near__shop" href={store.url} target="_blank" rel="noopener noreferrer"><ShoppingBag size={22} aria-hidden="true"/><span><b>Rudraksha, crystals, gemstones and yantras</b><small>From Adarshh’s own store, with wristwatches made to order.</small></span><ArrowUpRight size={18} aria-hidden="true"/></a>}
         </div>
       </section>
 

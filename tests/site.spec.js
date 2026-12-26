@@ -132,9 +132,8 @@ test('local pages, shop and Google Business Profile',async({page})=>{
  await page.goto('/online-numerology-consultation');
  await expect(page.locator('.loc-fees tbody tr')).toHaveCount(12);
  await page.goto('/');
- const shop=page.getByRole('navigation',{name:'Main navigation',exact:true}).getByRole('link',{name:'Shop',exact:true});
- if(await shop.isVisible()){await expect(shop).toHaveAttribute('href','https://numericcvaastucrystal.in/');await expect(shop).toHaveAttribute('target','_blank')}
- await expect(page.locator('a.hv-near__shop')).toHaveAttribute('href','https://numericcvaastucrystal.in/');
+ // No link to the crystal shop until store.linked is on (src/data/shop.js).
+ await expect(page.locator('a[href*="numericcvaastucrystal.in"]')).toHaveCount(0);
  await expect(page.locator('.hv-near__places li')).toHaveCount(8);
  await expect(page.locator('footer').getByRole('link',{name:'Find us on Google'})).toBeVisible();
  expect(errors).toEqual([]);

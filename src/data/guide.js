@@ -240,9 +240,9 @@ export function guideEntries(posts) {
     },
     {
       id: 'shop', label: 'Rudraksha, crystals & gemstones',
-      title: `Shop at ${store.domain}`,
-      text: [`Adarshh’s own store sells ${shopCategories.map((c) => c.name.toLowerCase()).join(', ')}.`, wristwatches.text],
-      links: [['Open the store', store.url], ...shopCategories.map((c) => [c.name, c.href]), ['Wristwatch Analysis', '/consultations/wristwatch-analysis']],
+      title: store.linked ? `Shop at ${store.domain}` : 'Rudraksha, crystals & gemstones',
+      text: [store.linked ? `Adarshh’s own store sells ${shopCategories.map((c) => c.name.toLowerCase()).join(', ')}.` : 'Adarshh’s new store for rudraksha, crystals, gemstones and yantras opens soon.', wristwatches.text],
+      links: [...(store.linked ? [['Open the store', store.url], ...shopCategories.map((c) => [c.name, c.href])] : []), ['Wristwatch Analysis', '/consultations/wristwatch-analysis']],
       next: ['calculator', 'find-consult'],
       keys: 'shop store buy order product products rudraksha rudraksh mala bracelet crystal crystals pyramid pyrite selenite amethyst gemstone gemstones stone ratna ring yantra yantras shree yantra wristwatch watch ghadi',
     },

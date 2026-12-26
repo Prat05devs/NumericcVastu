@@ -3,7 +3,7 @@ import {addToCart, orderAsGuest, payAsGuest} from './shop';
 
 test('home and category pages show products, filters and SEO basics', async ({page}) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', {level: 1})).toContainText('Crystals for your home');
+  await expect(page.getByRole('heading', {level: 1})).toContainText('Choose stones');
   await page.goto('/crystals');
   await expect(page.getByRole('heading', {name: 'Crystals', level: 1})).toBeVisible();
   expect(await page.locator('link[rel="canonical"]').getAttribute('href')).toContain('/crystals');

@@ -24,6 +24,7 @@ so the same file can be imported again after a problem.
 - A size names the rival listing it follows in `rival`. Without one, the tool suggests one of that shop's own price points.
 - `Check` in the review sheet marks sizes that leave under ₹250 after the cost, and dealer costs so far below the rival's
   price that the grade or certificate needs checking first. It also marks sizes whose cost we do not know yet.
+- `morePhotos` lists further photos of the whole piece. When a picture is computer-made, the description must say so.
 - `featured: true` puts a piece among the home page's picks and first in its section.
 - Purposes, Rashis and Mulanks come from the description and the planet of the stone or yantra (`guidance.ts`), so the
   menus and the birthday finder fill themselves. Say in the description what a piece is traditionally linked with.

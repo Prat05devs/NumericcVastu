@@ -1,4 +1,4 @@
-import {DELIVERY_TIME, GUIDES} from '@sc/contracts';
+import {DELIVERY_TIME, GUIDES, NOT_STATED} from '@sc/contracts';
 import Link from 'next/link';
 import {loadCategories, sharedFilters, type Filter} from '@/lib/catalogue';
 import {apiGet} from '@/lib/server-api';
@@ -52,7 +52,7 @@ export async function Listing({category, collection, search, basePath, title, in
   };
   const chipFilter = chips ? undefined : CHIPS.flatMap((code) => filters.find((f) => f.code === code) ?? []).at(0);
   const chosen = chipFilter ? all(search[`attr_${chipFilter.code}`]) : [];
-  const quick: Chip[] = chips ?? (chipFilter ? [{label: 'All', href: linkWith(`attr_${chipFilter.code}`, null), on: !chosen.length}, ...chipFilter.options.map((o) => ({label: optionLabel(chipFilter, o.label), href: linkWith(`attr_${chipFilter.code}`, o.value), on: chosen.length === 1 && chosen[0] === o.value, ...(chipFilter.code === 'product_form' && {photo: formPhoto(o.label)})}))] : []);
+  const quick: Chip[] = chips ?? (chipFilter ? [{label: 'All', href: linkWith(`attr_${chipFilter.code}`, null), on: !chosen.length}, ...chipFilter.options.filter((o) => o.label !== NOT_STATED).map((o) => ({label: optionLabel(chipFilter, o.label), href: linkWith(`attr_${chipFilter.code}`, o.value), on: chosen.length === 1 && chosen[0] === o.value, ...(chipFilter.code === 'product_form' && {photo: formPhoto(o.label)})}))] : []);
   const filterForm = (id: string) => (
     <form id={id} className="fl-form" method="get" action={basePath} aria-label="Filters" style={{display: 'grid', gap: 14}}>
       {one(search['q']) && <input type="hidden" name="q" value={one(search['q'])} />}
