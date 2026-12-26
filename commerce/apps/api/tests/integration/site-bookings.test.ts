@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {Client, staff, prisma} from '../support/helpers.js';
+import {Client, staff, prisma, website} from '../support/helpers.js';
 import {ulid} from '../../src/lib/ids.js';
 import {devMailbox} from '../../src/lib/mail.js';
 import {runOutbox} from '../../src/services/jobs.js';
@@ -120,11 +120,6 @@ describe('website coupons and booking emails', () => {
 
 describe('gift reports from the back office', () => {
   const details = {name: 'Meera Gupta', phone: '9876501234', dob: '1992-03-08', gender: 'female', partnerDob: '', relationshipStatus: 'unspecified'};
-  const realFetch = globalThis.fetch;
-  /** Stands in for the website's /api/report/staff-gift; other requests pass through. */
-  function website(reply: () => Response) {
-    return vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => String(input).endsWith('/api/report/staff-gift') ? Promise.resolve(reply()) : realFetch(input, init));
-  }
   afterEach(() => vi.restoreAllMocks());
 
   it('makes a free report with download links, without adding a booking, and audits who made it', async () => {

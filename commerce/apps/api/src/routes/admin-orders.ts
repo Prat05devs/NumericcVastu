@@ -19,6 +19,7 @@ import {requestRefund} from '../services/refunds.js';
 import {couriers} from '../providers/shipping/manual.js';
 import {dispatchParcels, matchSheet, ordersToSend} from '../services/dispatch.js';
 import {runOutboxSoon} from '../services/jobs.js';
+import {openReports} from '../services/numerology-reports.js';
 import {applyTrackingEvent, shipOrder} from '../services/shipping.js';
 import {reconcilePayment} from '../services/payments.js';
 
@@ -47,13 +48,13 @@ function allowedActions(status: string, paymentStatus: string) {
 }
 route(r, {method: 'get', path: '/orders/:id', access: 'STAFF:orders.read', tag: 'Admin orders', summary: 'Order timeline with action gating'}, staff('orders.read'), async (req, res) => {
   noStore(res);
-  const o = await prisma.order.findUnique({where: {id: param(req, 'id')}, include: {lines: true, addresses: true, payments: true, refunds: true, shipments: {include: {events: true}}, events: {orderBy: {createdAt: 'asc'}}, reservations: true, returns: true, redemption: true}});
+  const o = await prisma.order.findUnique({where: {id: param(req, 'id')}, include: {lines: true, addresses: true, payments: true, refunds: true, shipments: {include: {events: true}}, events: {orderBy: {createdAt: 'asc'}}, reservations: true, returns: true, redemption: true, reports: true}});
   if (!o) throw notFound('Order');
   const role = staffOf(res).user.role;
   const contact = seesContact(role);
   const commission = await prisma.affiliateCommission.findUnique({where: {orderId: o.id}, include: {affiliate: {select: {name: true}}}});
   await audit(prisma, auditCtx(req, res), 'order.view', 'order', o.id, {});
-  send(res, toPlain({...o, email: contact ? o.email : maskEmail(o.email), addresses: contact ? o.addresses : o.addresses.map((a) => ({type: a.type, snapshotJson: {city: (a.snapshotJson as Record<string, unknown>)['city'], state: (a.snapshotJson as Record<string, unknown>)['state']}})), accessTokenHash: undefined, commission, actions: allowedActions(o.status, o.paymentStatus)}));
+  send(res, toPlain({...o, email: contact ? o.email : maskEmail(o.email), addresses: contact ? o.addresses : o.addresses.map((a) => ({type: a.type, snapshotJson: {city: (a.snapshotJson as Record<string, unknown>)['city'], state: (a.snapshotJson as Record<string, unknown>)['state']}})), reports: openReports(o).map((r) => ({...r, link: contact ? r.link : null})), accessTokenHash: undefined, commission, actions: allowedActions(o.status, o.paymentStatus)}));
 });
 route(r, {method: 'post', path: '/orders/:id/processing', access: 'STAFF:orders.fulfill', tag: 'Admin orders', summary: 'Start packing a paid order'}, staff('orders.fulfill'), async (req, res) => {
   const id = param(req, 'id');

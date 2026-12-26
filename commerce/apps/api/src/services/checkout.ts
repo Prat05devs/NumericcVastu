@@ -1,9 +1,9 @@
 import {isOnlySize, sumPaise} from '@sc/contracts';
 import type {z} from 'zod';
-import type {CheckoutCreate} from '@sc/contracts';
+import type {CheckoutCreate, ReportKey} from '@sc/contracts';
 import {AppError} from '../lib/errors.js';
 import {publicCode, ulid} from '../lib/ids.js';
-import {randomToken, sha256} from '../lib/crypto.js';
+import {encrypt, randomToken, sha256} from '../lib/crypto.js';
 import {toPlain} from '../lib/http.js';
 import type {IdemHandle} from '../lib/idempotency.js';
 import {enqueue} from '../lib/outbox.js';
@@ -11,6 +11,7 @@ import {transaction, affected} from '../lib/tx.js';
 import type {Tx} from '../lib/db.js';
 import {breakdown, priceCart} from './pricing.js';
 import {emailHash} from './affiliates.js';
+import {prepareOrderReports} from './numerology-reports.js';
 import {paymentMode} from '../providers/payments/index.js';
 
 type Input = z.infer<typeof CheckoutCreate>;
@@ -21,7 +22,8 @@ export const remindToPay = (tx: Tx, orderId: string) => enqueue(tx, 'email.order
 /**
  * Authoritative checkout (Section 07): price on the server, then in ONE short transaction reserve stock with guarded
  * UPDATEs in stable variant order, write the order + immutable line snapshots + address snapshot + holds + coupon
- * reservation + event + idempotency result, and empty the cart. No provider call happens inside the transaction.
+ * reservation + event + idempotency result, and empty the cart. Nothing outside the database is asked inside the
+ * transaction: numerology reports are prepared before it, and payment starts after it.
  */
 export async function createOrder(input: Input, ctx: {storefrontId: string; userId: string | null; idem: IdemHandle}) {
   if ((await paymentMode()) === 'live') {
@@ -29,10 +31,11 @@ export async function createOrder(input: Input, ctx: {storefrontId: string; user
     const {getSetting} = await import('../lib/settings.js');
     if (!(await getSetting('tax'))) throw new AppError('CONFLICT', 409, 'Checkout is unavailable: tax settings have not been reviewed yet.');
   }
+  const reportLinks = await prepareOrderReports(input.reports);
   return transaction(async (tx) => {
     const cart = await tx.cart.findUnique({where: {id: input.cartId}});
     if (!cart || cart.expiresAt <= new Date()) throw new AppError('NOT_FOUND', 404, 'Cart not found.');
-    const p = await priceCart(cart.id, {storefrontId: ctx.storefrontId, couponCode: input.couponCode, shippingMethodId: input.shippingMethodId, ref: input.ref, email: input.email, userId: ctx.userId}, tx);
+    const p = await priceCart(cart.id, {storefrontId: ctx.storefrontId, couponCode: input.couponCode, shippingMethodId: input.shippingMethodId, ref: input.ref, email: input.email, userId: ctx.userId, reports: [...reportLinks.keys()]}, tx);
     if (p.lines.length === 0) throw new AppError('CONFLICT', 409, 'Your cart is empty.');
     const unsellable = p.lines.filter((l) => !l.sellable);
     if (unsellable.length) throw new AppError('CONFLICT', 409, 'Some items are no longer available. Please review your cart.', {variantIds: unsellable.map((l) => l.variantId)});
@@ -80,6 +83,7 @@ export async function createOrder(input: Input, ctx: {storefrontId: string; user
       const lr = r.lines[i]!;
       return {id: ulid(), orderId, variantId: l.variantId, skuSnapshot: l.sku, titleSnapshot: (isOnlySize(l.title) ? l.productTitle : `${l.productTitle} — ${l.title}`).slice(0, 300), attributesSnapshotJson: toPlain({options: l.options, family: l.family}) as object, qty: l.qty, unitPricePaise: l.pricePaise, discountPaise: lr.discountPaise, taxPaise: lr.taxPaise, totalPaise: lr.totalPaise};
     })});
+    await tx.orderReport.createMany({data: r.addOns.map((a) => ({orderId, report: a.id, titleSnapshot: a.label, pricePaise: a.amountPaise, linkEncrypted: encrypt(reportLinks.get(a.id as ReportKey)!)}))});
     const ship = toPlain(input.shippingAddress) as object;
     await tx.orderAddress.createMany({data: [{orderId, type: 'SHIPPING', snapshotJson: ship}, {orderId, type: 'BILLING', snapshotJson: toPlain(input.billingAddress ?? input.shippingAddress) as object}]});
     await tx.inventoryReservation.createMany({data: p.lines.map((l) => ({id: ulid(), orderId, variantId: l.variantId, qty: l.qty, expiresAt: holdUntil}))});

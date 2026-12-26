@@ -508,6 +508,7 @@ model Order {
   events            OrderEvent[]
   reservations      InventoryReservation[]
   redemption        DiscountRedemption?
+  reports           OrderReport[]
 
   @@index([userId, createdAt, id])
   @@index([status, createdAt])
@@ -534,6 +535,19 @@ model OrderLine {
   @@index([orderId])
   @@index([variantId])
   @@map("order_lines")
+}
+
+/// A numerology report bought beside the pieces. The link opens it, so it is kept encrypted and given out only after payment.
+model OrderReport {
+  orderId       String @map("order_id") @db.Char(26)
+  report        String @db.VarChar(20)
+  titleSnapshot String @map("title_snapshot") @db.VarChar(120)
+  pricePaise    BigInt @map("price_paise")
+  linkEncrypted String @map("link_encrypted") @db.Text
+  order         Order  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@id([orderId, report])
+  @@map("order_reports")
 }
 
 model OrderAddress {

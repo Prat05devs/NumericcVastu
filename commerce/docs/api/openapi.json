@@ -3765,6 +3765,20 @@
                   "postalCode": {
                     "type": "string",
                     "pattern": "^[1-9]\\d{5}$"
+                  },
+                  "reports": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "complete",
+                        "year-2027",
+                        "name",
+                        "mobile",
+                        "compatibility"
+                      ]
+                    }
                   }
                 },
                 "required": [
@@ -4033,6 +4047,259 @@
                   "expectedTotalPaise": {
                     "type": "string",
                     "pattern": "^\\d{1,15}$"
+                  },
+                  "reports": {
+                    "default": [],
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "report": {
+                              "type": "string",
+                              "const": "complete"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "dob": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "phone": {
+                              "type": "string",
+                              "maxLength": 20,
+                              "pattern": "^\\+?[\\d\\s-]{6,20}$"
+                            },
+                            "gender": {
+                              "default": "",
+                              "type": "string",
+                              "enum": [
+                                "male",
+                                "female",
+                                ""
+                              ]
+                            },
+                            "partnerDob": {
+                              "default": "",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "const": ""
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                }
+                              ]
+                            },
+                            "relationshipStatus": {
+                              "default": "unspecified",
+                              "type": "string",
+                              "enum": [
+                                "unspecified",
+                                "single",
+                                "developing",
+                                "committed"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "report",
+                            "name",
+                            "dob",
+                            "phone"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "report": {
+                              "type": "string",
+                              "const": "year-2027"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "dob": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "phone": {
+                              "type": "string",
+                              "maxLength": 20,
+                              "pattern": "^\\+?[\\d\\s-]{6,20}$"
+                            },
+                            "gender": {
+                              "default": "",
+                              "type": "string",
+                              "enum": [
+                                "male",
+                                "female",
+                                ""
+                              ]
+                            },
+                            "partnerDob": {
+                              "default": "",
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "const": ""
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                                }
+                              ]
+                            },
+                            "relationshipStatus": {
+                              "default": "unspecified",
+                              "type": "string",
+                              "enum": [
+                                "unspecified",
+                                "single",
+                                "developing",
+                                "committed"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "report",
+                            "name",
+                            "dob",
+                            "phone"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "report": {
+                              "type": "string",
+                              "const": "name"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "dob": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "otherNames": {
+                              "default": "",
+                              "type": "string",
+                              "maxLength": 300
+                            }
+                          },
+                          "required": [
+                            "report",
+                            "name",
+                            "dob"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "report": {
+                              "type": "string",
+                              "const": "mobile"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "dob": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "phone": {
+                              "type": "string",
+                              "maxLength": 20,
+                              "pattern": "^\\+?[\\d\\s-]{6,20}$"
+                            },
+                            "otherPhones": {
+                              "default": "",
+                              "type": "string",
+                              "maxLength": 300
+                            }
+                          },
+                          "required": [
+                            "report",
+                            "name",
+                            "dob",
+                            "phone"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "report": {
+                              "type": "string",
+                              "const": "compatibility"
+                            },
+                            "name": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "dob": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "gender": {
+                              "default": "",
+                              "type": "string",
+                              "enum": [
+                                "male",
+                                "female",
+                                ""
+                              ]
+                            },
+                            "partnerName": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "partnerDob": {
+                              "type": "string",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                            },
+                            "partnerGender": {
+                              "default": "",
+                              "type": "string",
+                              "enum": [
+                                "male",
+                                "female",
+                                ""
+                              ]
+                            },
+                            "stage": {
+                              "default": "considering",
+                              "type": "string",
+                              "enum": [
+                                "considering",
+                                "married"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "report",
+                            "name",
+                            "dob",
+                            "partnerName",
+                            "partnerDob"
+                          ]
+                        }
+                      ]
+                    }
                   }
                 },
                 "required": [

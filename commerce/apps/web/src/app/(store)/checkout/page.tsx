@@ -1,5 +1,5 @@
 'use client';
-import {DELIVERY_TIME, isOnlySize} from '@sc/contracts';
+import {DELIVERY_TIME, isOnlySize, type ReportKey} from '@sc/contracts';
 import {useEffect, useRef, useState} from 'react';
 import {preconnect} from 'react-dom';
 import {useRouter} from 'next/navigation';
@@ -11,11 +11,12 @@ import {saveOrderToken} from '@/lib/orders';
 import {preview, saveCoupon, savedCoupon, type Preview} from '@/lib/preview';
 import {CouponBox} from '@/components/store/CouponBox';
 import type {Offer} from '@/components/store/Ticker';
-import {AddressFields, EMPTY_ADDRESS, addressBody, addressErrors, contactErrors} from '@/components/store/AddressFields';
+import {AddressFields, EMPTY_ADDRESS, addressBody, addressErrors, contactErrors, tenDigits} from '@/components/store/AddressFields';
+import {EMPTY_REPORT_FOR, ReportOffer, reportBody, reportErrors} from '@/components/checkout/ReportOffer';
 import {EmptyPhoto, Icon, WhatsAppIcon, cleanTitle, waLink} from '@/components/store/ui';
 import {track} from '@/lib/analytics';
 
-const EMPTY = {email: '', whatsapp: '', fullName: '', ...EMPTY_ADDRESS, marketing: false};
+const EMPTY = {email: '', whatsapp: '', fullName: '', ...EMPTY_ADDRESS, marketing: false, reports: [] as ReportKey[], ...EMPTY_REPORT_FOR};
 type Saved = {fullName: string; phone: string; line1: string; line2: string | null; locality: string | null; city: string; region: string; postalCode: string};
 /** What was typed stays in this tab, so a refresh or a look back at the cart loses nothing. Cleared once the order is placed. */
 const DRAFT = 'sc_checkout';
@@ -45,7 +46,10 @@ export default function CheckoutPage() {
   const key = useRef(newKey());
   const shipping = pv?.shippingOptions[0]?.id ?? '';
   const [round, setRound] = useState(0); // raised to price again when nothing else changed
-  const inputsKey = `${coupon}|${shipping}|${round}`;
+  // Only what is still offered counts: a draft can hold a report that has since been withdrawn.
+  const reports = form.reports.filter((k) => !pv || pv.reports.some((r) => r.report === k));
+  const wanted = reports.join(',');
+  const inputsKey = `${coupon}|${shipping}|${wanted}|${round}`;
 
   // Visitor counts: the shop funnel's checkout step.
   useEffect(() => { track('checkout'); preconnect('https://checkout.razorpay.com'); }, []);
@@ -71,7 +75,7 @@ export default function CheckoutPage() {
     if (!id) return;
     const t = setTimeout(async () => {
       setPricing(true);
-      const r = await preview(id, {couponCode: coupon || undefined, shippingMethodId: shipping || undefined});
+      const r = await preview(id, {couponCode: coupon || undefined, shippingMethodId: shipping || undefined, reports: wanted ? (wanted.split(',') as ReportKey[]) : undefined});
       setPricing(false);
       if (!r.ok) return setMessage(r.error.message);
       setPv(r.data);
@@ -79,7 +83,7 @@ export default function CheckoutPage() {
       if (ship === shipping) setPricedFor(inputsKey);
     }, 250);
     return () => clearTimeout(t);
-  }, [id, coupon, inputsKey, shipping]);
+  }, [id, coupon, inputsKey, shipping, wanted]);
 
   const edit = (next: Partial<typeof EMPTY>) => { setForm((f) => ({...f, ...next})); setRefused({}); setMessage(''); };
   function validate(): Record<string, string> {
@@ -89,8 +93,11 @@ export default function CheckoutPage() {
       ...(contact.phone && {whatsapp: contact.phone}),
       ...(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()) && {email: 'Enter your email, for the receipt and tracking ID.'}),
       ...addressErrors(form),
+      ...(reports.length > 0 && reportErrors(form)),
     };
   }
+  /** The report's details start from the buyer's own. */
+  const chooseReports = (next: ReportKey[]) => edit({reports: next, reportName: form.reportName || form.fullName, reportPhone: form.reportPhone || tenDigits(form.whatsapp)});
   // After the first try, each message goes away as soon as its field is right.
   const errors = {...(tried && validate()), ...refused};
   async function place(e: React.FormEvent) {
@@ -101,7 +108,7 @@ export default function CheckoutPage() {
     if (Object.keys(v).length) { setMessage('Please check the highlighted fields.'); document.getElementById(Object.keys(v)[0]!)?.focus(); return; }
     setBusy(true); setMessage('');
     const address = addressBody(form.fullName, form.whatsapp, form);
-    const r = await post<{orderId: string; orderAccessToken: string}>('/checkout/orders', {cartId: id, email: form.email.trim(), shippingAddress: address, shippingMethodId: shipping, ...(coupon && {couponCode: coupon}), acceptTerms: true, marketingConsent: form.marketing, expectedTotalPaise: pv.breakdown.totalPaise}, {'Idempotency-Key': key.current});
+    const r = await post<{orderId: string; orderAccessToken: string}>('/checkout/orders', {cartId: id, email: form.email.trim(), shippingAddress: address, shippingMethodId: shipping, ...(coupon && {couponCode: coupon}), acceptTerms: true, marketingConsent: form.marketing, reports: reportBody(reports, form), expectedTotalPaise: pv.breakdown.totalPaise}, {'Idempotency-Key': key.current});
     setBusy(false);
     if (!r.ok) {
       if (r.error.code === 'VALIDATION_FAILED' && Array.isArray(r.error.details)) setRefused(Object.fromEntries((r.error.details as {path: string; message: string}[]).map((d) => [d.path.replace('shippingAddress.', '').replace('phone', 'whatsapp'), d.message])));
@@ -135,6 +142,7 @@ export default function CheckoutPage() {
         {b.discountPaise !== '0' && <div className="r save"><span>{b.coupon ? `Coupon ${coupon}` : b.campaign?.label ?? 'Discount'}</span><span>−{inr(b.discountPaise)}</span></div>}
         <div className="r"><span>Delivery</span><span>{b.shippingPaise === '0' ? 'Included' : inr(b.shippingPaise)}</span></div>
         {b.taxMode === 'EXCLUSIVE' && <div className="r"><span>GST</span><span>{inr(b.taxPaise)}</span></div>}
+        {b.addOns.map((a) => <div key={a.id} className="r"><span>{a.label}</span><span>{inr(a.amountPaise)}</span></div>)}
         <div className="r total"><span>Total</span><span>{inr(b.totalPaise)}</span></div>
         <p className="small">{b.taxMode === 'EXCLUSIVE' ? 'GST shown separately. ' : 'All taxes included. '}Arrives in {DELIVERY_TIME}.</p>
       </> : <p className="muted">Calculating…</p>}
@@ -157,6 +165,7 @@ export default function CheckoutPage() {
           <div className="card step"><h2><i>2</i>Delivery address</h2>
             <AddressFields value={form} onChange={edit} errors={errors} />
           </div>
+          {pv && <ReportOffer offered={pv.reports} chosen={reports} value={form} errors={errors} onChoose={chooseReports} onChange={edit} />}
           <div className="card step"><h2><i>3</i>Payment</h2>
             <div className="radio"><span className="dot" aria-hidden="true" /><span><b>UPI, card, net banking or wallet</b><span>Razorpay opens next. We never see your card details.</span></span></div>
             {pv && !pv.shippingConfigured && <p className="note warn">Delivery is being set up, so orders can’t be placed just yet. Please try again shortly or <a className="lnk" href={waLink('Namaste, I would like to place an order.')} target="_blank" rel="noopener noreferrer">message us</a>.</p>}

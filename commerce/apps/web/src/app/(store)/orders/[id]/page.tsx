@@ -12,7 +12,7 @@ import {Tracking, type TrackingView} from '@/components/store/Tracking';
 import {EmptyPhoto, Icon, SHOP, cleanTitle, waLink, WhatsAppIcon} from '@/components/store/ui';
 import {track} from '@/lib/analytics';
 
-type Order = {id: string; publicCode: string; status: string; paymentStatus: string; totalPaise: string; subtotalPaise: string; discountPaise: string; shippingPaise: string; taxPaise: string; refundedPaise: string; paymentDueAt: string; createdAt: string; paidAt: string | null; email: string; shippingAddress?: IndianAddress; payments: {status: string; provider: string; providerPaymentId: string | null}[]; lines: {id: string; variantId: string; title: string; image: string | null; qty: number; totalPaise: string}[]; verifyingPayment: boolean; madeToOrder: boolean};
+type Order = {id: string; publicCode: string; status: string; paymentStatus: string; totalPaise: string; subtotalPaise: string; discountPaise: string; shippingPaise: string; taxPaise: string; refundedPaise: string; paymentDueAt: string; createdAt: string; paidAt: string | null; email: string; shippingAddress?: IndianAddress; payments: {status: string; provider: string; providerPaymentId: string | null}[]; lines: {id: string; variantId: string; title: string; image: string | null; qty: number; totalPaise: string}[]; reports: {report: string; title: string; pricePaise: string; link: string | null}[]; verifyingPayment: boolean; madeToOrder: boolean};
 const PAID = ['PAID', 'PAID_REVIEW', 'PROCESSING', 'SHIPPED', 'DELIVERED'];
 
 function OrderPageInner({params}: {params: Promise<{id: string}>}) {
@@ -65,6 +65,7 @@ function OrderPageInner({params}: {params: Promise<{id: string}>}) {
       <div className="r"><span>Subtotal</span><b>{inr(order.subtotalPaise)}</b></div>
       {order.discountPaise !== '0' && <div className="r save"><span>Discount</span><span>−{inr(order.discountPaise)}</span></div>}
       <div className="r"><span>Delivery</span><span>{order.shippingPaise === '0' ? 'Included' : inr(order.shippingPaise)}</span></div>
+      {order.reports.map((r) => <div key={r.report} className="r"><span>{r.title}</span><span>{inr(r.pricePaise)}</span></div>)}
       <div className="r total"><span>{paid ? 'Total paid' : 'Total'}</span><span>{inr(order.totalPaise)}</span></div>
       {order.refundedPaise !== '0' && <div className="r"><span>Refunded</span><span>{inr(order.refundedPaise)}</span></div>}
       {to && <p className="small"><b>Delivering to</b><br />{[to.fullName, to.line1, to.line2, to.locality && `Landmark: ${to.locality}`, `${to.city}, ${to.state} ${to.postalCode}`].filter(Boolean).join(', ')}</p>}
@@ -97,7 +98,10 @@ function OrderPageInner({params}: {params: Promise<{id: string}>}) {
             <h2>What happens next</h2>
             {tracking && <Tracking t={tracking} orderId={order.id} token={token} />}
           </>}
-          {paid && <p>While you wait, see what your birth date says with our <a className="lnk" href={`${SHOP.main}/numerology-calculator`}>free numerology calculator</a>.</p>}
+          {paid && order.reports.map((r) => (
+            <div key={r.report} className="note info between noprint"><span><b>{r.title}</b><br />{r.link ? 'Ready to read, in English or Hindi.' : 'Opens here once we have checked your order.'}</span>{r.link && <a className="btn sm" href={r.link} target="_blank" rel="noopener noreferrer">Open my report</a>}</div>
+          ))}
+          {paid && !order.reports.length && <p>While you wait, see what your birth date says with our <a className="lnk" href={`${SHOP.main}/numerology-calculator`}>free numerology calculator</a>.</p>}
           <a className="lnk help" href={waLink(`Namaste, I have a question about order ${order.publicCode}.`)} target="_blank" rel="noopener noreferrer"><WhatsAppIcon /> A question about this order? Message us on WhatsApp</a>
         </div>
         {summary}

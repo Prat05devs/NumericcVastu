@@ -4,6 +4,7 @@ import {orderMailToken} from '../lib/crypto.js';
 import {prisma} from '../lib/db.js';
 import {esc, sendStyled, type MailBlock} from '../lib/mail-layout.js';
 import {getSetting} from '../lib/settings.js';
+import {openReports} from './numerology-reports.js';
 import {courierTrackingUrl} from '../providers/shipping/manual.js';
 
 /** Emails for crystal shop orders: the reminder to pay, the receipt, the dispatch notice with the tracking ID, later updates, and the team's alert. */
@@ -13,13 +14,14 @@ const clock = (d: Date) => new Intl.DateTimeFormat('en-IN', {hour: 'numeric', mi
 const orderLink = (id: string) => `${env().APP_BASE_URL}/orders/${id}?t=${orderMailToken(id)}`;
 
 async function load(orderId: string) {
-  const o = await prisma.order.findUnique({where: {id: orderId}, include: {lines: true, addresses: true, payments: true}});
+  const o = await prisma.order.findUnique({where: {id: orderId}, include: {lines: true, addresses: true, payments: true, reports: true}});
   if (!o) return null;
   const a = (o.addresses.find((x) => x.type === 'SHIPPING')?.snapshotJson ?? {}) as Partial<IndianAddress>;
   return {
     ...o, address: a, hello: `Namaste ${esc(a.fullName?.split(' ')[0] || 'there')},`,
     addressText: [a.fullName, a.line1, a.line2, a.locality && `Landmark: ${a.locality}`, [a.city, a.state, a.postalCode].filter(Boolean).join(', ')].filter(Boolean).map((x) => esc(String(x))).join('<br>'),
     items: o.lines.map((l) => ({label: `${esc(l.titleSnapshot)} × ${l.qty}`, value: formatInr(l.unitPricePaise * BigInt(l.qty))})),
+    reports: openReports(o).map((r) => ({...r, label: esc(r.title), value: formatInr(r.pricePaise)})),
     paymentId: o.payments.find((p) => p.status === 'CAPTURED')?.providerPaymentId ?? null,
   };
 }
@@ -27,7 +29,7 @@ type Loaded = NonNullable<Awaited<ReturnType<typeof load>>>;
 
 function receipt(o: Loaded): MailBlock {
   const money = (label: string, paise: bigint, sign = '') => (paise > 0n ? [{label, value: `${sign}${formatInr(paise)}`}] : []);
-  return {rows: [...o.items, ...money('Discount', o.discountPaise, '−'), {label: 'Delivery', value: o.shippingPaise > 0n ? formatInr(o.shippingPaise) : 'Included'},
+  return {rows: [...o.items, ...o.reports, ...money('Discount', o.discountPaise, '−'), {label: 'Delivery', value: o.shippingPaise > 0n ? formatInr(o.shippingPaise) : 'Included'},
     ...(o.taxMode === 'EXCLUSIVE' ? money('Tax', o.taxPaise) : []), {label: 'Total paid', value: formatInr(o.totalPaise), strong: true}]};
 }
 
@@ -37,7 +39,7 @@ export async function orderUnpaidMail(orderId: string) {
   if (!o || !['AWAITING_PAYMENT', 'PAYMENT_FAILED'].includes(o.status) || o.paymentDueAt <= new Date()) return;
   await sendStyled({to: o.email, title: 'Your order is saved. Only the payment is left.', subject: `Order ${o.publicCode}: finish your payment`, tag: 'order_unpaid', button: {label: `Pay ${formatInr(o.totalPaise)}`, href: orderLink(o.id)}, blocks: [
     o.hello, `Your order <b>${esc(o.publicCode)}</b> has not been paid yet. We are keeping it for you until ${clock(o.paymentDueAt)} on ${day(o.paymentDueAt)}.`,
-    {rows: [...o.items, {label: 'Total, with delivery', value: formatInr(o.totalPaise), strong: true}]},
+    {rows: [...o.items, ...o.reports, {label: 'Total, with delivery', value: formatInr(o.totalPaise), strong: true}]},
     `Trouble paying, or a question first? Ask us on WhatsApp or by replying here. If you have changed your mind, you need not do anything; the order closes by itself.`]});
 }
 
@@ -50,6 +52,7 @@ export async function orderPaidMail(orderId: string) {
     o.hello, `We have received your payment. This email is your receipt.`,
     `<b>Order ${esc(o.publicCode)}</b> · ${day(o.paidAt ?? o.createdAt)}${o.paymentId ? `<br>Payment ID: ${esc(o.paymentId)}` : ''}`,
     receipt(o),
+    ...o.reports.map((r) => (r.link ? `<b>Your ${r.label} is ready.</b><br><a href="${esc(r.link)}" style="color:#4a1f7a">Open my report</a>, in English or Hindi. You can also open it from your order page.` : `Your <b>${r.label}</b> opens from your order page once we have checked your order.`)),
     ...(seller ? [`Sold by ${esc(seller.sellerLegalName)}, ${esc(seller.address)}${seller.gstin ? `<br>GSTIN: ${esc(seller.gstin)}` : ''}`] : []),
     `<b>Delivering to</b><br>${o.addressText}`,
     `<b>What happens next:</b> ${o.customRequestId ? 'we now make your watch, in the time written in your quotation.' : `your order arrives in ${DELIVERY_TIME}, between ${day(from)} and ${day(to)}.`} We will email you the courier’s name and your tracking ID as soon as it is dispatched.`]});
@@ -82,7 +85,7 @@ export async function orderTeamMail(orderId: string) {
   if (!to || !o) return;
   await sendStyled({to, title: 'New shop order', subject: `New shop order ${o.publicCode} · ${formatInr(o.totalPaise)} · ${o.address.fullName ?? ''}`.trim(), tag: 'order_team', replyTo: o.email, button: {label: 'Open the order', href: `${env().APP_BASE_URL}/admin/orders/${o.id}`}, blocks: [
     `<b>${esc(o.publicCode)}</b>${o.status === 'PAID_REVIEW' ? '<br><b>Check stock first:</b> this payment arrived after the item was no longer held.' : ''}`,
-    {rows: [...o.lines.map((l) => ({label: `${esc(l.titleSnapshot)}<br>${esc(l.skuSnapshot)}`, value: `× ${l.qty}`})), {label: 'Total paid', value: formatInr(o.totalPaise), strong: true}]},
+    {rows: [...o.lines.map((l) => ({label: `${esc(l.titleSnapshot)}<br>${esc(l.skuSnapshot)}`, value: `× ${l.qty}`})), ...o.reports.map((r) => ({label: `${r.label}<br>PDF, sent to the buyer automatically`, value: '× 1'})), {label: 'Total paid', value: formatInr(o.totalPaise), strong: true}]},
     `<b>Send to</b><br>${o.addressText}<br>${esc(o.address.phone ?? '')}<br>${esc(o.email)}`,
     'When the supplier sends the tracking IDs, upload the sheet under Shop orders → Send tracking IDs.']});
 }

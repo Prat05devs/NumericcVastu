@@ -7,7 +7,7 @@ import {dateTime, inr, label, rupeesToPaise} from '@/lib/format';
 
 type O = {
   id: string; publicCode: string; email: string; status: string; paymentStatus: string; totalPaise: string; refundedPaise: string; subtotalPaise: string; discountPaise: string; shippingPaise: string; taxPaise: string; taxMode: string; paymentDueAt: string;
-  lines: {id: string; skuSnapshot: string; titleSnapshot: string; qty: number; totalPaise: string}[]; addresses: {type: string; snapshotJson: Record<string, string>}[];
+  lines: {id: string; skuSnapshot: string; titleSnapshot: string; qty: number; totalPaise: string}[]; addresses: {type: string; snapshotJson: Record<string, string>}[]; reports: {report: string; title: string; pricePaise: string; link: string | null}[];
   payments: {id: string; provider: string; environment: string; status: string; amountPaise: string; providerCurrency: string; providerAmountMinor: string; providerPaymentId: string | null; failureReason: string | null}[];
   refunds: {id: string; amountPaise: string; status: string; reason: string; createdAt: string}[];
   shipments: {id: string; provider: string; courier: string; trackingNo: string; status: string; labelUrl: string | null; events: {status: string; occurredAt: string; location: string | null; applied: boolean}[]}[];
@@ -35,6 +35,7 @@ export default function OrderDetail({params}: {params: Promise<{id: string}>}) {
       <div className="two">
         <section className="stack">
           <div className="card"><h2>Items</h2><Table rows={o.lines} cols={[['SKU', (l) => l.skuSnapshot], ['Item', (l) => l.titleSnapshot], ['Qty', (l) => l.qty], ['Total', (l) => inr(l.totalPaise)]]} />
+            {o.reports.map((r) => <p key={r.report}><strong>{r.title}</strong> · {inr(r.pricePaise)} · PDF, sent to the buyer automatically{r.link && <> · <a href={r.link} target="_blank" rel="noopener noreferrer">open it</a></>}</p>)}
             <p className="small">Subtotal {inr(o.subtotalPaise)} · discount {inr(o.discountPaise)} · delivery {inr(o.shippingPaise)} · tax {inr(o.taxPaise)} ({o.taxMode}) · <strong>total {inr(o.totalPaise)}</strong>{o.refundedPaise !== '0' ? ` · refunded ${inr(o.refundedPaise)}` : ''}</p>
           </div>
           {canShip && (

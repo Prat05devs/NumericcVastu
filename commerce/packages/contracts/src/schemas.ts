@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {STAFF_ROLES} from './access.js';
+import {ReportDetails, ReportKey} from './numerology-reports.js';
 
 /** Wire conventions: ids are ULIDs (26 chars), money is decimal paise strings, times are ISO-8601 UTC. */
 export const Id = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/, 'Invalid id');
@@ -58,14 +59,16 @@ export const ProductCard = z.object({id: Id, slug: z.string(), title: z.string()
 
 // ---------- Cart & checkout
 export const CartItemPut = z.object({qty: z.number().int().min(1).max(10)});
-export const CheckoutPreview = z.object({cartId: Id, couponCode: z.string().trim().max(40).optional(), shippingMethodId: z.string().max(40).optional(), ref: z.string().max(120).optional(), postalCode: z.string().regex(/^[1-9]\d{5}$/).optional()});
+export const CheckoutPreview = z.object({cartId: Id, couponCode: z.string().trim().max(40).optional(), shippingMethodId: z.string().max(40).optional(), ref: z.string().max(120).optional(), postalCode: z.string().regex(/^[1-9]\d{5}$/).optional(), reports: z.array(ReportKey).max(5).optional()});
 export const CheckoutCreate = z.object({
   cartId: Id, email: z.string().trim().toLowerCase().email().max(254), shippingAddress: IndianAddress, billingAddress: IndianAddress.optional(),
   couponCode: z.string().trim().max(40).optional(), shippingMethodId: z.string().max(40), ref: z.string().max(120).optional(),
   acceptTerms: z.literal(true), marketingConsent: z.boolean().default(false),
   expectedTotalPaise: PaiseString.optional(),
+  /** Numerology reports added to the order, each with the details it is made from. */
+  reports: z.array(ReportDetails).max(5).default([]),
 });
-export const PriceBreakdown = z.object({subtotalPaise: MoneyOut, discountPaise: MoneyOut, shippingPaise: MoneyOut, taxPaise: MoneyOut, totalPaise: MoneyOut, taxMode: z.string(), notices: z.array(z.string()), warnings: z.array(z.string())});
+export const PriceBreakdown = z.object({subtotalPaise: MoneyOut, discountPaise: MoneyOut, shippingPaise: MoneyOut, taxPaise: MoneyOut, addOns: z.array(z.object({id: z.string(), label: z.string(), amountPaise: MoneyOut})), totalPaise: MoneyOut, taxMode: z.string(), notices: z.array(z.string()), warnings: z.array(z.string())});
 
 // ---------- Orders & returns
 export const CancelOrder = z.object({reason: z.string().trim().max(500).optional()});

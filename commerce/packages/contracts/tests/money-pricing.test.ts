@@ -27,6 +27,15 @@ describe('money', () => {
 });
 
 describe('pricing', () => {
+  it('adds a report at its own price: no discount on it, and no help towards a minimum order or free delivery', () => {
+    const addOns = [{id: 'complete', label: 'Report', amountPaise: 49_900n}];
+    const shipping = {id: 'std', label: 'Standard', feePaise: 9_900n, freeAbovePaise: 300_000n};
+    const coupon = {id: 'C', label: 'TEN', rule: {type: 'PERCENT' as const, percentBp: 1000}};
+    const r = price({lines: [rudraksha], coupon, shipping, addOns});
+    expect([r.subtotalPaise, r.discountPaise, r.shippingPaise, r.totalPaise]).toEqual([259_800n, 25_900n, 9_900n, 259_800n - 25_900n + 9_900n + 49_900n]);
+    expect(r.addOns).toEqual(addOns);
+    expect(price({lines: [rudraksha], coupon: {...coupon, rule: {...coupon.rule, minOrderPaise: 300_000n}}, addOns}).discountPaise).toBe(0n);
+  });
   it('rounds percentage discounts down to whole rupees and honours caps and targets', () => {
     const lines = [rudraksha, emerald];
     const subtotals = [259_800n, 899_900n];

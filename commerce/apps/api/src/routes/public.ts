@@ -23,6 +23,7 @@ import {handlePaymentWebhook, paymentIntent, reconcilePayment} from '../services
 import {runOutboxSoon} from '../services/jobs.js';
 import {paymentOptions} from '../providers/payments/index.js';
 import {lockOrder, moveOrder, releaseHolds} from '../services/orders.js';
+import {openReports, reportsOffered} from '../services/numerology-reports.js';
 import {emailHash, recordClick} from '../services/affiliates.js';
 import {type OrderStatus} from '@sc/contracts';
 import {handleShippingWebhook, trackingView} from '../services/shipping.js';
@@ -371,12 +372,12 @@ route(r, {method: 'post', path: '/checkout/preview', access: 'CART_OWNER', tag: 
   noStore(res);
   const body = parse(C.CheckoutPreview, req.body);
   const cart = await cartFor(req, res, body.cartId);
-  const p = await priceCart(cart.id, {storefrontId: cart.storefrontId, couponCode: body.couponCode, shippingMethodId: body.shippingMethodId, ref: refOf(req, res, body.ref), userId: customerOf(res)?.user.id ?? null});
+  const p = await priceCart(cart.id, {storefrontId: cart.storefrontId, couponCode: body.couponCode, shippingMethodId: body.shippingMethodId, ref: refOf(req, res, body.ref), userId: customerOf(res)?.user.id ?? null, reports: body.reports});
   send(res, {
     breakdown: toPlain(breakdown(p.result)), lines: toPlain(p.result.lines),
     availability: p.lines.map((l) => ({variantId: l.variantId, sellable: l.sellable, inStock: l.available >= l.qty})),
     coupon: p.coupon ? (p.coupon.ok ? {valid: true, code: p.coupon.discount.code} : {valid: false, message: p.coupon.message}) : null,
-    partnerAttributed: Boolean(p.attribution), shippingOptions: toPlain(p.shippingOptions), shippingConfigured: p.shippingConfigured, taxConfigured: p.taxConfigured, holdMinutes: p.holdMinutes,
+    partnerAttributed: Boolean(p.attribution), shippingOptions: toPlain(p.shippingOptions), shippingConfigured: p.shippingConfigured, taxConfigured: p.taxConfigured, holdMinutes: p.holdMinutes, reports: reportsOffered(),
   });
 });
 route(r, {method: 'post', path: '/checkout/orders', access: 'CART_OWNER', tag: 'Checkout', summary: 'Idempotent stock reservation + pending order', body: C.CheckoutCreate, idempotent: true}, checkoutLimit, async (req, res) => {
@@ -401,13 +402,13 @@ async function orderFor(req: Request, res: Response) {
 route(r, {method: 'get', path: '/orders/:id', access: 'ORDER_OWNER', tag: 'Orders', summary: 'Order details and latest payment status'}, async (req, res) => {
   noStore(res);
   const o = await orderFor(req, res);
-  const full = await prisma.order.findUniqueOrThrow({where: {id: o.id}, include: {lines: {include: {variant: {select: {product: {select: {media: FIRST_PHOTO}}}}}}, addresses: true, payments: {select: {status: true, provider: true, providerPaymentId: true, createdAt: true}}, shipments: true, events: {orderBy: {createdAt: 'asc'}, select: {toStatus: true, createdAt: true}}, returns: true}});
+  const full = await prisma.order.findUniqueOrThrow({where: {id: o.id}, include: {lines: {include: {variant: {select: {product: {select: {media: FIRST_PHOTO}}}}}}, addresses: true, payments: {select: {status: true, provider: true, providerPaymentId: true, createdAt: true}}, shipments: true, events: {orderBy: {createdAt: 'asc'}, select: {toStatus: true, createdAt: true}}, returns: true, reports: true}});
   send(res, toPlain({
     id: full.id, publicCode: full.publicCode, status: full.status, paymentStatus: full.paymentStatus, fulfillmentStatus: full.fulfillmentStatus, email: full.email,
     subtotalPaise: full.subtotalPaise, discountPaise: full.discountPaise, shippingPaise: full.shippingPaise, taxPaise: full.taxPaise, totalPaise: full.totalPaise, refundedPaise: full.refundedPaise, taxMode: full.taxMode,
     paymentDueAt: full.paymentDueAt, paidAt: full.paidAt, createdAt: full.createdAt,
     lines: full.lines.map((l) => ({id: l.id, variantId: l.variantId, sku: l.skuSnapshot, title: l.titleSnapshot, image: firstPhotoUrl(l.variant.product.media), qty: l.qty, unitPricePaise: l.unitPricePaise, discountPaise: l.discountPaise, taxPaise: l.taxPaise, totalPaise: l.totalPaise})),
-    shippingAddress: full.addresses.find((a) => a.type === 'SHIPPING')?.snapshotJson, payments: full.payments, shipments: full.shipments.map((s) => ({courier: s.courier, trackingNo: s.trackingNo, status: s.status})),
+    reports: openReports(full), shippingAddress: full.addresses.find((a) => a.type === 'SHIPPING')?.snapshotJson, payments: full.payments, shipments: full.shipments.map((s) => ({courier: s.courier, trackingNo: s.trackingNo, status: s.status})),
     madeToOrder: Boolean(full.customRequestId), timeline: full.events, returns: full.returns.map((x) => ({id: x.id, status: x.status, requestedAt: x.requestedAt})),
     // A payment was started and its result is not known yet: the page asks for a check with the provider, never assumes "paid".
     verifyingPayment: ['AWAITING_PAYMENT', 'PAYMENT_FAILED'].includes(full.status) && full.payments.some((p) => p.status === 'CREATED'),
@@ -490,8 +491,8 @@ route(r, {method: 'get', path: '/orders/:id/invoice', access: 'ORDER_OWNER', tag
   const inv = await getSetting('invoice');
   if (!inv) throw new AppError('CONFLICT', 409, 'Invoices are issued once the seller’s registered tax details are configured.');
   if (!order.paidAt) throw new AppError('CONFLICT', 409, 'An invoice is issued after payment.');
-  const full = await prisma.order.findUniqueOrThrow({where: {id: order.id}, include: {lines: true, addresses: true}});
-  send(res, toPlain({seller: inv, invoiceNo: `${inv.invoicePrefix}-${full.publicCode.slice(4)}`, issuedAt: full.paidAt, order: {publicCode: full.publicCode, taxMode: full.taxMode, lines: full.lines, subtotalPaise: full.subtotalPaise, discountPaise: full.discountPaise, shippingPaise: full.shippingPaise, taxPaise: full.taxPaise, totalPaise: full.totalPaise}, billTo: full.addresses.find((a) => a.type === 'BILLING')?.snapshotJson}));
+  const full = await prisma.order.findUniqueOrThrow({where: {id: order.id}, include: {lines: true, addresses: true, reports: {select: {titleSnapshot: true, pricePaise: true}}}});
+  send(res, toPlain({seller: inv, invoiceNo: `${inv.invoicePrefix}-${full.publicCode.slice(4)}`, issuedAt: full.paidAt, order: {publicCode: full.publicCode, taxMode: full.taxMode, lines: full.lines, reports: full.reports, subtotalPaise: full.subtotalPaise, discountPaise: full.discountPaise, shippingPaise: full.shippingPaise, taxPaise: full.taxPaise, totalPaise: full.totalPaise}, billTo: full.addresses.find((a) => a.type === 'BILLING')?.snapshotJson}));
 });
 
 // ───────────── Webhooks (raw body, HMAC verified before parsing)

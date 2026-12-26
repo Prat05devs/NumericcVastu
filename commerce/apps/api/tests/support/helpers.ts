@@ -9,9 +9,11 @@ import {putSetting} from '../../src/lib/settings.js';
 import type {StaffRole} from '@sc/contracts';
 
 export const app = createApp();
-const server = app.listen(0); // one HTTP server for the whole file instead of one per request
+// One HTTP server for the whole file instead of one per request. On 127.0.0.1 itself: on every address (the default), a Mac
+// can give out a port that another program already uses on 127.0.0.1, and that program would answer the tests.
+const server = app.listen(0, '127.0.0.1');
 export {prisma};
-import {afterAll} from 'vitest';
+import {afterAll, vi} from 'vitest';
 afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
 
 /** A cookie-keeping client that sends the CSRF header the web app would send. */
@@ -101,3 +103,7 @@ export async function payMock(c: Client, orderId: string, token: string, outcome
   return {providerOrderId, pay};
 }
 export const inventory = (variantId: string) => prisma.inventoryItem.findUniqueOrThrow({where: {variantId}});
+
+const realFetch = globalThis.fetch;
+/** Stands in for the website's report maker (/api/report/staff-gift); other requests pass through. Undo with vi.restoreAllMocks(). */
+export const website = (reply: () => globalThis.Response) => vi.spyOn(globalThis, 'fetch').mockImplementation((input, init) => String(input).endsWith('/api/report/staff-gift') ? Promise.resolve(reply()) : realFetch(input, init));

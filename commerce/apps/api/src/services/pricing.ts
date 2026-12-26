@@ -1,7 +1,8 @@
-import {price, type DiscountRule, type Family, type Offer, type PricedLine, type PriceResult} from '@sc/contracts';
+import {price, type ReportKey, type DiscountRule, type Family, type Offer, type PricedLine, type PriceResult} from '@sc/contracts';
 import {prisma, type Tx} from '../lib/db.js';
 import {FIRST_PHOTO, firstPhotoUrl} from '../lib/media.js';
 import {getSetting, shippingMethods} from '../lib/settings.js';
+import {reportAddOns} from './numerology-reports.js';
 import {attributionForCoupon, emailHash, resolveToken, type Attribution} from './affiliates.js';
 
 type Db = Tx | typeof prisma;
@@ -85,7 +86,7 @@ export type PricingContext = {
 };
 
 /** Everything the server needs to price a cart. Used by cart view, preview and (inside the transaction) checkout. */
-export async function priceCart(cartId: string, input: {storefrontId: string; couponCode?: string | undefined; shippingMethodId?: string | undefined; ref?: string | undefined; email?: string | undefined; userId?: string | null}, db: Db = prisma): Promise<PricingContext> {
+export async function priceCart(cartId: string, input: {storefrontId: string; couponCode?: string | undefined; shippingMethodId?: string | undefined; ref?: string | undefined; email?: string | undefined; userId?: string | null; reports?: ReportKey[] | undefined}, db: Db = prisma): Promise<PricingContext> {
   const lines = await loadCartLines(cartId, db);
   const sellable = lines.filter((l) => l.sellable);
   const [campaignRows, ship, tax] = await Promise.all([activeCampaigns(input.storefrontId, db), shippingMethods(db), getSetting('tax', db)]);
@@ -109,9 +110,9 @@ export async function priceCart(cartId: string, input: {storefrontId: string; co
   const shipping = input.shippingMethodId ? ship.methods.find((m) => m.id === input.shippingMethodId) ?? null : null;
   const priced: PricedLine[] = sellable.map((l) => ({variantId: l.variantId, productId: l.productId, family: l.family, unitPricePaise: l.pricePaise, qty: l.qty, taxGroup: l.taxGroup}));
   const taxConfig = tax ? {mode: tax.mode, groups: tax.groups, shippingGroup: tax.shippingGroup} : null;
-  const result = price({lines: priced, campaigns, coupon: offer, shipping, tax: taxConfig});
+  const result = price({lines: priced, campaigns, coupon: offer, shipping, tax: taxConfig, addOns: reportAddOns(input.reports)});
   if (coupon && !coupon.ok) result.notices.unshift(coupon.message);
-  const priceVersion = [sellable.map((l) => `${l.variantId}:${l.pricePaise}:${l.qty}`).join(','), offer?.id ?? '', campaignRows.map((c) => c.id).join(','), shipping?.id ?? '', tax?.reviewedOn ?? 'notax'].join('|');
+  const priceVersion = [sellable.map((l) => `${l.variantId}:${l.pricePaise}:${l.qty}`).join(','), offer?.id ?? '', campaignRows.map((c) => c.id).join(','), shipping?.id ?? '', tax?.reviewedOn ?? 'notax', result.addOns.map((a) => a.id).join(',')].join('|');
   return {
     result, lines, coupon, attribution, shipping, shippingOptions: ship.methods, shippingConfigured: ship.configured, taxConfigured: Boolean(tax),
     holdMinutes: ship.holdMinutes, campaignIds: campaignRows.map((c) => c.id), priceVersion,
@@ -119,6 +120,6 @@ export async function priceCart(cartId: string, input: {storefrontId: string; co
 }
 
 export const breakdown = (r: PriceResult) => ({
-  subtotalPaise: r.subtotalPaise, discountPaise: r.discountPaise, shippingPaise: r.shippingPaise, taxPaise: r.taxPaise, totalPaise: r.totalPaise,
+  subtotalPaise: r.subtotalPaise, discountPaise: r.discountPaise, shippingPaise: r.shippingPaise, taxPaise: r.taxPaise, addOns: r.addOns, totalPaise: r.totalPaise,
   taxMode: r.taxMode, campaign: r.campaign, coupon: r.coupon, notices: r.notices, warnings: r.warnings,
 });

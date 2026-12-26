@@ -7,6 +7,7 @@ export * from './schemas.js';
 export * from './journal.js';
 export * from './analytics.js';
 export * from './reports.js';
+export * from './numerology-reports.js';
 export * from './figures.js';
 export * from './delivery.js';
 export * from './guidance.js';

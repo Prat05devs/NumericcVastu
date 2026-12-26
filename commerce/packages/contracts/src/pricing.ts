@@ -3,7 +3,7 @@ import {allocate, floorToRupee, percentOf, sumPaise, taxFor, type Paise} from '.
 /**
  * The pricing engine (Section 07 pricing policy). Pure and deterministic: the API feeds it catalogue prices read
  * from MySQL plus configured discounts, shipping and tax, and stores its output as immutable order snapshots.
- * Order of operations: 1) discounts 2) shipping 3) taxes 4) grand total.
+ * Order of operations: 1) discounts 2) shipping 3) taxes 4) add-ons 5) grand total.
  *
  * Discount rules:
  * - A discount applies only to the lines it targets (product families and/or product ids); its minimum order counts
@@ -11,6 +11,8 @@ import {allocate, floorToRupee, percentOf, sumPaise, taxFor, type Paise} from '.
  * - Percentage discounts round down to whole rupees and respect an optional cap.
  * - Of several running campaigns, the one that saves this cart the most applies.
  * - A coupon combines with a campaign only when marked combinable; otherwise the customer gets the better of the two.
+ * - Add-ons (a numerology report beside the pieces) already have their reduced price: no discount applies to them, and
+ *   they do not count towards a minimum order or free delivery.
  */
 export type Family = 'RUDRAKSHA' | 'GEMSTONE' | 'CRYSTAL' | 'YANTRA' | 'MALA' | 'HOME' | 'WATCH' | 'COURSE' | 'CONSULTATION' | 'OTHER';
 
@@ -37,6 +39,7 @@ export type PriceResult = {
   discountPaise: Paise;
   shippingPaise: Paise;
   taxPaise: Paise;
+  addOns: Applied[];
   totalPaise: Paise;
   taxMode: 'INCLUSIVE' | 'EXCLUSIVE' | 'NONE';
   campaign: Applied | null;
@@ -78,8 +81,9 @@ export function price(input: {
   coupon?: Offer | null;
   shipping?: ShippingMethod | null;
   tax?: TaxConfig;
+  addOns?: Applied[];
 }): PriceResult {
-  const {lines, campaigns = [], coupon = null, shipping = null, tax = null} = input;
+  const {lines, campaigns = [], coupon = null, shipping = null, tax = null, addOns = []} = input;
   const subtotals = lines.map((l) => l.unitPricePaise * BigInt(l.qty));
   const notices: string[] = [];
   const warnings: PriceResult['warnings'] = [];
@@ -123,14 +127,14 @@ export function price(input: {
   const shippingTax = tax && tax.shippingGroup ? taxFor(shippingPaise, tax.groups[tax.shippingGroup] ?? 0, tax.mode) : 0n;
   const taxPaise = sumPaise(lineTax) + shippingTax;
 
-  // 4) Grand total. INCLUSIVE prices already contain tax; EXCLUSIVE adds it.
-  const totalPaise = merchandise + shippingPaise + (tax?.mode === 'EXCLUSIVE' ? taxPaise : 0n);
+  // 4) and 5) Grand total. INCLUSIVE prices already contain tax; EXCLUSIVE adds it.
+  const totalPaise = merchandise + shippingPaise + (tax?.mode === 'EXCLUSIVE' ? taxPaise : 0n) + sumPaise(addOns.map((a) => a.amountPaise));
   return {
     lines: lines.map((l, i) => ({
       variantId: l.variantId, qty: l.qty, unitPricePaise: l.unitPricePaise, subtotalPaise: subtotals[i]!, discountPaise: discounts[i]!, taxPaise: lineTax[i]!,
       totalPaise: afterDiscount[i]! + (tax?.mode === 'EXCLUSIVE' ? lineTax[i]! : 0n),
     })),
-    subtotalPaise: sumPaise(subtotals), discountPaise: sumPaise(discounts), shippingPaise, taxPaise, totalPaise,
+    subtotalPaise: sumPaise(subtotals), discountPaise: sumPaise(discounts), shippingPaise, taxPaise, addOns, totalPaise,
     taxMode: tax ? tax.mode : 'NONE', campaign, coupon: couponApplied, notices, warnings,
   };
 }

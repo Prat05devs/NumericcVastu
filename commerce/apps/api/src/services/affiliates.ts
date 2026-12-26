@@ -98,12 +98,13 @@ export async function recordCommission(tx: Tx, order: {id: string; userId: strin
   return amount;
 }
 
-/** After a refund: reverse commission in proportion to the refunded share of the order. */
+/** After a refund: reverse commission in proportion to the refunded share of the pieces. A report earns no commission, so it is left out. */
 export async function reverseCommission(tx: Tx, orderId: string) {
   const c = await tx.affiliateCommission.findUnique({where: {orderId}});
   if (!c || c.status === 'REJECTED') return;
-  const order = await tx.order.findUniqueOrThrow({where: {id: orderId}, select: {totalPaise: true, refundedPaise: true}});
-  const share = order.totalPaise === 0n ? 0n : (c.amountPaise * order.refundedPaise) / order.totalPaise;
+  const order = await tx.order.findUniqueOrThrow({where: {id: orderId}, select: {totalPaise: true, refundedPaise: true, reports: {select: {pricePaise: true}}}});
+  const pieces = order.reports.reduce((left, r) => left - r.pricePaise, order.totalPaise);
+  const share = pieces === 0n ? 0n : (c.amountPaise * order.refundedPaise) / pieces;
   const reversed = share > c.amountPaise ? c.amountPaise : share;
   const full = reversed >= c.amountPaise;
   const flags = Array.isArray(c.flags) ? (c.flags as string[]) : [];
