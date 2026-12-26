@@ -8,6 +8,9 @@ const api = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Hostinger's build machine reports 64 cores, and Next would start 63 helpers there: over half of the 120 processes
+  // the plan allows for all its websites together. Two are enough for this many pages.
+  experimental: {cpus: 2},
   transpilePackages: ['@sc/contracts'],
   // admin.<domain> is the back office: its home page opens /admin, and nothing on that host is indexed. The storefront
   // stays at / on any other host (local development, a future shop domain).

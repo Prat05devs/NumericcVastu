@@ -8,6 +8,8 @@ const otherDomains=['numericcvaastu.in','www.numericcvaastu.in','numericcvaastu.
 
 /** @type {import('next').NextConfig} */
 const nextConfig={
+  // Two build helpers instead of one per core: Hostinger reports 64 cores but allows 120 processes for all websites together.
+  experimental:{cpus:2},
   env:Object.fromEntries(serverSettings.filter((key)=>process.env[key]).map((key)=>[key,process.env[key]])),
   // Hostinger's servers cannot load sharp, so /_next/image fails there (503). Photos are resized ahead of time instead
   // (scripts/image-sizes.mjs → public/images/w256, w640, w1080) and src/lib/imageLoader.js picks the size each screen
