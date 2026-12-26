@@ -22,7 +22,7 @@ export async function POST(request) {
   try {
     const orderId = clean(body?.orderId, 40);
     const report = addOnInputs(body?.report);
-    if (report && !checkBinding(orderId, report, body?.binding)) return Response.json({verified: false, error: 'This payment does not match the report details. No money was taken.'}, {status: 400});
+    if (report && !checkBinding(orderId, 'complete', report, body?.binding)) return Response.json({verified: false, error: 'This payment does not match the report details. No money was taken.'}, {status: 400});
     const result = await capturePaypalOrder(orderId);
     const pass = result.verified && result.bump && report ? issuePass({inputs: report, orderId, paymentId: result.captureId, currency: 'USD'}) : null;
     const customer = {name: clean(body?.customer?.name, 80), email: clean(body?.customer?.email, 120), phone: clean(body?.customer?.phone, 20), city: clean(body?.customer?.city, 60)};

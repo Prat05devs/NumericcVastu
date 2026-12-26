@@ -1,6 +1,7 @@
 import {consultations, courses, priceLabels} from '../data/offers';
 import {contact} from '../data/contact';
 import {MISSING, NUMBERS, readChart} from './numerology';
+import {reportPages} from '../data/reportPages';
 import {siteUrl} from './site';
 
 /**
@@ -60,7 +61,7 @@ export const agentTools = [
         lo_shu_grid: {present: chart.present, missing: chart.missing.map((n) => ({number: n, meaning: MISSING[n]})), counts: chart.counts},
         personal_years: chart.years,
         full_free_reading: url('/numerology-calculator'),
-        complete_pdf_report: url('/numerology-report'),
+        pdf_reports: Object.fromEntries(reportPages.map((page) => [page.name, url(page.path)])),
       };
     },
   },

@@ -67,7 +67,7 @@ async function bookingFrom(event, summary) {
   // refuses the crystal shop's orders on the same Razorpay account, which the shop records itself. A paid order needs
   // its notes for the confirmation email, and order.paid always brings them.
   if (!offer) return STATUS[event.event] === 'PAID' ? null : booking;
-  const {offer: _o, offer_id: _id, name: _n, phone: _p, email: _e, city: _c, coupon, discount, add_on: addOn, report, ...details} = summary.details;
+  const {offer: _o, offer_id: _id, name: _n, phone: _p, email: _e, city: _c, coupon, discount, add_on: addOn, report, others: _others, ...details} = summary.details;
   const bump = addOn ? findOffer(addOn) : null;
   if (bump) Object.assign(details, bumpDetails(bump, readBumpNote(report)));
   // A report bought by someone who closed the tab still gets its link in the confirmation email.

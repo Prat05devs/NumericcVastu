@@ -1,6 +1,6 @@
 import {fetchPaymentWithOrder} from '../../../../lib/razorpay';
 import {issuePass} from '../../../../lib/report/access';
-import {inputsFromOrder, orderHasReport} from '../../../../lib/report/fromOrder';
+import {reportFromOrder} from '../../../../lib/report/fromOrder';
 import {limit} from '../../../../lib/rateLimit';
 
 /**
@@ -22,14 +22,9 @@ export async function POST(request) {
   const found = await fetchPaymentWithOrder(paymentId);
   if (!found) return notFound;
   const {payment, order} = found;
-  const paid = payment.status === 'captured' || order.status === 'paid';
-  if (!paid || !orderHasReport(order)) return notFound;
-  try {
-    const {inputs, numbers} = inputsFromOrder(order);
-    // Either number works: the buyer's WhatsApp (notes, Razorpay contact) or the phone analysed in the report.
-    if (![...numbers, digits(payment.contact)].includes(phone)) return notFound;
-    return Response.json({pass: issuePass({inputs, orderId: order.id, paymentId, currency: order.currency === 'USD' ? 'USD' : 'INR'}), paymentId, name: inputs.name});
-  } catch {
-    return notFound;
-  }
+  const report = payment.status === 'captured' || order.status === 'paid' ? reportFromOrder(order) : null;
+  // Either number works: the buyer's WhatsApp (notes, Razorpay contact) or the phone analysed in the report.
+  if (!report || ![...report.numbers, digits(payment.contact)].includes(phone)) return notFound;
+  const {kind, inputs} = report;
+  return Response.json({pass: issuePass({kind, inputs, orderId: order.id, paymentId, currency: order.currency === 'USD' ? 'USD' : 'INR'}), paymentId, name: inputs.name});
 }

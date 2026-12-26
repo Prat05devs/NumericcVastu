@@ -1,10 +1,11 @@
 import {courses,consultations} from '../data/offers';
 import {getAllPosts} from '../lib/journal';
+import {reportPages} from '../data/reportPages';
 import {locations} from '../data/locations';
 import {siteUrl} from '../lib/site';
 
 /** Date of the last substantial site-wide content update. Change it when page content changes, not on every deploy. */
-const UPDATED='2026-12-11';
+const UPDATED='2026-12-26';
 const portraits=['/images/gallery/media-podcast-studio.webp','/images/gallery/portrait-standing.webp','/images/gallery/portrait-arms-crossed.webp'].map(src=>`${siteUrl}${src}`);
 
 export default async function sitemap(){
@@ -21,7 +22,7 @@ export default async function sitemap(){
     entry('/horoscope',0.9,{changeFrequency:'daily',lastModified:new Date()}),
     entry('/numerology-calculator',0.8),
     entry('/vedic-numerology-calculator',0.8),
-    entry('/numerology-report',0.8),
+    ...reportPages.map(x=>entry(x.path,0.8)),
     entry('/book-consultation',0.7),
     entry('/contact',0.8),
     entry('/achievements',0.7),

@@ -2,8 +2,10 @@ import {Fragment} from 'react';
 import LocalizedContent from '../../i18n/LocalizedContent';
 import {contact} from '../../data/contact';
 import {offerCatalog, formatPrice} from '../../data/offers';
+import {PRACTICE_PIECES} from '../../data/remedyPieces';
 import {absoluteUrl} from '../../lib/site';
 import {whatsappUrl} from '../../lib/whatsapp';
+import {CHECK_FIRST, PieceLink} from './ShopPieces';
 
 /** Building blocks shared by every PDF report. lib/report/pdf.jsx lays out the class names used here. */
 export const list = numbers => numbers.length ? numbers.join(', ') : 'None';
@@ -29,8 +31,8 @@ export function Next({id, label = 'Go deeper with Adarshh', currency, children})
 }
 
 const KIND = {wear: 'What to wear', place: 'Vastu and placement', worship: 'Prayer', service: 'Service and donation'};
-/** One problem, answered straight away by its remedies. `set` comes from lib/report/models/remedies.js; `steps` are practical fixes. */
-export function RemedyCase({title, problem, set, steps = []}) {
+/** One problem, answered straight away by its remedies. `set` comes from lib/report/models/remedies.js; `steps` are practical fixes; `children` adds more headings to the remedy box. */
+export function RemedyCase({title, problem, set, steps = [], children}) {
   return <LocalizedContent><section className="fr-missing">
     <h3>{title}</h3>
     <div className="fr-current"><h5>What is going wrong</h5>{[].concat(problem).map(text => <p key={text}>{text}</p>)}</div>
@@ -39,6 +41,7 @@ export function RemedyCase({title, problem, set, steps = []}) {
       {set && <><h5>Everyday practice</h5><p>{set.habit}</p>
         {set.practices.map(p => <div key={p.id}><h5>{KIND[p.kind]} · {p.title}</h5><p>{p.how}</p><p className="fr-when">When: {p.rhythm}</p></div>)}
         {!!set.simple.length && <><h5>Traditional remedies</h5><ul>{set.simple.map(item => <li key={item}>{item}</li>)}</ul></>}</>}
+      {children}
     </div>
   </section></LocalizedContent>;
 }
@@ -60,12 +63,12 @@ export function RemedyKit({kit, colours, person}) {
     {!!kit.week.length && <><h3>Your weekly routine</h3><table><thead><tr><th>Day</th><th>Practice</th></tr></thead><tbody>{kit.week.map(({day, practices}) => <tr key={day}><th scope="row">{day}</th><td>{practices.map((p, i) => <Fragment key={p.id}>{!!i && <br/>}{p.how}</Fragment>)}</td></tr>)}</tbody></table></>}
     {!!kit.daily.length && <><h3>Regular practices</h3><ul>{kit.daily.map(item => <li key={item}>{item}</li>)}</ul></>}
     {!!kit.items.length && <><h3>Your remedy items</h3>
-      <table><thead><tr><th>Item</th><th>How to use it</th><th>Before you buy</th></tr></thead><tbody>{kit.items.map(p => <tr key={p.id}><th scope="row">{p.title}</th><td>{p.how}</td><td>{p.review ? 'Ask Adarshh first: this number needs care in your chart.' : 'Suitable to start with.'}</td></tr>)}</tbody></table>
+      <table><thead><tr><th>Item</th><th>How to use it</th><th>Before you buy</th></tr></thead><tbody>{kit.items.map(p => <tr key={p.id}><th scope="row">{PRACTICE_PIECES[p.id] ? <PieceLink slug={PRACTICE_PIECES[p.id]}>{p.title}</PieceLink> : p.title}</th><td>{p.how}</td><td>{p.review ? CHECK_FIRST : 'Suitable to start with.'}</td></tr>)}</tbody></table>
       <GetItems items={kit.items} person={person}/></>}
     <p className="fr-note">Remedies are traditional practices that support your own effort. They do not guarantee a result and do not replace medical, legal or financial advice.</p>
   </></LocalizedContent>;
 }
-/** Items are ordered on WhatsApp, where the team confirms the right piece. A plain line, not an offer box. Point this at the shop once it opens. */
+/** For readers who would rather ask than choose in the shop: the team confirms the right piece on WhatsApp. A plain line, not an offer box. */
 function GetItems({items, person}) {
   const message = `Namaste, I would like the remedy items from my numerology report${person ? ` (${person})` : ''}: ${items.map(p => p.title).join(', ')}.`;
   return <LocalizedContent><p>If you would like the items from us, send your list on WhatsApp. The team confirms which ones suit your chart, the price and delivery before you pay.</p><p><a href={whatsappUrl(contact.whatsapp, message)}>Send my list on WhatsApp</a> <span translate="no">{contact.phone}</span></p></LocalizedContent>;

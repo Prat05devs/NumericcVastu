@@ -68,8 +68,11 @@ export const navigationGroups = [
         {label: 'Lo Shu grid calculator', description: 'Your grid, Kua, planes and yogs.', href: '/numerology-calculator', icon: 'grid', badge: 'Free'},
         {label: 'Vedic kundli calculator', description: 'Your planetary grid and number reading.', href: '/vedic-numerology-calculator', icon: 'orbit', badge: 'Free'},
       ]},
-      {title: 'Your complete reading', links: [
+      {title: 'Personal PDF reports', links: [
         {label: 'Combined full report', description: 'Lo Shu, Vedic, name and phone in one report.', href: '/numerology-report', icon: 'report', badge: 'PDF'},
+        {label: 'Your 2027 report', description: 'Health, love, career, business and money, with remedies.', href: '/numerology-report/2027', icon: 'calendar', badge: 'New'},
+        {label: 'Name numerology report', description: 'Your name number, remedies and other spellings.', href: '/numerology-report/name', icon: 'pen', badge: 'New'},
+        {label: 'Mobile number report', description: 'Your number read pair by pair, with remedies.', href: '/numerology-report/mobile', icon: 'phone', badge: 'New'},
         {label: 'Review it with Adarshh', description: 'Bring your questions to a personal session.', href: '/consultations/personal-numerology-blueprint', icon: 'chat'},
       ]},
       {title: 'Understand the method', links: [

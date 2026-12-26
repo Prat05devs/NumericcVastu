@@ -1,7 +1,9 @@
 import {MISSING, NUMBERS} from '../../lib/numerology';
 import {PHONE_READINGS} from '../../data/reportReadings';
 import {AVOIDED_PAIR, KING_LABELS, MOBILE_VERDICTS, PAIR_LABELS, PHONE_AFFIRMATIONS, PREFERRED_TOTALS, TOTAL_ISSUES} from '../../data/mobileMethod';
+import {countCells, LoShuGrid, NumberReadings, PlaneReadings} from './LoShuGrid';
 import {Calc, Closing, CoreRemedy, Facts, list, RemedyCase, RemedyKit} from './parts';
+import {PiecesChapter} from './ShopPieces';
 
 const planetOf = n => `${n} · ${NUMBERS[n].planet}`;
 const CHOICE = ['First choice', 'Second choice', 'Third choice', 'Fourth choice'];
@@ -10,9 +12,9 @@ const pairLabel = p => p.very ? PAIR_LABELS.very : (p.avoid && AVOIDED_PAIR[p.ki
 const readings = p => [p.effect, ...p.conditions];
 
 export const MOBILE_PARTS = [
-  {title: 'Your number', chapters: [1, 2, 3, 4]},
-  {title: 'Problems and remedies', chapters: [5, 6]},
-  {title: 'Choosing and changing', chapters: [7, 8]},
+  {title: 'Your number', chapters: [1, 2, 3, 4, 5]},
+  {title: 'Problems and remedies', chapters: [6, 7, 8]},
+  {title: 'Choosing and changing', chapters: [9, 10]},
 ];
 /** Mobile numerology: the total for the chart, every digit pair, what goes wrong and how to remedy it, and how to choose a number. */
 export const MOBILE_CHAPTERS = [
@@ -20,6 +22,13 @@ export const MOBILE_CHAPTERS = [
     <Facts rows={[['Mobile number', r.mobile.digits], ['Its total', `${r.mobile.total} / ${r.mobile.number}`], ['Mulank (King number)', planetOf(r.chart.mulank)], ['Bhagyank', planetOf(r.chart.bhagyank)], ['Total in your chart', KING_LABELS[r.mobile.result]], ['Benefic pairs', r.mobile.pairs.filter(p => p.kind === 'good').length], ['On the avoid list', list(r.mobile.marked)]]}/>
     <h3>{MOBILE_VERDICTS[r.mobile.verdict][0]}</h3><p>{MOBILE_VERDICTS[r.mobile.verdict][1]}</p>
     <p>Very few mobile numbers are completely free of the avoid list, so do not worry if yours has some of these digits. What matters is a lucky total and as few of them as possible.</p>
+  </>],
+  ['Your Lo Shu grid', r => <>
+    <LoShuGrid chart={r.chart} second={['Your mobile number on the grid', countCells(r.phoneCounts, {empty: ''})]}/>
+    <p>The second grid places the digits of your mobile number on the same map. A digit that you dial and give out every day repeats its energy around you. It supports your birth grid, but it does not fill an empty place in it.</p>
+    <Facts rows={[['Missing numbers your mobile number carries', list(r.chart.missing.filter(n => r.phoneCounts[n]))], ['Missing numbers it does not carry', list(r.chart.missing.filter(n => !r.phoneCounts[n]))]]}/>
+    <h3>All nine numbers in your grid</h3><NumberReadings chart={r.chart}/>
+    <h3>Your planes and yogs</h3><PlaneReadings chart={r.chart}/>
   </>],
   ['How your number is read', r => <>
     <p>First, all the digits are added and reduced to one digit. The country code is not counted, because everyone in the country shares it.</p>
@@ -36,7 +45,7 @@ export const MOBILE_CHAPTERS = [
     <h3>Best use</h3><p>{p.use}</p><h3>What to be careful about</h3><p>{p.care}</p>
   </>;}],
   ['The combinations in your number', r => <>
-    <p>Benefic pairs help you. Neutral pairs bring mixed results. Malefic pairs need care, and their remedies are in chapter 5.</p>
+    <p>Benefic pairs help you. Neutral pairs bring mixed results. Malefic pairs need care, and their remedies are in chapter 6.</p>
     {r.mobile.pairs.length ? <table><thead><tr><th>Pair</th><th>Type</th><th>What it brings</th></tr></thead><tbody>{r.mobile.pairs.map(p => <tr key={p.pairs[0]}><th scope="row">{p.pairs.join(', ')}</th><td>{pairLabel(p)}</td><td>{p.effect}</td></tr>)}</tbody></table> : <p>Your number has no pair with a reading in this method.</p>}
     {r.mobile.digits.includes('0') && <p>A pair with a zero has no reading of its own in this method.</p>}
     <h3>Repeated digits</h3>
@@ -51,6 +60,7 @@ export const MOBILE_CHAPTERS = [
     {r.missing.map(m => <RemedyCase key={m.number} title={`Missing number ${m.number} · ${m.set.planet}`} problem={MISSING[m.number]} set={m.set}/>)}
   </>],
   ['Your remedy kit', r => <RemedyKit kit={r.kit} colours={r.colours} person={r.names.name}/>],
+  ['Your pieces from our crystal shop', r => <PiecesChapter report={r}/>],
   ['Choosing a better number', r => <>
     <h3>Step 1: choose the total</h3>
     <p>Add the digits of any number you are offered. These totals are lucky for both your Mulank and your Bhagyank, and preferred for a mobile number.</p>

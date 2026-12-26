@@ -6,7 +6,7 @@ import LocalizedContent from '../../i18n/LocalizedContent';
 import {useEffect, useState} from 'react';
 import KuaDirections from '../KuaDirections';
 import {useLocale} from '../../i18n/LocaleProvider';
-import {readProfile} from '../../lib/profileNumbers';
+import {detailsOf, readProfile} from '../../lib/profileNumbers';
 import Link from 'next/link';
 import {ArrowUpRight, Compass} from 'lucide-react';
 import {COMPAT, GRID, VEDIC_GRID, KUA, MISSING, NUMBERS, PERSONAL_YEAR, REPEATS, readChart, validBirthDate, reductionSteps} from '../../lib/numerology';
@@ -163,7 +163,7 @@ function FullReport({chart, reportChart = chart, gender, readingHref, system = '
       </div>
     </section>}
 
-    <FullReportPreview chart={reportChart} gender={gender} readingHref={readingHref}/>
+    <FullReportPreview details={detailsOf(reportChart, gender)} readingHref={readingHref}/>
   </div></LocalizedContent>;
 }
 

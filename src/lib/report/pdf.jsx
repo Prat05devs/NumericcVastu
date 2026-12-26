@@ -204,15 +204,19 @@ function table(node, s) {
   const spare = Math.max(100 - least.reduce((a, b) => a + b, 0), 0), total = weight.reduce((a, b) => a + b, 0), used = least.reduce((a, b) => a + b, 0) + spare;
   const width = weight.map((w, i) => `${((least[i] + (w / total) * spare) / used) * 100}%`);
   const header = node.querySelector('thead');
+  const line = (row, r) => {
+    const head = header && header.querySelectorAll('tr').includes(row);
+    return <View key={k()} wrap={false} style={{flexDirection: 'row', backgroundColor: head ? C.purple : r % 2 ? C.zebra : '#FFFFFF', borderBottomWidth: r === rows.length - 1 ? 0 : 0.6, borderBottomColor: C.line}}>
+      {cells(row).map((cell, i) => <View key={k()} style={{width: width[i], paddingVertical: 5, paddingHorizontal: 7}}>
+        {children(cell, s, head ? {lineHeight: 0.95, fontSize: 8.5, fontWeight: 800, color: '#FFFFFF', letterSpacing: s.hi ? 0 : 0.6, textTransform: s.hi ? 'none' : 'uppercase'} : {fontSize: s.hi ? 10.5 : 10, lineHeight: s.hi ? 1.0 : 1.05, color: C.body, fontWeight: tag(cell) === 'th' ? 700 : 400})}
+      </View>)}
+    </View>;
+  };
+  // The heading row stays with the first row under it, so a page never ends on a heading row.
+  const opening = header ? 2 : 1;
   return <View key={k()} style={{marginTop: 10, borderWidth: 0.6, borderColor: C.line, borderRadius: 4}}>
-    {rows.map((row, r) => {
-      const head = header && header.querySelectorAll('tr').includes(row);
-      return <View key={k()} wrap={false} style={{flexDirection: 'row', backgroundColor: head ? C.purple : r % 2 ? C.zebra : '#FFFFFF', borderBottomWidth: r === rows.length - 1 ? 0 : 0.6, borderBottomColor: C.line}}>
-        {cells(row).map((cell, i) => <View key={k()} style={{width: width[i], paddingVertical: 5, paddingHorizontal: 7}}>
-          {children(cell, s, head ? {lineHeight: 0.95, fontSize: 8.5, fontWeight: 800, color: '#FFFFFF', letterSpacing: s.hi ? 0 : 0.6, textTransform: s.hi ? 'none' : 'uppercase'} : {fontSize: s.hi ? 10.5 : 10, lineHeight: s.hi ? 1.0 : 1.05, color: C.body, fontWeight: tag(cell) === 'th' ? 700 : 400})}
-        </View>)}
-      </View>;
-    })}
+    <View wrap={false}>{rows.slice(0, opening).map(line)}</View>
+    {rows.slice(opening).map((row, r) => line(row, r + opening))}
   </View>;
 }
 
@@ -277,12 +281,12 @@ function grids(node, s) {
         <Text style={{...s.h5, marginTop: 4, marginBottom: 5, fontSize: 10, letterSpacing: s.hi ? 0 : 1, textTransform: s.hi ? 'none' : 'uppercase'}}>{textOf(item.querySelector('h3'))}</Text>
         <View style={{flexDirection: 'row', flexWrap: 'wrap', borderWidth: 1.4, borderColor: C.purple, borderRadius: 3}}>
           {cells.map((cell) => {
-            const planet = textOf(cell.querySelector('small'));
+            const note = textOf(cell.querySelector('small'));
             const digits = clean(cell.childNodes.filter(isText).map((t) => t.rawText).join('')).trim();
             const missing = digits === '·';
-            return <View key={k()} style={{width: '33.333%', height: 64, alignItems: 'center', justifyContent: 'center', borderWidth: 0.5, borderColor: C.line, backgroundColor: missing ? C.sindoorSoft : digits.length > 1 ? C.lavender : '#FFFFFF'}}>
+            return <View key={k()} style={{width: '33.333%', height: 64, alignItems: 'center', justifyContent: 'center', borderWidth: 0.5, borderColor: C.line, backgroundColor: missing ? C.sindoorSoft : digits.length > 1 || has(cell, 'is-marked') ? C.lavender : '#FFFFFF'}}>
               <Text style={{fontSize: 17, fontWeight: 800, color: missing ? C.sindoor : C.purpleDeep, lineHeight: 1.1}}>{missing ? '–' : digits}</Text>
-              <Text style={{fontSize: 7.5, color: C.muted, marginTop: 2}}>{planet}</Text>
+              <Text style={{fontSize: 7.5, color: C.muted, marginTop: 2, textAlign: 'center'}}>{note}</Text>
             </View>;
           })}
         </View>
@@ -315,7 +319,12 @@ function block(node, s) {
   if (has(node, 'fr-remedy-box')) return boxed(node, s, {marginTop: 8, backgroundColor: C.lavender, borderLeftWidth: 3, borderLeftColor: C.purple, borderRadius: 5, paddingTop: 2, paddingBottom: 9, paddingHorizontal: 12});
   if (has(node, 'fr-current')) return boxed(node, s, {marginTop: 10, backgroundColor: C.sindoorSoft, borderLeftWidth: 3, borderLeftColor: C.sindoor, borderRadius: 5, paddingBottom: 8, paddingHorizontal: 11});
   // A short problem and its remedy stay on one page. A divider line rather than a border: react-pdf mis-draws top borders on boxes that split across pages.
-  if (has(node, 'fr-missing')) return withId(node, <View key={k()} wrap={textOf(node).length > KEEP_WHOLE} style={{marginTop: 14}}><View style={{height: 1.2, backgroundColor: C.sindoorLine, marginBottom: 2}}/>{children(node, s, s.p)}</View>);
+  if (has(node, 'fr-missing')) {
+    const [opening, ...content] = children(node, s, s.p);
+    return withId(node, <View key={k()} wrap={textOf(node).length > KEEP_WHOLE} style={{marginTop: 14}}>
+      <View wrap={false}><View style={{height: 1.2, backgroundColor: C.sindoorLine, marginBottom: 2}}/>{opening}</View>{content}
+    </View>);
+  }
   if (t === 'summary') return <Text key={k()} style={s.h5} minPresenceAhead={30}>{textOf(node)}</Text>;
   if (t === 'h3') return withId(node, <Text key={k()} style={s.h3} minPresenceAhead={60}>{children(node, s).flatMap((x) => x.props.children)}</Text>);
   if (t === 'h4') return withId(node, <Text key={k()} style={s.h4} minPresenceAhead={40}>{children(node, s).flatMap((x) => x.props.children)}</Text>);

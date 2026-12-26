@@ -3,7 +3,9 @@ import {WORK_THEMES} from '../../lib/fullReport';
 import {FIRST_NAME_POINTS, ISSUES, NAME_ALIGNED, NAME_ALIGNMENT, NAME_LAYERS, NAME_READINGS, SOUL_POINTS} from '../../data/reportReadings';
 import {NAME_LOVE_CONTEXT} from '../../data/reportGuidance';
 import LocalizedContent from '../../i18n/LocalizedContent';
-import {Calc, Closing, CoreRemedy, Facts, RELATION, RemedyCase, RemedyKit} from './parts';
+import {LoShuGrid, markCells, NumberReadings, PlaneReadings} from './LoShuGrid';
+import {Calc, Closing, CoreRemedy, Facts, list, RELATION, RemedyCase, RemedyKit} from './parts';
+import {PiecesChapter} from './ShopPieces';
 
 const planetOf = n => `${n} · ${NUMBERS[n].planet}`;
 const CORE = {mulank: 'Mulank', bhagyank: 'Bhagyank'};
@@ -20,9 +22,9 @@ function Alignment({layer, reading}) {
 const Points = ({labels, values}) => <LocalizedContent>{Object.entries(labels).map(([key, label]) => <div key={key}><h4>{label}</h4><p>{values[key]}</p></div>)}</LocalizedContent>;
 
 export const NAME_PARTS = [
-  {title: 'Your name', chapters: [1, 2, 3, 4, 5]},
-  {title: 'Problems and remedies', chapters: [6, 7, 8]},
-  {title: 'Using your name', chapters: [9]},
+  {title: 'Your name', chapters: [1, 2, 3, 4, 5, 6]},
+  {title: 'Problems and remedies', chapters: [7, 8, 9, 10]},
+  {title: 'Using your name', chapters: [11]},
 ];
 /** Name numerology: first name, full name and soul energy number beside Mulank and Bhagyank, what clashes, and how to remedy it. */
 export const NAME_CHAPTERS = [
@@ -30,9 +32,20 @@ export const NAME_CHAPTERS = [
     <Facts rows={[['First name number', `${r.names.first.total} / ${r.names.first.number}`], ['Full name number', `${r.names.total} / ${r.names.number}`], ...(r.soul ? [['Soul energy number', `${r.soul.total} / ${r.soul.number}`]] : []), ['Mulank', planetOf(r.chart.mulank)], ['Bhagyank', planetOf(r.chart.bhagyank)]]}/>
     <h3>Is your name aligned with your date of birth?</h3>
     <table><thead><tr><th>Name layer</th><th>Number</th><th>With Mulank</th><th>With Bhagyank</th><th>Together</th></tr></thead><tbody>{[['nameFirst', r.current.first], ['nameFull', r.current], ['soul', r.current.soul]].filter(([, n]) => n).map(([layer, n]) => <tr key={layer}><th scope="row">{NAME_LAYERS[layer].label}</th><td>{n.number}</td><td>{RELATION[n.mulank]}</td><td>{RELATION[n.bhagyank]}</td><td>{RELATION[n.status]}</td></tr>)}</tbody></table>
-    <p>The last column reads Mulank and Bhagyank together. If a number is an enemy of either one, it is treated as an enemy for you. Chapters 3, 4 and 5 explain each layer and why it gets its result.</p>
-    <p>{r.issues.length ? 'Your name has points that need a remedy. Chapter 6 explains each one and how to correct it.' : 'Your name does not clash with your birth numbers. Chapter 6 gives the remedies that strengthen your chart further.'}</p>
+    <p>The last column reads Mulank and Bhagyank together. If a number is an enemy of either one, it is treated as an enemy for you. Chapters 4, 5 and 6 explain each layer and why it gets its result.</p>
+    <p>{r.issues.length ? 'Your name has points that need a remedy. Chapter 7 explains each one and how to correct it.' : 'Your name does not clash with your birth numbers. Chapter 7 gives the remedies that strengthen your chart further.'}</p>
   </>],
+  ['Your Lo Shu grid', r => {
+    const names = [['First name', r.names.first.number], ['Full name', r.names.number], ...(r.soul ? [['Soul energy', r.soul.number]] : [])];
+    const marks = names.reduce((all, [label, n]) => ({...all, [n]: [...(all[n] || []), label]}), {});
+    return <>
+      <LoShuGrid chart={r.chart} second={['Your name on the grid', markCells(marks)]}/>
+      <p>The second grid shows where the numbers of your name fall. A name number keeps that quality in people’s minds each time they call you. It supports your birth grid, but it does not fill an empty place in it.</p>
+      <Facts rows={[['Missing numbers your name carries', list(r.chart.missing.filter(n => marks[n]))], ['Missing numbers it does not carry', list(r.chart.missing.filter(n => !marks[n]))]]}/>
+      <h3>All nine numbers in your grid</h3><NumberReadings chart={r.chart}/>
+      <h3>Your planes and yogs</h3><PlaneReadings chart={r.chart}/>
+    </>;
+  }],
   ['How your name is calculated', r => <>
     <p>The Chaldean method gives every English letter a value from 1 to 8. The values are added, and the total is reduced to one digit. Spaces, hyphens and dots are not counted.</p>
     <table><thead><tr><th>Name part</th><th>Letter values</th><th>Total</th><th>Number</th></tr></thead><tbody>{r.names.words.map((word, i) => <tr key={i}><td translate="no">{word.word}</td><td translate="no">{word.letters.map(l => `${l.letter}=${l.value}`).join(' + ')}</td><td>{word.total}</td><td>{word.number}</td></tr>)}</tbody></table>
@@ -74,6 +87,7 @@ export const NAME_CHAPTERS = [
     {r.missing.map(m => <RemedyCase key={m.number} title={`Missing number ${m.number} · ${m.set.planet}`} problem={MISSING[m.number]} set={m.set}/>)}
   </>],
   ['Your remedy kit', r => <RemedyKit kit={r.kit} colours={r.colours} person={r.names.name}/>],
+  ['Your pieces from our crystal shop', r => <PiecesChapter report={r}/>],
   ['Correcting your spelling', r => <>
     <p>A spelling is corrected so that the total becomes friendly to both your Mulank and your Bhagyank. These are the name numbers as your chart sees them.</p>
     <table><thead><tr><th>Name number</th><th>In your chart</th><th>What it supports</th></tr></thead><tbody>{r.numbers.map(n => <tr key={n.number}><th scope="row">{planetOf(n.number)}</th><td>{RELATION[n.status]}</td><td>{WORK_THEMES[n.number][0]}</td></tr>)}</tbody></table>

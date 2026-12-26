@@ -13,7 +13,8 @@ import MediaWall from './components/home/MediaWall';
 import AwardsCarousel from './components/home/AwardsCarousel';
 import ReviewCards from './components/ReviewCards';
 import StudentVideos from './components/StudentVideos';
-import {courses, consultations, reportOffer} from './data/offers';
+import {courses, consultations, reportOffer, reportOfferFor} from './data/offers';
+import {reportPages} from './data/reportPages';
 import VideoBackdrop from './components/VideoBackdrop';
 import TodayTeaser from './components/home/TodayTeaser';
 import PromoBadge from './components/PromoBadge';
@@ -213,6 +214,7 @@ export default async function HomePage() {
               <em>Get my report <ArrowUpRight size={16}/></em>
             </Link>
           </div>
+          <p className="vb-more"><span>A PDF report about one question:</span> {reportPages.slice(1).map((page) => <Link key={page.path} href={page.path}>{page.name}</Link>)} <b><Price offer={reportOfferFor('year-2027')}/></b></p>
         </div>
       </section>
 

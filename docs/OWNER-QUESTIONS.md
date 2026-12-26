@@ -66,4 +66,4 @@ These are not on sale. Please read a sample of each, then answer here.
 | C5 | Marriage: the overall result comes from Mulank with Mulank and Bhagyank with Bhagyank. Both friendly is "strong"; one difficult and one friendly is "mixed"; a difficult one without a friendly one is "needs care". Is this right? Do you want a score, and if so, how is it counted? | Marriage report | |
 | C6 | Remedies: we have your detailed ones for 2, 3, 4, 5 and 6, and for Mulank 8. For 7 and 9 the reports use the website's shorter ones, and 1 has only simple daily suggestions, with no prayer or item. Please send your remedies for 1, 7 and 9. | All four reports | |
 | C7 | Which remedy items will you sell, and at what price? The reports now ask people to order on WhatsApp, with no prices. | "Get your remedy items" box | |
-| C8 | What price should each report have when it goes on sale? | Website, after approval | |
+| C8 | What price should the marriage report have when it goes on sale? (2027, name and mobile: ₹499, shown beside ₹799, since 26 December 2026.) What should they cost in dollars? They are $10 for now, like the complete report. | Website | |

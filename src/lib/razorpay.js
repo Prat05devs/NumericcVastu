@@ -1,14 +1,15 @@
 import 'server-only';
 import {createHmac, timingSafeEqual} from 'node:crypto';
 import {after} from 'next/server';
-import {offerCatalog, reportOffer, bumpFor, getPrice, formatPrice} from '../data/offers';
+import {offerCatalog, reportOffers, bumpFor, getPrice, formatPrice} from '../data/offers';
 import {bookingOffer, recordBooking} from './bookings';
 import {customerKey, quoteCoupon} from './coupons';
 import {askGateway} from './gateway';
 import {getWebsiteSales} from './sale';
 import {bestSale} from './saleMath';
-import {bumpDetails, bumpNotes, orderName, priceToday} from './orderBump';
+import {bumpDetails, orderName, priceToday} from './orderBump';
 import {orderNotes} from './orderNotes';
+import {reportNotes} from './report/fromOrder';
 
 /**
  * Razorpay Standard Checkout, server side. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the
@@ -40,11 +41,11 @@ export function onlinePayment(offer, currency = 'INR') {
 }
 
 export function findOffer(id) {
-  return [...offerCatalog.offers, reportOffer].find((o) => o.id === id) || null;
+  return [...offerCatalog.offers, ...reportOffers].find((o) => o.id === id) || null;
 }
 
-/** addOnReport: validated report inputs when the buyer adds the report to a booking (lib/orderBump.js). */
-export async function createOrder({offerId, currency, customer, details, couponCode, addOnReport}) {
+/** report: validated report inputs when a report is bought · addOnReport: the same when it is added to a booking (lib/orderBump.js). */
+export async function createOrder({offerId, currency, customer, details, couponCode, report, addOnReport}) {
   const offer = findOffer(offerId);
   const state = onlinePayment(offer, currency);
   if (!state.enabled) throw Object.assign(new Error(state.reason), {status: 409});
@@ -62,7 +63,7 @@ export async function createOrder({offerId, currency, customer, details, couponC
   const amount = (coupon?.valid ? coupon.finalMinor : listAmount - (sale?.discountMinor || 0)) + extra.amountMinor;
   const receipt = `nv_${offer.id}_${Date.now().toString(36)}`.slice(0, 40);
   const discount = coupon?.valid ? {coupon: coupon.code, discount: coupon.discountMinor / 100} : sale ? {sale: sale.sale.name, discount: sale.discountMinor / 100} : {};
-  const notes = orderNotes({offer: orderName(offer, bump), offer_id: offer.id, name: customer.name, phone: customer.phone, email: customer.email, city: customer.city, ...discount, ...(bump && bumpNotes(bump, addOnReport))}, details);
+  const notes = orderNotes({offer: orderName(offer, bump), offer_id: offer.id, name: customer.name, phone: customer.phone, email: customer.email, city: customer.city, ...discount, ...(report && reportNotes(report)), ...(bump && {add_on: bump.id, ...reportNotes(addOnReport)})}, details);
   const {ok, status, data} = await razorpay('orders', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({amount, currency, receipt, notes})});
   if (!ok) {
     // Never show gateway internals to visitors; keep them in the server log for the site owner.

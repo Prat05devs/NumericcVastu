@@ -1,7 +1,8 @@
 import {readChart} from '../../numerology.js';
 import {nameNumbers, phoneNumbers} from '../../profileNumbers.js';
 import {AVOID_DOUBLES, KING_TOTALS, PAIR_CONDITIONS, PREFERRED_TOTALS, REPEATS, pairOf} from '../../../data/mobileMethod.js';
-import {colours, missingNumbers, remedyKit, remedySet} from './remedies.js';
+import {piecesFor} from './pieces.js';
+import {colours, remedyKit, remedySet} from './remedies.js';
 
 const DIGITS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 /** Best to worst. */
@@ -55,8 +56,8 @@ const isHard = ({result}) => !['lucky', 'neutral'].includes(result);
 const byChoice = (a, b) => isHard(a) - isHard(b) || Boolean(a.marks) - Boolean(b.marks) || ORDER.indexOf(a.result) - ORDER.indexOf(b.result) || b.preferred - a.preferred || a.marks - b.marks;
 
 /** Mobile report by Adarshh's master sheet (data/mobileMethod.js): the total for the chart, every digit pair, repeats and the avoid list. */
-export function createMobileReport({dob, name, phone, otherPhones = [], today = new Date()}) {
-  const chart = readChart(dob, '', today);
+export function createMobileReport({dob, gender = '', name, phone, otherPhones = [], today = new Date()}) {
+  const chart = readChart(dob, gender, today);
   const names = nameNumbers(name);
   const person = personOf({dob, name: names.name});
   const mobile = readMobile(phone, chart, person);
@@ -65,9 +66,11 @@ export function createMobileReport({dob, name, phone, otherPhones = [], today = 
   const choose = DIGITS.filter((n) => PREFERRED_TOTALS[n] && judge(chart, n) === 'lucky').map((number) => ({number, ...PREFERRED_TOTALS[number]}));
   const hard = totals.filter((t) => !['lucky', 'neutral'].includes(t.kind)).flatMap((t) => t.numbers).sort();
   const core = remedySet(chart, chart.mulank);
-  const missing = missingNumbers(chart).slice(0, 2).map((m) => ({...m, set: remedySet(chart, m.number)}));
+  const missing = chart.missing.slice(0, 2).map((number) => ({number, set: remedySet(chart, number)}));
   return {
-    dob, generatedAt: today.toISOString(), chart, names, mobile, alternatives,
+    dob, generatedAt: today.toISOString(), chart, names, mobile, alternatives, pieces: piecesFor(chart),
+    /** How often each digit comes in the number, to place it on the Lo Shu grid. */
+    phoneCounts: Object.fromEntries(DIGITS.map((d) => [d, mobile.digits.split(String(d)).length - 1])),
     issues: {total: isHard(mobile), pairs: mobile.pairs.filter((p) => p.avoid), repeats: mobile.repeats.filter((r) => r.avoid || (r.strong && AVOID_DOUBLES.includes(r.digit)))},
     /** Totals to look for (lucky and on the preferred list), and every total by result. */
     choose, totals,

@@ -68,9 +68,9 @@ The public references below were checked on 1 November 2026. Matching a traditio
 
 Full practitioner review remains necessary for a different Vedic method, missing-number direction recommendations, detailed compound-number meanings, and any paid report release. The two separate free tools share one combined report product; report generation remains free for testing as requested.
 
-## Back-office reports (Tools), awaiting approval
+## The PDF reports
 
-Back office → Tools makes five reports. Only the complete report is sold on the website. The other four are marked "In review" and stay in the back office until Adarshh approves them. Each has a model in `src/lib/report/models/`, a layout in `src/components/report/` and Hindi in `src/i18n/hi-reports.json`.
+Back office → Tools makes five reports. The complete, 2027, name and mobile reports are sold on the website (since 26 December 2026); the marriage report stays in the back office until Adarshh approves it. Each has a model in `src/lib/report/models/`, a layout in `src/components/report/` and Hindi in `src/i18n/hi-reports.json`.
 
 | Report | Calculations used (all from the rules above) |
 |---|---|

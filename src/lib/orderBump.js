@@ -13,9 +13,7 @@ export function priceToday(offer, currency, sales) {
 }
 export const orderName = (offer, bump) => (bump ? `${offer.name} + ${bump.name}` : offer.name);
 
-/** Kept on the Razorpay order: enough to rebuild the report (lib/report/fromOrder.js). `report` is validated reportInputs. */
-export const bumpNotes = (bump, {name, dob, gender, phone}) => ({add_on: bump.id, report: JSON.stringify({name, dob, gender, phone})});
-/** The report note back again, for the booking record; a missing or damaged note never stops a payment being recorded. */
+/** The add-on's `report` note (lib/report/fromOrder.js) for the booking record; a missing or damaged note never stops a payment being recorded. */
 export function readBumpNote(note) {
   try { const {name = '', dob = '', gender = '', phone = ''} = JSON.parse(note); return {name, dob, gender, phone}; } catch { return {name: '', dob: '', gender: '', phone: ''}; }
 }

@@ -98,15 +98,15 @@ for(const made of [year,named,mobile])assert(made.kit.items.length+made.kit.dail
 
 // A pass opens the report it was issued for; passes from before there were several open the complete report.
 process.env.REPORT_ACCESS_SECRET='test-only';
-const {issuePass,readPass,staffInputs}=await import('../src/lib/report/access.js');
+const {issuePass,readPass,reportInputs}=await import('../src/lib/report/access.js');
 for(const kind of Object.keys(REPORT_MODELS))assert.equal(readPass(issuePass({kind,inputs:biyyani,orderId:'o',paymentId:'p',currency:'INR'})).kind,kind);
 assert.equal(readPass(issuePass({kind:undefined,inputs:biyyani,orderId:'o',paymentId:'p',currency:'INR'})).kind,'complete');
 assert.equal(readPass(issuePass({kind:'constructor',inputs:biyyani,orderId:'o',paymentId:'p',currency:'INR'})).kind,'complete');
 assert.equal(readPass('forged'),null);
 const mobileForm={name:'Asha Rao',dob:'1990-05-23',phone:'+91 98765 43210',otherPhones:'09876543211\n98765 43212'};
-assert.deepEqual([staffInputs('mobile',mobileForm).phone,staffInputs('mobile',mobileForm).otherPhones],['9876543210',['9876543211','9876543212']]);
+assert.deepEqual([reportInputs('mobile',mobileForm).phone,reportInputs('mobile',mobileForm).otherPhones],['9876543210',['9876543211','9876543212']]);
 for(const [kind,body] of [['unknown',mobileForm],['constructor',mobileForm],['mobile',{...mobileForm,phone:'123'}],['name',{name:'',dob:'1990-05-23'}],['name',{name:'नाम',dob:'1990-05-23'}],
- ['compatibility',{name:'Asha',dob:'1990-05-23'}],['compatibility',{name:'Asha',dob:'1990-05-23',partnerName:'Om',partnerDob:'2015-01-01'}]])assert.throws(()=>staffInputs(kind,body),{status:400});
+ ['compatibility',{name:'Asha',dob:'1990-05-23'}],['compatibility',{name:'Asha',dob:'1990-05-23',partnerName:'Om',partnerDob:'2015-01-01'}]])assert.throws(()=>reportInputs(kind,body,{strict:true}),{status:400});
 
 // Every reading written for these reports has its Hindi.
 const dictionary=(file)=>JSON.parse(readFileSync(new URL(`../src/i18n/${file}.json`,import.meta.url)));
@@ -114,6 +114,7 @@ const toHindi=createTranslator({...dictionary('hi'),...dictionary('hi-reports')}
 const texts=(value)=>typeof value==='string'?[value.replaceAll('**','')]:value&&typeof value==='object'?Object.values(value).flatMap(texts):[];
 const outlook=YEAR_OUTLOOKS[2027];
 const sheetPairs=[...Array(100).keys()].map(n=>mobileMethod.pairOf(String(n).padStart(2,'0')));
-const written=texts([mobileMethod,sheetPairs,readings,YEAR_READINGS,outlook.areas.map(a=>[a.area,a.focus]),Object.values(outlook.mulanks).map(m=>[m.outlook,m.watch,m.remedies])]).filter(t=>t.includes(' '));
+const YEAR_LIFE_DATA=await import('../src/data/yearLife.js'),PIECES_DATA=Object.entries(await import('../src/data/remedyPieces.js')).map(([,v])=>v);
+const written=texts([mobileMethod,sheetPairs,readings,YEAR_READINGS,outlook.areas.map(a=>[a.area,a.focus]),Object.values(outlook.mulanks).map(m=>[m.outlook,m.watch,m.remedies]),YEAR_LIFE_DATA,PIECES_DATA]).filter(t=>t.includes(' '));
 assert.deepEqual(written.filter(t=>toHindi(t)===t),[]);
 console.log('Numerology verified against the supplied name/grid example, compatibility worked example, phone arithmetic and invalid inputs.');

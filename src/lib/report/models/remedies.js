@@ -25,9 +25,6 @@ export function remedySet(chart, number) {
 export const colours = (compat) => ({
   use: [...new Set(compat.friend.map((n) => NUMBERS[n].colour))], avoid: [...new Set(compat.enemy.map((n) => NUMBERS[n].colour))],
 });
-/** Numbers missing from a grid, those absent from both grids first. */
-export const missingNumbers = (chart) => [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({number: n, grids: [...(chart.counts[n] ? [] : ['Lo Shu']), ...(chart.vedicCounts[n] ? [] : ['Vedic'])]}))
-  .filter((m) => m.grids.length).sort((a, b) => b.grids.length - a.grids.length || a.number - b.number);
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** One kit from several sets: each practice once, prayers by weekday, and the items to get. */

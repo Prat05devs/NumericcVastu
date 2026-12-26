@@ -8,6 +8,8 @@
  * Every listed offering takes live payment at the price below (client approval, 4 November 2026). To pause one, set
  * checkoutEnabled: false; its page then sends visitors to WhatsApp instead.
  */
+/** The reports sold on the website, by their name in lib/report/models. */
+export type ReportKind = 'complete' | 'year-2027' | 'name' | 'mobile';
 export type Offer = {
   id: string;
   slug: string;
@@ -31,6 +33,8 @@ export type Offer = {
   active: boolean;
   image?: string;
   source: string;
+  /** Reports only: which one is made (lib/report/models). */
+  report?: ReportKind;
   /** Consultations only: how the session runs. null = not yet confirmed by the owner (docs/OWNER-QUESTIONS.md). */
   session?: Session;
 };
@@ -87,7 +91,7 @@ export const offerCatalog = {
  * server only after the payment is verified (app/api/report/*). It is not listed among courses or consultations.
  */
 export const reportOffer: Offer = {
-  id:'report-full',slug:'complete-numerology-report',kind:'report',category:'Report',name:'Complete Numerology Report',
+  id:'report-full',slug:'complete-numerology-report',kind:'report',report:'complete',category:'Report',name:'Complete Numerology Report',
   summary:'Your personal PDF report: Lo Shu and Vedic grids, name and phone numbers, missing numbers with remedies, six years ahead and an action plan.',
   audience:'Anyone who has tried the free calculator',outcome:'A 19-chapter PDF in English or Hindi, ready the moment the payment is confirmed.',
   inclusions:['19-chapter PDF report','English and Hindi','Clickable contents','Missing numbers with remedies'],
@@ -99,6 +103,29 @@ export const reportOffer: Offer = {
   wasPaise:99900,wasUsdCents:1600,promoLabel:'Christmas & New Year special',promoUntil:'2027-01-10T18:29:59Z',
   source:'₹699 set by the client, 17 December 2026 (₹499 from 11 December, ₹399 from 4 November 2026); US price kept at $10 for now at the client’s request',
 };
+
+/** What the three shorter reports share. Prices set by the client, 26 December 2026: ₹499, shown beside ₹799 struck out in the
+ *  same offer and until the same day as the complete report. The dollar price is $10, like the complete report's. */
+const shortReport = {
+  kind:'report',category:'Report',pricePaise:49900,priceUsdCents:1000,wasPaise:79900,wasUsdCents:1600,promoLabel:reportOffer.promoLabel,promoUntil:reportOffer.promoUntil,
+  priceVerified:true,checkoutEnabled:true,active:true,source:'₹499 (₹799 struck out) set by the client, 26 December 2026',
+} as const;
+/** Every report sold on its own (pages: data/reportPages.js), the complete one first. */
+export const reportOffers: Offer[] = [reportOffer,
+  {...shortReport,id:'report-2027',slug:'2027-numerology-report',report:'year-2027',image:'/images/reports/year-2027-1.webp',name:'2027 Numerology Report',
+    summary:'Your 2027 in a personal PDF: your Lo Shu grid, health, love, career, business and money, each with its remedies, Rudraksha and Vastu, and a plan for every quarter.',
+    audience:'Anyone planning the year ahead',outcome:'An 18-chapter PDF in English or Hindi, ready the moment the payment is confirmed.',
+    inclusions:['18-chapter PDF report','English and Hindi','Your own Lo Shu grid','Remedies, Rudraksha and Vastu']},
+  {...shortReport,id:'report-name',slug:'name-numerology-report',report:'name',image:'/images/reports/name-1.webp',name:'Name Numerology Report',
+    summary:'Your first name, full name and soul energy number read beside your date of birth, with your Lo Shu grid, remedies and a spelling guide, in a personal PDF.',
+    audience:'Anyone who wonders whether their name suits them',outcome:'An 11-chapter PDF in English or Hindi, ready the moment the payment is confirmed.',
+    inclusions:['11-chapter PDF report','English and Hindi','Your own Lo Shu grid','Up to 5 spellings compared']},
+  {...shortReport,id:'report-mobile',slug:'mobile-numerology-report',report:'mobile',image:'/images/reports/mobile-1.webp',name:'Mobile Number Report',
+    summary:'Your mobile number’s total and every pair of digits read for your date of birth, with your Lo Shu grid, remedies and how to choose a better number, in a personal PDF.',
+    audience:'Anyone keeping, buying or changing a mobile number',outcome:'A 10-chapter PDF in English or Hindi, ready the moment the payment is confirmed.',
+    inclusions:['10-chapter PDF report','English and Hindi','Your own Lo Shu grid','Up to 10 other numbers compared']},
+];
+export const reportOfferFor = (kind: string): Offer | undefined => reportOffers.find((offer) => offer.report === kind);
 
 /**
  * The order bump: one add-on offered on the last checkout step, never ticked in advance. Today every course and
@@ -161,7 +188,11 @@ export function assertOfferCatalog(): void {
     if (!Number.isSafeInteger(offer.priceUsdCents) || offer.priceUsdCents <= 0) throw new Error(`Invalid USD price: ${offer.id}`);
     if (offer.checkoutEnabled && !offer.priceVerified) throw new Error(`Unverified checkout: ${offer.id}`);
   }
-  if (!Number.isSafeInteger(reportOffer.pricePaise) || reportOffer.pricePaise <= 0 || !Number.isSafeInteger(reportOffer.priceUsdCents) || reportOffer.priceUsdCents <= 0) throw new Error('Invalid report price');
+  for (const {id, pricePaise, priceUsdCents} of reportOffers) {
+    if (ids.has(id)) throw new Error(`Duplicate offer: ${id}`);
+    ids.add(id);
+    if (!Number.isSafeInteger(pricePaise) || pricePaise <= 0 || !Number.isSafeInteger(priceUsdCents) || priceUsdCents <= 0) throw new Error(`Invalid report price: ${id}`);
+  }
   if (!Number.isSafeInteger(reportBump.pricePaise) || reportBump.pricePaise <= 0 || reportBump.pricePaise > reportOffer.pricePaise) throw new Error('The report must not cost more as an add-on than on its own');
   if (!offerCatalog.offers.some((offer) => offer.id === offerCatalog.featuredOfferId && offer.active && offer.kind === 'course')) throw new Error(`Invalid featured offer: ${offerCatalog.featuredOfferId}`);
   for (const promotion of offerCatalog.promotions) {

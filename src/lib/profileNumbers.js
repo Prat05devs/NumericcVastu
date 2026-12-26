@@ -43,3 +43,9 @@ export function readProfile({dob, gender = '', name, phone, today = new Date()})
   const nameAnalysis = nameNumbers(name);
   return {...chart, nameAnalysis, phoneAnalysis: phoneNumbers(phone, chart.mulank, chart.bhagyank, nameAnalysis.number)};
 }
+
+/** What a report is ordered with, from a calculator's chart. */
+export const detailsOf = (chart, gender) => ({
+  name: chart.nameAnalysis?.name || '', phone: chart.phoneAnalysis?.digits || '', gender: gender || '',
+  dob: `${chart.year}-${String(chart.month).padStart(2, '0')}-${String(chart.day).padStart(2, '0')}`,
+});

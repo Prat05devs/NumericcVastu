@@ -12,16 +12,16 @@ export async function POST(request) {
   let body;
   try { body = await request.json(); } catch { return Response.json({error: 'Invalid request.'}, {status: 400}); }
   try {
-    const inputs = reportInputs(body?.inputs);
+    const kind = body?.kind || 'complete', inputs = reportInputs(kind, body?.inputs);
     const orderId = String(body?.razorpay_order_id || ''), paymentId = String(body?.razorpay_payment_id || '');
-    if (!verifySignature({orderId, paymentId, signature: body?.razorpay_signature}) || !checkBinding(orderId, inputs, body?.binding)) {
+    if (!verifySignature({orderId, paymentId, signature: body?.razorpay_signature}) || !checkBinding(orderId, kind, inputs, body?.binding)) {
       return Response.json({error: 'We could not confirm this payment. If money was taken, contact us with your payment ID and we will send your report.'}, {status: 400});
     }
     // The report is delivered only once Razorpay confirms the payment itself (fail closed; the buyer can recover it later).
     if ((await confirmPayment(orderId, paymentId)) !== true) {
       return Response.json({error: 'We are still confirming this payment with the bank. Open “Get my report again” in a few minutes with your payment ID, or contact us.'}, {status: 409});
     }
-    const pass = issuePass({inputs, orderId, paymentId, currency: body?.currency === 'USD' ? 'USD' : 'INR'});
+    const pass = issuePass({kind, inputs, orderId, paymentId, currency: body?.currency === 'USD' ? 'USD' : 'INR'});
     after(() => recordBooking({environment: paymentMode() === 'test' ? 'test' : 'live', providerOrderId: orderId, providerPaymentId: paymentId, paymentStatus: 'PAID', reportUrl: reportLink(pass)}));
     return Response.json({pass, paymentId});
   } catch (error) {

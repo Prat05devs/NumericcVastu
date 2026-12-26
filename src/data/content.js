@@ -36,9 +36,11 @@ export const testimonials=[
 ];
 export const galleryCategories=['Portraits','With students','Awards','Talks & events','Media','Certificates'];
 /** Photographs carry no captions until the owner supplies them; add `caption` to a record to show one. */
-const g=(slug,w,h,category)=>({src:`/images/gallery/${slug}.webp`,w,h,category});
+const g=(slug,w,h,category,caption)=>({src:`/images/gallery/${slug}.webp`,w,h,category,...(caption&&{caption})});
+const withMayank='Adarshh Panndey with Mayank Kushwaha (@mr.highthink)';
 export const photos=[
  g('award-book-of-the-year',1619,1080,'Awards'),
+ g('studio-with-mayank-kushwaha',960,1280,'Media',withMayank),
  g('talk-ntt-talk-show',1334,2000,'Talks & events'),
  g('talk-seminar-stage',1000,1500,'Talks & events'),
  g('media-studio-interview',2000,1333,'Media'),
@@ -51,6 +53,7 @@ export const photos=[
  g('media-podcast-portrait',1333,2000,'Media'),
  g('award-national-awards-2025',2000,1333,'Awards'),
  g('studio-handshake',1600,1066,'Media'),
+ g('studio-with-mayank-kushwaha-02',960,1280,'Media',withMayank),
  g('media-magazine-book-feature',1132,1600,'Media'),
  g('event-change-your-life',2000,1333,'Talks & events'),
  g('event-workshop-crowd',1500,1000,'Talks & events'),
@@ -76,6 +79,7 @@ export const photos=[
  g('portrait-studio-arch',1600,1066,'Portraits'),
  g('award-plaque-presentation',1333,2000,'Awards'),
  g('media-interview-host',2000,1333,'Media'),
+ g('studio-with-mayank-kushwaha-03',960,1280,'Media',withMayank),
  g('event-mahakumbh-guests',2000,1333,'Talks & events'),
  g('talk-seminar-hall',1500,842,'Talks & events'),
  g('award-mahakumbh-plaque',2000,1333,'Awards'),

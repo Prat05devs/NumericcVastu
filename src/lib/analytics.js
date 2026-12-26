@@ -63,7 +63,7 @@ export function track(funnel, step, item) {
 
 /** Pages that are the first step of a funnel. */
 const VIEW_STEPS = [
-  [/^\/(numerology-report|numerology-calculator|vedic-numerology-calculator)\/?$/, 'report'],
+  [/^\/(?:(?:vedic-)?numerology-calculator|numerology-report(?:\/([^/]+))?)\/?$/, 'report'],
   [/^\/consultations\/([^/]+)\/?$/, 'consultation'],
   [/^\/courses\/([^/]+)\/?$/, 'course'],
 ];
@@ -79,7 +79,7 @@ export function trackView(path) {
   push({kind: 'view', path, ...(referrer && {referrer})});
   for (const [pattern, funnel] of VIEW_STEPS) {
     const match = pattern.exec(path);
-    if (match) track(funnel, 'viewed', funnel === 'report' ? undefined : match[1]);
+    if (match) track(funnel, 'viewed', funnel === 'report' ? `report-${match[1] || 'full'}` : match[1]);
   }
 }
 

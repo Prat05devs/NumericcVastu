@@ -1,6 +1,7 @@
 import {createFullReport} from '../../fullReport.js';
 import {NUMBERS, personalYear, reduce, reductionSteps, relation} from '../../numerology.js';
-import {colours, missingNumbers, remedyKit, remedySet} from './remedies.js';
+import {piecesFor} from './pieces.js';
+import {colours, remedyKit, remedySet} from './remedies.js';
 import {YEAR_OUTLOOKS} from '../../../data/yearOutlooks.js';
 import {YEAR_READINGS} from '../../../data/yearReadings.js';
 
@@ -30,16 +31,16 @@ export function createYearReport(inputs) {
     ['mulank', c.mulank], ['bhagyank', c.bhagyank], ['name', names.number], ['phone', mobile.number], ['personalYear', personal],
   ].map(([key, number]) => ({key, number, relation: relation(number, outlook.number)}));
   const periods = periodsIn(YEAR, c, base.periods);
-  // The missing numbers 2027 calls on most: the year's own number, then the personal year's, then the running period's.
-  const wanted = [outlook.number, personal, ...periods.map((p) => p.n)];
-  const rank = ({number}) => { const i = wanted.indexOf(number); return i < 0 ? wanted.length : i; };
-  const missing = missingNumbers(c).sort((a, b) => rank(a) - rank(b)).slice(0, 3)
-    .map((m) => ({...m, calledBy: ['year', 'personalYear', 'period'][Math.min(rank(m), 2)], wanted: wanted.includes(m.number), set: remedySet(c, m.number)}));
+  // What calls on a number in this year. Missing numbers of the Lo Shu grid come in this order: the year's own number, the
+  // personal year's, the running period's, then the rest.
+  const calls = [['year', outlook.number], ['personalYear', personal], ...periods.map((p) => ['period', p.n])];
+  const rank = (number) => { const i = calls.findIndex(([, n]) => n === number); return i < 0 ? calls.length : i; };
+  const missing = [...c.missing].sort((a, b) => rank(a) - rank(b)).map((number) => ({number, calledBy: calls[rank(number)]?.[0], set: remedySet(c, number)}));
   const core = remedySet(c, c.mulank);
   const partnerYear = partner && personalYear(partner.chart.day, partner.chart.month, YEAR);
   return {
-    ...base, year: YEAR, universal: outlook.number, layers, periods,
-    difficult: layers.filter((l) => l.key !== 'mulank' && l.relation === 'enemy'), missing, core, colours: colours(c.compat), kit: remedyKit([core, ...missing.map((m) => m.set)]),
+    ...base, year: YEAR, universal: outlook.number, layers, periods, calls, pieces: piecesFor(c),
+    difficult: layers.filter((l) => l.key !== 'mulank' && l.relation === 'enemy'), missing, core, colours: colours(c.compat), kit: remedyKit([core, ...missing.slice(0, 3).map((m) => m.set)]),
     personal: {number: personal, ...YEAR_READINGS[personal], withBirth: relation(c.mulank, personal), working: `${c.mulank} + ${c.monthNumber} + ${reduce(sum(YEAR))} = ${reductionSteps(c.mulank + c.monthNumber + reduce(sum(YEAR))).join(' → ')}`},
     universalWorking: `${[...String(YEAR)].join(' + ')} = ${reductionSteps(sum(YEAR)).join(' → ')}`,
     birthReading: outlook.mulanks[c.mulank],

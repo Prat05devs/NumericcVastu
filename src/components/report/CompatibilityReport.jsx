@@ -1,5 +1,6 @@
 import {MISSING, NUMBERS} from '../../lib/numerology';
 import {COUPLE_ISSUES, COUPLE_LAYERS, COUPLE_OVERALL, COUPLE_QUESTIONS, COUPLE_REPEATED, COUPLE_RESULTS, COUPLE_SHORT} from '../../data/reportReadings';
+import {countCells, Grids} from './LoShuGrid';
 import {Closing, CoreRemedy, Facts, formatDay, list, RemedyCase, RemedyKit} from './parts';
 
 const planetOf = n => `${n} · ${NUMBERS[n].planet}`;
@@ -37,7 +38,7 @@ export const COMPATIBILITY_CHAPTERS = [
     <h4>The long-term possibility</h4><p>{p.potential}</p>
   </section>)}</>],
   ['Your grids side by side', r => <>
-    <div className="fr-grid-pair">{r.grids.map((grid, i) => <div key={i}><h3 translate="no">{r.people[i].names.name}</h3><div className="fr-grid">{grid.layout.map(n => <span key={n}>{grid.counts[n] ? String(n).repeat(grid.counts[n]) : '·'}<small>{NUMBERS[n].planet}</small></span>)}</div></div>)}</div>
+    <Grids grids={r.grids.map((grid, i) => [<Name key={i} person={r.people[i]}/>, countCells(grid.counts, {layout: grid.layout})])}/>
     <p>These are your Lo Shu grids. A number that one of you lacks and the other has is a place where you can support each other.</p>
     <table><thead><tr><th>In your grids</th><th>Numbers</th></tr></thead><tbody>
       <tr><th scope="row">Missing in the first, present in the second</th><td>{list(r.fills.fromSecond)}</td></tr>

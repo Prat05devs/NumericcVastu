@@ -1,5 +1,6 @@
 import LocalizedContent from '../../i18n/LocalizedContent';
 import KuaDirections from '../KuaDirections';
+import {countCells, Grids} from './LoShuGrid';
 import {Calc, ChapterSection, Facts, formatDay, list, Next, offerUrl, findOffer, RELATION} from './parts';
 import {KUA, MISSING, NUMBERS, REPEATS, reductionSteps} from '../../lib/numerology';
 import {contact} from '../../data/contact';
@@ -91,7 +92,7 @@ export function ReportDocument({report, locale, currency = 'INR'}) {
       {report.mobile && <><h3>Phone number evaluation</h3><p translate="no">{report.mobile.digits}</p><p>{report.mobile.values.join(' + ')} = {report.mobile.total} → {report.mobile.number}</p><p>With Mulank: {RELATION[report.mobile.mulank] || report.mobile.mulank}</p><p>With Bhagyank: {RELATION[report.mobile.bhagyank] || report.mobile.bhagyank}</p><p>With name number: {RELATION[report.mobile.name] || report.mobile.name}</p><h4>Phone-total theme</h4><p>{NUMBERS[report.mobile.number].trait}</p><p>The phone number uses national digits only, without a country calling code. Its total is evaluated separately and does not add digits to either kundli.</p></>}
     </Chapter>
     <Chapter number={5}>
-      <div className="fr-grid-pair">{report.grids.map(grid => <div key={grid.name}><h3>{grid.name}</h3><div className="fr-grid">{grid.layout.map(number => <span key={number}>{grid.counts[number] ? String(number).repeat(grid.counts[number]) : '·'}<small>{NUMBERS[number].planet}</small></span>)}</div></div>)}</div>
+      <Grids grids={report.grids.map(grid => [grid.name, countCells(grid.counts, {layout: grid.layout})])}/>
       <table><thead><tr><th>Plane</th><th>Present</th><th>Reading</th></tr></thead><tbody>{c.planes.map(p => <tr key={p.key}><td>{p.name}</td><td>{p.have}/3</td><td>{p.status === 'full' ? p.full : p.status === 'none' ? p.none : 'Partly active; use the missing-number practices to build balance.'}</td></tr>)}</tbody></table>
       <p>Lo Shu includes the full birth year and optional Kua. Vedic uses only the last two year digits and no Kua. Both include Bhagyank and eligible Mulank.</p>
       <p>Missing in your Lo Shu grid: {list(c.missing)}</p>

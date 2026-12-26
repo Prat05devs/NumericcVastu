@@ -13,7 +13,7 @@ export async function POST(request) {
   try {
     const report = addOnInputs(body?.report);
     const {orderId} = await createPaypalOrder(String(body?.offerId ?? '').slice(0, 60), {withReport: Boolean(report)});
-    return Response.json({orderId, ...(report && {binding: bindOrder(orderId, report)})});
+    return Response.json({orderId, ...(report && {binding: bindOrder(orderId, 'complete', report)})});
   } catch (error) {
     return Response.json({error: error.message || 'Could not start the payment.'}, {status: error.status || 500});
   }

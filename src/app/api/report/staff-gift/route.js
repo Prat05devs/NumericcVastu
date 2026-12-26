@@ -1,5 +1,5 @@
 import {randomUUID} from 'node:crypto';
-import {issuePass, staffInputs} from '../../../../lib/report/access';
+import {issuePass, reportInputs} from '../../../../lib/report/access';
 import {reportLink} from '../../../../lib/report/fromOrder';
 import {fromBackOffice} from '../../../../lib/report/secretEqual';
 
@@ -13,7 +13,7 @@ export async function POST(request) {
   const body = await request.json().catch(() => ({}));
   try {
     const kind = body.report || 'complete';
-    const inputs = staffInputs(kind, body);
+    const inputs = reportInputs(kind, body, {strict: true});
     const id = `gift_${randomUUID()}`;
     return Response.json({link: reportLink(issuePass({kind, inputs, orderId: id, paymentId: id, currency: 'INR'}))});
   } catch (error) {
