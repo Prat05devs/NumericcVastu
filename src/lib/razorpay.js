@@ -4,14 +4,15 @@ import {after} from 'next/server';
 import {offerCatalog, reportOffer, bumpFor, getPrice, formatPrice} from '../data/offers';
 import {bookingOffer, recordBooking} from './bookings';
 import {customerKey, quoteCoupon} from './coupons';
+import {askGateway} from './gateway';
 import {getWebsiteSales} from './sale';
 import {bestSale} from './saleMath';
 import {bumpDetails, bumpNotes, orderName, priceToday} from './orderBump';
 import {orderNotes} from './orderNotes';
 
 /**
- * Razorpay Standard Checkout, server side. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the Vercel
- * environment (never in code). With test keys (rzp_test_…) every offer can be paid in test mode so the whole
+ * Razorpay Standard Checkout, server side. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the
+ * site's environment variables (never in code). With test keys (rzp_test_…) every offer can be paid in test mode so the whole
  * flow can be tried end to end; with live keys an offer is payable only when its price is confirmed
  * (priceVerified and checkoutEnabled in data/offers.ts).
  * Visitors outside India pay in US dollars, which Razorpay accepts only once international payments are enabled
@@ -19,6 +20,9 @@ import {orderNotes} from './orderNotes';
  */
 const keyId = () => process.env.RAZORPAY_KEY_ID || '';
 const keySecret = () => process.env.RAZORPAY_KEY_SECRET || '';
+const razorpay = (path, init = {}) => askGateway(`https://api.razorpay.com/v1/${path}`, {
+  ...init, headers: {...init.headers, Authorization: `Basic ${Buffer.from(`${keyId()}:${keySecret()}`).toString('base64')}`},
+});
 
 export function paymentMode() {
   if (!keyId() || !keySecret()) return 'off';
@@ -59,15 +63,10 @@ export async function createOrder({offerId, currency, customer, details, couponC
   const receipt = `nv_${offer.id}_${Date.now().toString(36)}`.slice(0, 40);
   const discount = coupon?.valid ? {coupon: coupon.code, discount: coupon.discountMinor / 100} : sale ? {sale: sale.sale.name, discount: sale.discountMinor / 100} : {};
   const notes = orderNotes({offer: orderName(offer, bump), offer_id: offer.id, name: customer.name, phone: customer.phone, email: customer.email, city: customer.city, ...discount, ...(bump && bumpNotes(bump, addOnReport))}, details);
-  const res = await fetch('https://api.razorpay.com/v1/orders', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', Authorization: `Basic ${Buffer.from(`${keyId()}:${keySecret()}`).toString('base64')}`},
-    body: JSON.stringify({amount, currency, receipt, notes}),
-  });
-  const data = await res.json();
-  if (!res.ok) {
+  const {ok, status, data} = await razorpay('orders', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({amount, currency, receipt, notes})});
+  if (!ok) {
     // Never show gateway internals to visitors; keep them in the server log for the site owner.
-    console.error('Razorpay order failed', res.status, data?.error?.description);
+    console.error('Razorpay order failed', status, data?.error?.description);
     throw Object.assign(new Error('Online payment is temporarily unavailable. Please try again shortly, or send your booking on WhatsApp.'), {status: 502});
   }
   // Recorded after the response so a sleeping API app never delays the payment window.
@@ -81,11 +80,10 @@ export async function createOrder({offerId, currency, customer, details, couponC
 /** A payment and its order straight from Razorpay, for recovering a paid report on another device. */
 export async function fetchPaymentWithOrder(paymentId) {
   if (!/^pay_[A-Za-z0-9]{6,30}$/.test(paymentId) || paymentMode() === 'off') return null;
-  const auth = {Authorization: `Basic ${Buffer.from(`${keyId()}:${keySecret()}`).toString('base64')}`};
-  const payment = await fetch(`https://api.razorpay.com/v1/payments/${paymentId}`, {headers: auth}).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  if (!payment?.order_id) return null;
-  const order = await fetch(`https://api.razorpay.com/v1/orders/${payment.order_id}`, {headers: auth}).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  return order ? {payment, order} : null;
+  const payment = await razorpay(`payments/${paymentId}`);
+  if (!payment.ok || !payment.data.order_id) return null;
+  const order = await razorpay(`orders/${payment.data.order_id}`);
+  return order.ok ? {payment: payment.data, order: order.data} : null;
 }
 
 /**
@@ -134,6 +132,7 @@ export function summariseEvent(event) {
     offer: notes.offer || '',
     offerId: notes.offer_id || '',
     amount: (payment.amount ?? order.amount_paid ?? order.amount ?? refund.amount ?? 0) / 100,
+    refunded: (payment.amount_refunded ?? 0) / 100, // all refunds of this payment so far
     currency: payment.currency || order.currency || 'INR',
     status: payment.status || order.status || refund.status || '',
     paymentId: payment.id || refund.payment_id || '',

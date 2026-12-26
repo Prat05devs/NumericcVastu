@@ -11,6 +11,7 @@ export function limit(request, name, max, windowMs) {
   const key = `${name}:${who}`;
   const now = Date.now();
   const hits = (buckets.get(key) || []).filter((t) => now - t < windowMs);
+  if (hits.length > max) hits.shift(); // already over the limit: a flood must not make the list longer
   hits.push(now);
   buckets.set(key, hits);
   if (buckets.size > 20000) for (const [k, v] of buckets) if (!v.length || now - v[v.length - 1] > windowMs) buckets.delete(k);

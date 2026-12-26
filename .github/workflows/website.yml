@@ -1,0 +1,28 @@
+# CI for the main website (everything outside commerce/). It never talks to the live back office or a payment gateway.
+name: website
+on:
+  push:
+    paths-ignore: ['commerce/**', '.github/workflows/commerce.yml']
+  pull_request:
+    paths-ignore: ['commerce/**', '.github/workflows/commerce.yml']
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      COMMERCE_API_URL: http://127.0.0.1:9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24, cache: npm}
+      - run: npm ci
+      - name: Payments, webhooks and the report add-on
+        run: npm run test:payments && npm run test:checkout
+      - name: Numerology calculations
+        run: npm run test:numerology
+      - name: Build
+        run: npm run build
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Prices, pages and search data in the built site
+        run: npm run test:catalogue

@@ -27,7 +27,7 @@ export async function GET(_request, {params}) {
     const markdown = await (await llmsTxt()).text();
     return new Response(markdown, {headers: headers(markdown, `${siteUrl}/`)});
   }
-  const page = await fetch(`${SELF}${path}`, {headers: {Accept: 'text/html'}, next: {revalidate: 300}}).catch(() => null);
+  const page = await fetch(`${SELF}${path}`, {headers: {Accept: 'text/html'}, next: {revalidate: 300}, signal: AbortSignal.timeout(15000)}).catch(() => null);
   if (!page?.ok) return new Response('# Page not found\n', {status: page?.status === 404 ? 404 : 502, headers: {'Content-Type': 'text/markdown; charset=utf-8'}});
   const {markdown, canonical} = htmlToMarkdown(await page.text(), `${siteUrl}${path}`);
   return new Response(markdown, {headers: headers(markdown, canonical)});

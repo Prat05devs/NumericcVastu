@@ -57,7 +57,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, rev
   const {razorpay, paypal} = payment;
   const usd = payment.currency === 'USD';
   const paypalBox = useRef(null);
-  // PayPal's buttons are rendered once, so their callbacks read the latest form state from here.
+  // PayPal's buttons are rendered once, so their callbacks read the latest form state, and the price paid, from here.
   const latest = useRef({});
 
   // Keep a draft in this browser tab so a refresh or a back-click loses nothing.
@@ -95,7 +95,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, rev
   const allFields = [...stepFields[0], ...stepFields[1]].filter((f) => f.type !== 'heading' && f.type !== 'note');
   const details = useMemo(() => Object.fromEntries(allFields.filter((f) => !contactFields.some((c) => c.name === f.name) && values[f.name]).map((f) => [f.name, show(f, values[f.name])])), [values]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  latest.current = {values, details, agreed, report, reportProblem: reportProblem()};
+  latest.current = {values, details, agreed, report, reportProblem: reportProblem(), done};
 
   /** What is missing from the add-on's details, if it was ticked. The server checks them fully. */
   function reportProblem() {
@@ -165,7 +165,7 @@ export default function CheckoutFlow({offer, intake, sessionFields, payment, rev
           setStatus({state: 'busy', message: 'Confirming your payment…'});
           const {values: v, details: d} = latest.current;
           const r = await fetch('/api/paypal/capture', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({orderId: orderID, customer: {name: v.name, email: v.email, phone: v.phone, city: v.city}, details: d, ...ordered})}).then((x) => x.json()).catch(() => ({verified: false}));
-          done({paymentId: r.captureId || orderID, orderId: orderID, verified: r.verified, pass: r.pass});
+          latest.current.done({paymentId: r.captureId || orderID, orderId: orderID, verified: r.verified, pass: r.pass});
         },
         onCancel: () => setStatus({state: 'idle', message: 'Payment window closed. Your details are saved; you can try again.'}),
         onError: () => setStatus((s) => (s.state === 'error' ? s : {state: 'error', message: 'PayPal could not complete the payment. No money was taken; please try again or use another method.'})),

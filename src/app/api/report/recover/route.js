@@ -1,6 +1,7 @@
 import {fetchPaymentWithOrder} from '../../../../lib/razorpay';
 import {issuePass} from '../../../../lib/report/access';
 import {inputsFromOrder, orderHasReport} from '../../../../lib/report/fromOrder';
+import {limit} from '../../../../lib/rateLimit';
 
 /**
  * "Already paid?" — reissues the report pass from Razorpay's own record, for a buyer on another device or after the
@@ -8,15 +9,10 @@ import {inputsFromOrder, orderHasReport} from '../../../../lib/report/fromOrder'
  * and the phone must match. The report details come from the order's notes, saved when the order was created.
  */
 const digits = (value) => String(value || '').replace(/\D/g, '').slice(-10);
-const tries = new Map(); // light brake on guessing: 10 attempts per address per 10 minutes, per server instance
 
 export async function POST(request) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-  const now = Date.now();
-  const recent = (tries.get(ip) || []).filter((t) => now - t < 600_000);
-  if (recent.length >= 10) return Response.json({error: 'Too many attempts. Please wait ten minutes, or contact us on WhatsApp.'}, {status: 429});
-  tries.set(ip, [...recent, now]);
-
+  const slow = limit(request, 'recover', 10, 10 * 60_000); // nobody gets to guess payment IDs and phone numbers
+  if (slow) return slow;
   let body;
   try { body = await request.json(); } catch { return Response.json({error: 'Invalid request.'}, {status: 400}); }
   const paymentId = String(body?.paymentId || '').trim();
