@@ -88,7 +88,8 @@ export async function categoryFilters(storefrontId: string) {
       const rows = used.filter((u) => u.definition_id === d.id && within.has(u.category_id));
       const values = new Set(rows.flatMap((u) => (d.type === 'LIST' ? u.normalized_value.split('|').filter(Boolean) : [u.normalized_value])));
       const options = d.options.length ? d.options.filter((o) => values.has(o.value)).map((o) => ({value: o.value, label: o.label}))
-        : rows.map((u) => ({value: u.normalized_value, label: u.label ?? `${u.normalized_value}${d.unit ? ` ${d.unit}` : ''}`})).sort((a, b) => a.value.localeCompare(b.value, 'en', {numeric: true}));
+        // One entry per value, however many of the sections below this category use it.
+        : [...new Map(rows.map((u) => [u.normalized_value, {value: u.normalized_value, label: u.label ?? `${u.normalized_value}${d.unit ? ` ${d.unit}` : ''}`}])).values()].sort((a, b) => a.value.localeCompare(b.value, 'en', {numeric: true}));
       return {code: d.code, label: d.label, type: d.type, unit: d.unit, options};
     }).filter((f) => f.options.length);
     return {id: c.id, parentId: c.parentId, slug: c.slug, title: c.title, kind: c.kind, intro: c.intro, products: counts.filter((n) => within.has(n.categoryId)).reduce((sum, n) => sum + n._count, 0), filters};

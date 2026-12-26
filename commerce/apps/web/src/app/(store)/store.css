@@ -382,7 +382,11 @@ body:has(.cs){background:#fbf8f3}
 .cs .chips.photos .pill:not(:has(img)){padding-left:14px}
 .cs .chips.photos img{width:40px;height:40px;border-radius:var(--pic);object-fit:cover}
 .cs .lay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:26px;margin-top:20px;align-items:start}
-.cs .fl{display:grid;gap:14px;align-content:start;position:sticky;top:96px}
+/* The filters scroll by themselves beside the products (FilterPanel.tsx), with their button always in view. The side
+   padding leaves room for focus rings, which a scrolling box would cut off. */
+.cs .fl{--below-header:103px;display:grid;gap:14px;align-content:start;position:sticky;top:var(--below-header);max-height:calc(100dvh - var(--below-header));margin:-14px 0 0 -6px;padding:14px 10px 0 6px;overflow-y:auto;scrollbar-width:thin}
+.cs .fl.alone{overscroll-behavior:contain}
+.cs .fl .fl-form>.row{position:sticky;bottom:0;padding:12px 0 16px;background:var(--ivory)}
 .cs .fg{border-bottom:1px solid var(--line);padding-bottom:14px}
 .cs .fg h4{font-size:13px;font-weight:700;margin-bottom:8px}
 .cs .fg .tick{padding:3px 0}

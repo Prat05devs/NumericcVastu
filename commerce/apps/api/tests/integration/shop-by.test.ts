@@ -79,6 +79,15 @@ describe('sections', () => {
     expect(new Set(listed.slice(0, 2).map((p) => p.category))).toEqual(new Set(['yantras', 'vaastu-and-home']));
     expect((await slugs('category=yantras')).filter((s) => made.some((m) => m.slug === s))).toHaveLength(2);
   });
+  it('names each filter value once, even when several sub-sections use it', async () => {
+    for (const slug of ['crystals', 'vaastu-and-home']) {
+      const {id} = await draft({categoryId: (await category(slug)).id, productType: 'ENQUIRY', attributes: {crystal_mineral: 'Shared Stone', product_form: 'Pyramid', natural_status: 'Natural'}});
+      await addPhoto(id); expect((await publish(id)).status).toBe(200);
+    }
+    const crystals = ((await shopper.get('/categories')).body.data as {slug: string; filters: {code: string; options: {value: string}[]}[]}[]).find((c) => c.slug === 'crystals')!;
+    const values = crystals.filters.find((f) => f.code === 'crystal_mineral')!.options.map((o) => o.value);
+    expect(values.filter((v) => v === 'shared stone')).toHaveLength(1);
+  });
 });
 
 describe('photos beside each line', () => {

@@ -2,6 +2,7 @@ import {DELIVERY_TIME, GUIDES, NOT_STATED} from '@sc/contracts';
 import Link from 'next/link';
 import {loadCategories, sharedFilters, type Filter} from '@/lib/catalogue';
 import {apiGet} from '@/lib/server-api';
+import {FilterPanel} from './FilterPanel';
 import {formPhoto} from './forms';
 import {SceneFrame, type SceneName} from './photos';
 import {ProductCard, Unavailable, EmptyPhoto, SHOP, waLink, WhatsAppIcon, type Card} from './ui';
@@ -13,6 +14,8 @@ const SORTS = [['featured', 'Sort: Featured'], ['newest', 'Sort: Newest'], ['pri
 /** The filters shoppers use most come first; the first of them with a choice to make also shows as chips above the grid. */
 const CHIPS = ['product_form', 'mukhi_count', 'mala_material', 'home_item', 'material', 'treatment', 'purpose'];
 const ORDER = ['purpose', 'crystal_mineral', ...CHIPS, 'bead_type', 'rashi', 'mulank'];
+/** A list longer than this (the 148 crystals) starts closed, so the other filters are not a long scroll away. */
+const LONG = 24;
 const rank = (f: Filter) => { const i = ORDER.indexOf(f.code); return i < 0 ? ORDER.length : i; };
 /** Whole numbers read better with their name: “5 Mukhi”. */
 const optionLabel = (f: Filter, label: string) => (f.type === 'INT' ? `${label} ${f.label}` : label);
@@ -58,7 +61,7 @@ export async function Listing({category, collection, search, basePath, title, in
       {one(search['q']) && <input type="hidden" name="q" value={one(search['q'])} />}
       <div className="fg"><h4>Price (₹)</h4><div className="g2"><label><span className="sr">Minimum price in rupees</span><input className="in" name="min" inputMode="numeric" placeholder="Min" defaultValue={one(search['min'])} /></label><label><span className="sr">Maximum price in rupees</span><input className="in" name="max" inputMode="numeric" placeholder="Max" defaultValue={one(search['max'])} /></label></div></div>
       {filters.map((f, i) => (
-        <details className="fg" key={f.code} open={i < 2 || all(search[`attr_${f.code}`]).length > 0}><summary>{f.label}</summary>
+        <details className="fg" key={f.code} open={(i < 2 && f.options.length <= LONG) || all(search[`attr_${f.code}`]).length > 0}><summary>{f.label}</summary>
           <div className="opts">{f.options.map((o) => <label key={o.value} className="tick"><input type="checkbox" name={`attr_${f.code}`} value={o.value} defaultChecked={all(search[`attr_${f.code}`]).includes(o.value)} />{optionLabel(f, o.label)}</label>)}</div>
         </details>
       ))}
@@ -83,7 +86,7 @@ export async function Listing({category, collection, search, basePath, title, in
       </div>
       {quick.length > 0 && <nav className={quick.some((c) => c.photo) ? 'chips photos' : 'chips'} aria-label={chipFilter?.label ?? 'More to explore'}>{quick.map((c) => <Link prefetch={false} key={c.href} className={`pill${c.on ? ' on' : ''}`} aria-current={c.on ? 'page' : undefined} href={c.href}>{c.photo && <img src={c.photo} alt="" width={40} height={40} loading="lazy" decoding="async" />}{c.label}</Link>)}</nav>}
       <div className="lay">
-        <aside className="fl">{filterForm('filters')}</aside>
+        <FilterPanel>{filterForm('filters')}</FilterPanel>
         <section aria-live="polite">
           <div className="toolbar">
             <span><b style={{color: 'var(--espresso)'}}>{items.length}{next ? '+' : ''} result{items.length === 1 ? '' : 's'}</b>{active.length ? ` · ${active.join(' · ')}` : ''}{active.length > 0 && <> <Link prefetch={false} className="lnk" href={basePath} style={{marginLeft: 6}}>Clear</Link></>}</span>
