@@ -11,6 +11,8 @@ type Outcome = {title: string; id?: string; note: string};
 /** The same answer for every product in the file. `returnable` is '' until it has been decided. */
 type Choices = {stock: string; returnable: '' | 'yes' | 'no'; publish: boolean};
 const ALREADY_THERE = 'Already in the shop, left as it is';
+/** Products added at the same time: most of the wait is the connection, and the API's database allows five at once. */
+const AT_ONCE = 4;
 const whyBlocked = (e: ApiError) => (Array.isArray(e.details) ? `Kept as a draft: ${(e.details as PublishCheck[]).map((c) => c.message).join('; ')}` : e.message);
 
 /** Creates one product with its details, sizes, stock and photos. Returns what went wrong, or an empty note. */
@@ -66,11 +68,15 @@ export default function ImportProducts() {
   }
   async function run(e: React.FormEvent) {
     e.preventDefault(); setRunning(true); setResults([]);
-    for (const item of items) {
-      const category = categories?.find((c) => c.slug === item.category);
-      const outcome = category ? await importOne(item, category.id, photos, choices) : {title: item.title, note: `Unknown category "${item.category}"`};
-      setResults((r) => [...r, outcome]);
-    }
+    const queue = [...items];
+    const worker = async () => {
+      for (let item = queue.shift(); item; item = queue.shift()) {
+        const slug = item.category, category = categories?.find((c) => c.slug === slug);
+        const outcome = category ? await importOne(item, category.id, photos, choices) : {title: item.title, note: `Unknown category "${slug}"`};
+        setResults((r) => [...r, outcome]);
+      }
+    };
+    await Promise.all(Array.from({length: AT_ONCE}, worker));
     setRunning(false);
   }
   const missing = items.flatMap((i) => i.photos).filter((p) => !photos.has(p.file)).length;
@@ -89,7 +95,7 @@ export default function ImportProducts() {
         <label>Can buyers return these?<select value={choices.returnable} disabled={running} onChange={(e) => setChoices({...choices, returnable: e.target.value as Choices['returnable'], publish: false})}><option value="">Decide later</option><option value="yes">Yes, under the returns policy</option><option value="no">No</option></select></label>
         <label className="check"><input type="checkbox" checked={choices.publish} disabled={running || !readyToPublish} onChange={(e) => setChoices({...choices, publish: e.target.checked})} /> Publish every product that is complete{readyToPublish ? '' : ' (fill in the two answers above first)'}. The rest stay drafts.</label>
         <label className="check"><input type="checkbox" checked={allowed} onChange={(e) => setAllowed(e.target.checked)} /> These photos are ours, or the supplier has allowed us to use them. No competitor or stock images.</label>
-        <div><button className="btn" disabled={running || !items.length || missing > 0 || !allowed || !categories}>{running ? `Importing ${results.length + 1} of ${items.length}…` : choices.publish ? 'Add and publish' : 'Create drafts'}</button></div>
+        <div><button className="btn" disabled={running || !items.length || missing > 0 || !allowed || !categories}>{running ? `Importing: ${results.length} of ${items.length} done…` : choices.publish ? 'Add and publish' : 'Create drafts'}</button></div>
         {running && <p className="small muted">Keep this page open until it finishes.</p>}
       </form>
       {results.length > 0 && !running && <p role="status">{choices.publish ? 'Published' : 'Drafts created'}: {results.length - attention.length}. {attention.length ? `To look at: ${attention.length}.` : ''} <Link href="/admin/products">See all products</Link></p>}
