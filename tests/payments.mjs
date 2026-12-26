@@ -92,6 +92,18 @@ assert.equal((await capturePaypalOrder('ORDER12345')).verified, true, 'the money
 paypalOrder = {status: 'APPROVED', purchase_units: []};
 await assert.rejects(capturePaypalOrder('ORDER12345'), /temporarily unavailable/);
 
+// PayPal's booking is tried again until the back office has it, and a refused one is not.
+const {recordWithRetries} = await import('../src/lib/bookings.js');
+let tries = 0;
+reset();
+backOffice = () => ({status: ++tries < 3 ? 503 : 200});
+await recordWithRetries({providerOrderId: 'ORDER12345'}, [0, 0, 0, 0]);
+assert.deepEqual([tries, bookings.length], [3, 1]);
+tries = 0;
+backOffice = () => { tries++; return {status: 422}; };
+await recordWithRetries({providerOrderId: 'ORDER12345'}, [0, 0, 0, 0]);
+assert.equal(tries, 1);
+
 // "Already paid?" cannot be used to guess: ten tries, whatever address the visitor claims in X-Forwarded-For.
 const {POST: recover} = await import('../src/app/api/report/recover/route.js');
 const guess = (n) => recover(new Request('https://site.test/', {method: 'POST', body: '{}', headers: {'x-real-ip': '49.36.1.1', 'x-forwarded-for': `8.8.8.${n}`}}));

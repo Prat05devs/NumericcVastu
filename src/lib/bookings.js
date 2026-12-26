@@ -29,5 +29,14 @@ export async function recordBooking(booking) {
   }
 }
 
+/** For PayPal, which has no webhook here to repeat the update: tries again after 30 seconds, 2 and 10 minutes. */
+export async function recordWithRetries(booking, waits = [0, 30, 120, 600]) {
+  for (const seconds of waits) {
+    await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+    if (await recordBooking(booking)) return;
+  }
+  console.error('Booking given up', booking.provider, booking.providerOrderId);
+}
+
 /** The booking fields for an offer (and its add-on, if one was bought) at a given amount. */
 export const bookingOffer = (offer, currency, amountMinor, bump) => ({offerId: offer.id, offerName: orderName(offer, bump), kind: offer.kind, currency, amountMinor});

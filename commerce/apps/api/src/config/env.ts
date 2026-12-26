@@ -23,8 +23,8 @@ const Env = z.object({
   WEB_REVALIDATE_SECRET: z.string().min(16).optional(),
   // Shared with the main website, which reports course, consultation and report bookings to /internal/bookings.
   SITE_BOOKINGS_SECRET: z.string().min(32).optional(),
-  // Where new website bookings are announced, and where customers' replies go. Blank = no team alert.
-  TEAM_EMAIL: z.string().email().optional(),
+  // Where new bookings, shop orders and orders that need a person are announced, and where customers' replies go. Blank = no team emails.
+  TEAM_EMAIL: z.literal('').transform(() => undefined).or(z.string().email()).optional(),
   SITE_URL: z.string().url().default('https://www.numericcvaastu.com'),
   // Shared with the main website's /api/revalidate, so journal posts appear there as soon as they are published.
   SITE_REVALIDATE_SECRET: z.string().min(32).optional(),

@@ -1,13 +1,13 @@
 /**
  * Lets a plain Node test import the website's server code the way Next.js does: paths without an extension, the
- * `server-only` marker and `after()` (work done once the answer is sent; here it runs at once and `settled()` waits).
+ * `server-only` marker and `after()` (work done once the answer is sent; here it runs at once).
  */
 import {registerHooks} from 'node:module';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 
 const stub = (code) => `data:text/javascript,${encodeURIComponent(code)}`;
-const STUBS = {'server-only': stub(''), 'next/server': stub('export const after = (work) => { (globalThis.afterWork ??= []).push(work()); };')};
+const STUBS = {'server-only': stub(''), 'next/server': stub('export const after = (work) => { work(); };')};
 registerHooks({
   resolve(specifier, context, next) {
     if (STUBS[specifier]) return {url: STUBS[specifier], shortCircuit: true};
@@ -18,4 +18,3 @@ registerHooks({
     return next(specifier, context);
   },
 });
-export const settled = async () => { await Promise.all(globalThis.afterWork ?? []); globalThis.afterWork = []; };

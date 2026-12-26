@@ -1,6 +1,6 @@
 import {after} from 'next/server';
 import {capturePaypalOrder} from '../../../../../lib/paypal';
-import {recordBooking} from '../../../../../lib/bookings';
+import {recordWithRetries} from '../../../../../lib/bookings';
 import {checkBinding, issuePass, reportInputs} from '../../../../../lib/report/access';
 import {reportLink} from '../../../../../lib/report/fromOrder';
 import {limit} from '../../../../../lib/rateLimit';
@@ -24,7 +24,7 @@ export async function POST(request) {
     if (!result.verified || result.offer?.id !== 'report-full') return Response.json({error: 'We could not confirm this payment. If money was taken, contact us with your PayPal receipt and we will send your report.'}, {status: 400});
     const pass = issuePass({inputs, orderId, paymentId: result.captureId, currency: 'USD'});
     const email = clean(body?.email, 120);
-    after(() => recordBooking({
+    after(() => recordWithRetries({
       offerId: 'report-full', offerName: result.offer.name, kind: 'report', currency: 'USD', amountMinor: Math.round(Number(result.amount) * 100),
       provider: 'paypal', environment: process.env.PAYPAL_ENV === 'live' ? 'live' : 'test', providerOrderId: orderId, providerPaymentId: result.captureId, paymentStatus: 'PAID',
       customer: {name: inputs.name, email: /^\S+@\S+\.\S+$/.test(email) ? email : result.payerEmail, phone: clean(body?.whatsapp, 20), city: ''},

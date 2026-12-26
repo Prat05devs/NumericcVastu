@@ -87,7 +87,8 @@ in the bucket's CORS.
 ## 6. Email
 Staff sign-in uses password + authenticator, so the back office works without email. Customer sign-in codes and order
 emails need SMTP: create `orders@<domain>` in Hostinger Email and set `MAIL_DRIVER=smtp`,
-`SMTP_URL=smtps://orders%40domain:PASSWORD@smtp.hostinger.com:465`.
+`SMTP_URL=smtps://orders%40domain:PASSWORD@smtp.hostinger.com:465`. Set `TEAM_EMAIL` to the address the team reads: new
+bookings, new shop orders, and orders that need a person (cancel requests, failed refunds, double payments) are sent there.
 
 ## 7. After deploy
 Back office → set up MFA → Settings (delivery, tax after review, returns, invoice) → Payments setup in **test** mode →

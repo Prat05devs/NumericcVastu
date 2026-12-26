@@ -1,6 +1,7 @@
+import {after} from 'next/server';
 import {capturePaypalOrder} from '../../../../lib/paypal';
 import {notifyBooking} from '../../../../lib/notify';
-import {bookingOffer, recordBooking} from '../../../../lib/bookings';
+import {bookingOffer, recordWithRetries} from '../../../../lib/bookings';
 import {bumpDetails, orderName} from '../../../../lib/orderBump';
 import {addOnInputs, checkBinding, issuePass} from '../../../../lib/report/access';
 import {reportLink} from '../../../../lib/report/fromOrder';
@@ -27,7 +28,7 @@ export async function POST(request) {
     const customer = {name: clean(body?.customer?.name, 80), email: clean(body?.customer?.email, 120), phone: clean(body?.customer?.phone, 20), city: clean(body?.customer?.city, 60)};
     const details = {...Object.fromEntries(Object.entries(body?.details || {}).slice(0, 40).map(([k, v]) => [clean(k, 40), clean(v)])), ...(result.bump && report && bumpDetails(result.bump, report))};
     await notifyBooking({event: result.verified ? 'paypal.capture.completed' : 'paypal.capture.check', createdAt: new Date().toISOString(), offer: result.offer ? orderName(result.offer, result.bump) : '', offerId: result.offer?.id || '', amount: Number(result.amount) || 0, currency: 'USD', status: result.verified ? 'captured' : 'check', paymentId: result.captureId, orderId, method: 'paypal', customer: {...customer, email: customer.email || result.payerEmail}, details});
-    if (result.verified && result.offer) await recordBooking({...bookingOffer(result.offer, 'USD', Math.round(Number(result.amount) * 100), result.bump), provider: 'paypal', environment: process.env.PAYPAL_ENV === 'live' ? 'live' : 'test', providerOrderId: orderId, providerPaymentId: result.captureId, paymentStatus: 'PAID', customer: {...customer, email: customer.email || result.payerEmail}, details, ...(pass && {reportUrl: reportLink(pass)})});
+    if (result.verified && result.offer) after(() => recordWithRetries({...bookingOffer(result.offer, 'USD', Math.round(Number(result.amount) * 100), result.bump), provider: 'paypal', environment: process.env.PAYPAL_ENV === 'live' ? 'live' : 'test', providerOrderId: orderId, providerPaymentId: result.captureId, paymentStatus: 'PAID', customer: {...customer, email: customer.email || result.payerEmail}, details, ...(pass && {reportUrl: reportLink(pass)})}));
     return Response.json({verified: result.verified, captureId: result.captureId, ...(pass && {pass})}, {status: result.verified ? 200 : 400});
   } catch (error) {
     return Response.json({verified: false, error: error.message}, {status: error.status || 500});
