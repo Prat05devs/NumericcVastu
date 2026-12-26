@@ -107,7 +107,9 @@ In **every** Node.js app (website, API, admin, crystal shop) set these two varia
 UV_THREADPOOL_SIZE=2
 NODE_OPTIONS=--v8-pool-size=2
 ```
-`server.js` already sets the first one for the API and admin; the second only works as a variable.
+`server.js` already sets the first one for the API, admin and shop; the second only works as a variable.
+
+Keep every Next.js settings file as `next.config.mjs`. With a `next.config.ts` one copy used 73 processes instead of 9.
 
 If the limit is reached: hPanel → the plan's **Resource Usage** → **Stop running processes**, then open each site once.
 Copies left by older deployments keep running until this is done or the app is restarted. See Hostinger's

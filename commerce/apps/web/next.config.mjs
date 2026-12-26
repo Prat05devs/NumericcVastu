@@ -1,12 +1,14 @@
-import type {NextConfig} from 'next';
-
 /**
  * The web app never talks to MySQL. Browser calls to /api/v1/* are proxied to the commerce API so cookies stay
  * first-party (same origin) and CSRF/Origin checks work; server components call the API directly (API_INTERNAL_URL).
+ *
+ * This file stays JavaScript. To read a next.config.ts, the running server loads Next's compiler, which starts a thread
+ * for each of Hostinger's 64 cores: 73 of the plan's 120 processes for one copy of this app, instead of 9.
  */
 const api = process.env.API_INTERNAL_URL ?? 'http://localhost:4000';
 
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   poweredByHeader: false,
   // Hostinger's build machine reports 64 cores, and Next would start 63 helpers there: over half of the 120 processes
   // the plan allows for all its websites together. Two are enough for this many pages.
